@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# Datasets: only documentation and annotation files are versioned
+data/*
+!data/README.md
+!data/annotations/
+
+# Model weights and caches
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+
+# Generated output
+outputs/
+.gradio/
+flagged/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

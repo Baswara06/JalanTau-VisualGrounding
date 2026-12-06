@@ -1,35 +1,155 @@
-# HermanFamily-RoadDamage-VisualGrounding
+# RoadGround
 
-Visual grounding untuk deteksi dan lokalisasi kerusakan jalan (retak, lubang, dll.) dari citra — tugas besar mata kuliah **Computer Vision**.
+Mencari kerusakan jalan pada foto berdasarkan deskripsi teks bebas, menggunakan
+*open-vocabulary visual grounding*. Tugas besar mata kuliah **Computer Vision**
+(track Visual Grounding), tim **Herman Family**.
 
-## Tim — HERMAN FAMILY
-- Raihan Wendra Baswara
-- Achmad Raffa Adhyaksa
-- Muhammad Lutfi Fitriansyah
+> **Status:** fondasi proyek. Aplikasi Gradio, validasi input, antarmuka `predict()`,
+> dan fungsi metrik sudah ada dan teruji. **Model grounding belum diintegrasikan**,
+> sehingga aplikasi belum menghasilkan deteksi. Dataset, evaluasi, dan deployment
+> belum dikerjakan. Lihat [Status implementasi](#status-implementasi).
 
-Asisten dosen: Rifqi Azhad
+## Masalah dan tujuan
 
-## Tentang Proyek
+Petugas survei jalan memeriksa banyak foto jalan untuk menemukan kerusakan. Detektor
+kerusakan jalan yang umum (misalnya model yang dilatih pada RDD2022) hanya mengenali
+kelas tetap seperti *pothole* atau *crack*. Petugas sering perlu mencari kerusakan yang
+lebih spesifik, misalnya "lubang besar di lajur kiri" atau "retak memanjang dekat
+marka", sesuatu yang tidak bisa diungkapkan dengan label kelas.
 
-Proyek ini membangun model visual grounding yang bisa mencocokkan deskripsi teks (misalnya "retak memanjang di sisi kiri jalan") dengan lokasi kerusakan pada gambar jalan (bounding box). Pendekatan yang dieksplorasi:
+Visual grounding menerima deskripsi bahasa alami dan mengembalikan lokasi area yang
+cocok, sehingga cocok untuk kebutuhan ini. Tujuan proyek:
 
-- Baseline zero-shot dengan **Grounding DINO** dan/atau **Florence-2**
-- Fine-tuning pada dataset kerusakan jalan (mis. **RDD2022**, **RoadBench**, **PaveBench**)
-- Evaluasi dengan metrik grounding seperti **Acc@IoU 0.5**
+1. Membandingkan 2–3 model grounding pretrained pada foto kerusakan jalan.
+2. Menyiapkan prompt dan ambang yang sesuai untuk domain jalan, termasuk query
+   berbahasa Indonesia.
+3. Membangun aplikasi web yang menerima foto dan deskripsi, lalu menampilkan
+   *bounding box* beserta skornya.
+4. Mengevaluasi model dengan Acc@0.5 IoU dan mean IoU pada test set beranotasi.
 
-## Struktur Repo
+## Alur penggunaan
+
+1. Unggah foto jalan.
+2. Tulis deskripsi kerusakan atau pilih contoh deskripsi.
+3. Atur ambang skor bila perlu, lalu klik **Cari kerusakan**.
+4. Aplikasi menampilkan foto dengan kotak di area yang cocok, skor tiap temuan, dan
+   waktu inferensi.
+
+Query berbahasa Indonesia dinormalisasi dan istilah kerusakan yang dikenal diterjemahkan
+ke bahasa Inggris (`src/prompts.py`), karena model grounding umumnya dilatih dengan
+teks berbahasa Inggris.
+
+## Tech stack
+
+| Bagian | Pilihan | Alasan |
+|---|---|---|
+| Bahasa | Python 3.10+ | Model grounding, aplikasi, dan evaluasi memakai satu bahasa |
+| Antarmuka | Gradio 6 | Komponen upload gambar, teks, dan slider sudah tersedia; bisa langsung dideploy ke Hugging Face Spaces |
+| Pengolahan gambar | Pillow | Validasi, resize, dan menggambar kotak |
+| Model | Belum dipilih (kandidat: Grounding DINO, OWLv2, Florence-2) | Ditentukan dari hasil perbandingan; lihat [docs/decisions.md](docs/decisions.md) |
+| Tes dan linting | pytest, Ruff | Ringan dan cukup untuk proyek ini |
+
+Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
+
+## Struktur repositori
 
 ```
 .
-├── data/              # dataset & anotasi (atau skrip unduh, jangan commit file besar)
-├── notebooks/         # eksperimen & eksplorasi (Jupyter)
-├── src/                # kode training, evaluasi, utilitas
-├── models/            # checkpoint hasil fine-tuning (biasanya di-gitignore)
-├── docs/              # laporan, jurnal kerja, referensi
-└── README.md
+├── app.py              # Antarmuka Gradio dan event handler
+├── src/
+│   ├── predict.py      # Antarmuka inferensi predict() — dipakai app dan evaluasi
+│   ├── prompts.py      # Validasi, normalisasi, dan terjemahan istilah query
+│   ├── evaluate.py     # Metrik grounding (IoU per sampel, Acc@IoU, mean IoU)
+│   └── utils.py        # Validasi gambar, resize, IoU, menggambar kotak
+├── tests/              # Tes pytest untuk modul di atas
+├── data/               # Dokumentasi dataset dan anotasi (gambar tidak di-commit)
+├── examples/           # Beberapa foto kecil untuk demo
+├── notebooks/          # Eksperimen dan eksplorasi model
+├── docs/               # Keputusan teknis, protokol anotasi, laporan
+├── requirements.txt    # Dependensi aplikasi
+├── requirements-dev.txt# Dependensi pengembangan (pytest, Ruff)
+└── pyproject.toml      # Konfigurasi pytest dan Ruff
 ```
 
-## Referensi Utama
+`predict()` sengaja dipisahkan dari Gradio agar aplikasi dan skrip evaluasi memakai
+pipeline yang sama. Kontraknya ditulis di bagian atas
+[src/predict.py](src/predict.py).
+
+## Instalasi
+
+Butuh Python 3.10 atau lebih baru (sudah diuji dengan Python 3.13).
+
+```bash
+git clone https://github.com/Baswara06/RoadDamage-VisualGrounding.git
+cd RoadDamage-VisualGrounding
+python -m venv .venv
+```
+
+Aktifkan virtual environment:
+
+```bash
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+# macOS / Linux
+source .venv/bin/activate
+```
+
+Lalu pasang dependensi:
+
+```bash
+pip install -r requirements-dev.txt   # untuk pengembangan (termasuk pytest dan Ruff)
+pip install -r requirements.txt       # cukup untuk menjalankan aplikasi saja
+```
+
+Dependensi model (PyTorch, Transformers) belum dimasukkan dan akan ditambahkan setelah
+model dipilih.
+
+## Menjalankan aplikasi
+
+```bash
+python app.py
+```
+
+Buka http://127.0.0.1:7860. Unggahan dibatasi 10 MB, dan foto yang sisi terpanjangnya
+lebih dari 1600 px diperkecil sebelum diproses. Saat ini aplikasi memvalidasi input dan
+menampilkan pesan bahwa model belum tersedia.
+
+## Tes dan linting
+
+```bash
+pytest              # menjalankan semua tes
+ruff check .        # linting
+ruff format .       # merapikan format kode
+```
+
+Jalankan ketiganya sebelum membuka pull request.
+
+## Status implementasi
+
+| Komponen | Status |
+|---|---|
+| Aplikasi Gradio (upload, query, ambang, area hasil) | Selesai, menampilkan pesan "deteksi belum tersedia" |
+| Validasi gambar dan query, pesan error untuk pengguna | Selesai dan teruji |
+| Terjemahan istilah kerusakan Indonesia → Inggris | Daftar awal, perlu diuji dengan model |
+| Antarmuka `predict()` | Kontrak selesai; inferensi belum ada |
+| Fungsi metrik (IoU, Acc@IoU, mean IoU) | Selesai dan teruji |
+| Pemuatan anotasi dan evaluasi pada test set | Belum, menunggu format anotasi |
+| Pemilihan dan integrasi model | Belum |
+| Dataset dan anotasi | Belum |
+| Deployment ke Hugging Face Spaces | Belum |
+
+## Tim
+
+| Anggota | Tanggung jawab | Modul utama |
+|---|---|---|
+| Raihan Wendra Baswara | Aplikasi Gradio, utilitas bersama, README, deployment | `app.py`, `src/utils.py` |
+| Achmad Raffa Adhyaksa | Dataset, anotasi ground truth, skrip evaluasi dan metrik | `data/`, `src/evaluate.py` |
+| Muhammad Lutfi Fitriansyah | Pemilihan model, inferensi, prompt, perbandingan model | `src/predict.py`, `src/prompts.py` |
+
+Asisten dosen: Rifqi Azhad. Arahan kerja dan target per kriteria rubrik ada di
+[PANDUAN.md](PANDUAN.md); aturan kolaborasi ada di [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Referensi
 
 - Xiao dkk. (2024) — [Towards Visual Grounding: A Survey](https://arxiv.org/abs/2412.20206)
 - Liu dkk. (2024) — [Grounding DINO](https://mlanthology.org/eccv/2024/liu2024eccv-grounding)
@@ -40,9 +160,16 @@ Proyek ini membangun model visual grounding yang bisa mencocokkan deskripsi teks
 - [Multi-Modal Deep Learning untuk Pavement Condition](https://trid.trb.org/View/2781257)
 - [PaveBench Dataset](https://huggingface.co/datasets/liuliu123456/PaveBench)
 
-Daftar lengkap ada di jurnal kerja (lihat `https://docs.google.com/document/d/1RlFEnLXZwUQ9DL6Cioy53KwUWT9dW7Dzt9P26ShYQnc/edit?usp=sharing)`).
+Jurnal kerja: [Google Docs](https://docs.google.com/document/d/1RlFEnLXZwUQ9DL6Cioy53KwUWT9dW7Dzt9P26ShYQnc/edit?usp=sharing).
 
-## Status
+## Lisensi dan atribusi
 
-Proyek masih tahap awal — persiapan dataset & anotasi (Minggu 1, 26 Okt–1 Nov 2026). Lihat jurnal kerja untuk rencana per minggu dan log progres.
+Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 
+| Komponen | Lisensi | Dipakai untuk |
+|---|---|---|
+| [Gradio](https://github.com/gradio-app/gradio) | Apache-2.0 | Antarmuka web |
+| [Pillow](https://github.com/python-pillow/Pillow) | MIT-CMU | Pengolahan gambar |
+
+Model dan dataset akan ditambahkan ke tabel ini beserta lisensinya saat dipakai. Sumber
+dataset dicatat di [data/README.md](data/README.md).
