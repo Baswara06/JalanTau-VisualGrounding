@@ -1,15 +1,18 @@
 """RoadGround Gradio app: find road damage in a photo from a text description."""
 
 import time
+from pathlib import Path
 
 import gradio as gr
 from PIL import Image, UnidentifiedImageError
 
 from src.predict import DEFAULT_SCORE_THRESHOLD, InferenceNotAvailableError, predict
-from src.prompts import InvalidQueryError
-from src.utils import NOT_AN_IMAGE_MESSAGE, InvalidImageError, downscale, draw_boxes, load_image
+from src.utils import NOT_AN_IMAGE_MESSAGE, downscale, draw_boxes, load_image
 
 MAX_UPLOAD_SIZE = "10mb"
+
+EXAMPLES_DIR = Path(__file__).parent / "examples"
+EXAMPLE_IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 
 EXAMPLE_QUERIES = [
     "lubang",
@@ -17,6 +20,17 @@ EXAMPLE_QUERIES = [
     "retak melintang",
     "retak buaya",
 ]
+
+
+def find_example_images(directory: Path = EXAMPLES_DIR) -> list[str]:
+    """Paths of the demo photos in examples/, sorted by name; empty until photos are added."""
+    if not directory.is_dir():
+        return []
+    return [
+        str(path)
+        for path in sorted(directory.iterdir())
+        if path.is_file() and path.suffix.lower() in EXAMPLE_IMAGE_SUFFIXES
+    ]
 
 
 def report_undecodable_uploads(image_input: gr.Image) -> None:
@@ -51,7 +65,9 @@ def search(
         started = time.perf_counter()
         detections = predict(image, query, score_threshold)
         elapsed_ms = (time.perf_counter() - started) * 1000
-    except (InvalidImageError, InvalidQueryError) as error:
+    except ValueError as error:
+        # Covers InvalidImageError and InvalidQueryError, which subclass ValueError,
+        # as required by the predict() contract in CONTRIBUTING.md.
         return None, f"**Input tidak valid:** {error}"
     except InferenceNotAvailableError as error:
         return image, f"**Deteksi belum tersedia.** {error}"
@@ -79,6 +95,13 @@ def build_app() -> gr.Blocks:
                     type="filepath", label="Foto jalan", sources=["upload", "clipboard"]
                 )
                 report_undecodable_uploads(image_input)
+                example_images = find_example_images()
+                if example_images:
+                    gr.Examples(
+                        examples=[[path] for path in example_images],
+                        inputs=image_input,
+                        label="Contoh foto",
+                    )
                 query_input = gr.Textbox(
                     label="Deskripsi kerusakan", placeholder="contoh: lubang besar di tengah jalan"
                 )
