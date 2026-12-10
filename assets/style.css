@@ -30,10 +30,8 @@ html {
 }
 
 .gradio-container {
-  max-width: 1180px !important;
-  margin: 0 auto !important;
-  padding: 0 24px !important;
-  /* Gradio sets overflow: hidden here, which stops the nav from sticking. */
+  /* Width and padding live in workspace.css.
+     Gradio sets overflow: hidden here, which stops the nav from sticking. */
   overflow: visible !important;
 }
 
@@ -153,25 +151,6 @@ html {
   gap: 16px !important;
 }
 
-.rg-panel-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-
-.rg-panel-title h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 650;
-  color: var(--rg-ink);
-}
-
-.rg-panel-title span {
-  font-size: 12px;
-  color: var(--rg-muted);
-}
-
 .rg-search-btn {
   min-height: 48px;
   font-size: 15px !important;
@@ -257,13 +236,6 @@ html {
 .dark .rg-status--empty .rg-status__icon { color: #84adff; background: #102a56; }
 .dark .rg-status--warning .rg-status__icon { color: #fdb022; background: #4e3606; }
 .dark .rg-status--error .rg-status__icon { color: #f97066; background: #55160c; }
-
-.rg-detections {
-  width: 100%;
-  margin-top: 12px;
-  border-collapse: collapse;
-  font-size: 13px;
-}
 
 .rg-detections th,
 .rg-detections td {
@@ -380,10 +352,6 @@ html {
 }
 
 @media (max-width: 900px) {
-  .gradio-container {
-    padding: 0 16px !important;
-  }
-
   .rg-workspace {
     flex-direction: column;
   }
@@ -416,4 +384,402 @@ html {
 .gradio-container > .main,
 .gradio-container main {
   padding-top: 0 !important;
+}
+
+/* ---------- Result viewer (behaviour in workspace.js) ---------- */
+
+#hasil {
+  gap: 0 !important;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #141c2c;
+  animation: rg-rise 0.7s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+#hasil .rg-html,
+#hasil .block {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.v-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  background: #0f1a30;
+}
+
+.v-modes,
+.v-zooms {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #22304b;
+}
+
+.v-bar button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #dbe2ef;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.v-bar button:hover:not(:disabled) {
+  background: #32425f;
+}
+
+.v-bar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.v-modes button[aria-pressed="true"]:not(:disabled) {
+  background: #f4b400;
+  color: #0f1a30;
+}
+
+.v-toggle::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 2px solid #8d9bb5;
+  border-radius: 3px;
+}
+
+.v-toggle[aria-pressed="true"]::before {
+  border-color: #f4b400;
+  background: #f4b400;
+}
+
+.v-zooms {
+  margin-left: auto;
+}
+
+.v-zoom {
+  min-width: 64px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v-bar .v-save {
+  background: #22304b;
+}
+
+.v-stage {
+  position: relative;
+  height: clamp(420px, calc(100vh - 290px), 820px);
+  overflow: hidden;
+}
+
+.v-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v-svg.is-moving {
+  cursor: grabbing;
+  transition: none;
+}
+
+.v-svg:focus-visible {
+  outline: 3px solid #f4b400;
+  outline-offset: -3px;
+}
+
+.v-rect {
+  fill: transparent;
+  stroke: #f4b400;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.v-box {
+  animation: v-in 0.5s both;
+}
+
+.v-box.is-focus .v-rect {
+  stroke-width: 5;
+  fill: rgba(244, 180, 0, 0.14);
+}
+
+@keyframes v-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.v-tag {
+  fill: #f4b400;
+}
+
+.v-label text {
+  fill: #0f1a30;
+  font-weight: 700;
+}
+
+.v-dim {
+  display: none;
+  fill: #080e1c;
+  opacity: 0.68;
+}
+
+#hasil[data-mode="sorot"] .v-dim {
+  display: inline;
+}
+
+#hasil[data-mode="asli"] .v-over,
+#hasil.no-labels .v-label,
+.v-divider {
+  display: none;
+}
+
+#hasil[data-mode="banding"] .v-svg:has(.v-box) .v-divider {
+  display: inline;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.v-divider path {
+  stroke: #fff;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.v-divider circle {
+  fill: #fff;
+}
+
+.v-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  color: #b9c3d6;
+}
+
+.v-empty svg {
+  width: 72px;
+  margin-bottom: 18px;
+  fill: none;
+  stroke: #f4b400;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.v-empty p {
+  margin: 0 0 4px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.v-empty span {
+  font-size: 14px;
+}
+
+/* ---------- Findings list ---------- */
+
+.rg-findings {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rg-findings button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--rg-ink);
+  cursor: pointer;
+}
+
+.rg-findings button:hover {
+  background: rgba(28, 43, 74, 0.07);
+}
+
+.rg-findings b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #f4b400;
+  color: #0f1a30;
+  font-size: 13px;
+}
+
+.rg-findings em {
+  margin-left: auto;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.rg-nav__links a[aria-current] {
+  color: var(--rg-yellow) !important;
+}
+
+@media (min-width: 901px) {
+  .rg-workspace {
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .v-stage {
+    height: 56vh;
+  }
+
+  .v-modes {
+    flex: 1 1 100%;
+  }
+
+  .v-modes button {
+    flex: 1;
+    padding: 0 6px;
+  }
+
+  .v-zooms {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hasil,
+  .v-box,
+  .v-svg {
+    animation: none;
+    transition: none;
+  }
+}
+
+#hasil .v-bar {
+  padding: 10px 12px !important;
+}
+
+#hasil .v-bar button {
+  margin: 0 !important;
+}
+
+#hasil .v-empty span {
+  color: #b9c3d6;
+}
+
+#demo {
+  padding-top: 20px;
+}
+
+/* Keep the picture in view while scrolling to the findings. */
+@media (min-width: 901px) {
+  #hasil {
+    position: sticky;
+    top: 84px;
+  }
+
+  .v-stage {
+    height: clamp(380px, calc(100vh - 176px), 820px);
+  }
+}
+
+.rg-brand {
+  flex: none;
+}
+
+@media (max-width: 900px) {
+  .rg-nav {
+    padding: 0 !important;
+  }
+
+  .rg-nav__links {
+    gap: 18px;
+  }
+
+  .rg-nav__links a[target="_blank"] {
+    display: none;
+  }
+
+  .rg-workspace > * {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .rg-panel {
+    padding: 14px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .rg-brand img {
+    height: 36px;
+  }
+
+  .gradio-container main {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .v-modes button {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .v-bar .v-btn {
+    padding: 0 9px;
+  }
+
+  .v-zoom {
+    min-width: 50px;
+  }
+}
+
+/* Full-width navy footer, same as the landing page. */
+.rg-footer {
+  margin-top: 40px;
+  padding: 26px 0 !important;
+  border: none;
+  background: #0f1a30;
+  box-shadow: 0 0 0 100vmax #0f1a30;
+  clip-path: inset(0 -100vmax -100vmax);
+  font-size: 14px;
+}
+
+.rg-footer span,
+.rg-footer a {
+  color: #b9c3d6 !important;
+  text-decoration: none !important;
+}
+
+.rg-footer a:hover {
+  color: var(--rg-yellow) !important;
+}
+
+.gradio-container > footer,
+.gradio-container .main > footer {
+  display: none !important;
+}
+
+.gradio-container main {
+  padding-bottom: 0 !important;
 }

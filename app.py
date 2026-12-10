@@ -12,20 +12,22 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from PIL import Image, UnidentifiedImageError
+from PIL import UnidentifiedImageError
 
 from src.predict import DEFAULT_SCORE_THRESHOLD, InferenceNotAvailableError, predict
-from src.utils import NOT_AN_IMAGE_MESSAGE, downscale, draw_boxes, load_image
+from src.utils import NOT_AN_IMAGE_MESSAGE, downscale, load_image
 from ui import (
     DEMO_HEADER_HTML,
     FOOTER_HTML,
     IDLE_STATUS,
     NAV_HTML,
+    VIEWER_EMPTY,
+    VIEWER_TOOLBAR,
     build_theme,
     detections_table,
     load_css,
-    panel_title,
     status_card,
+    viewer,
 )
 
 MAX_UPLOAD_SIZE = "10mb"
@@ -72,12 +74,23 @@ def report_undecodable_uploads(image_input: gr.Image) -> None:
     image_input.preprocess = preprocess_with_message
 
 
+def show_photo(image_path: str | None) -> tuple[str, str]:
+    """Show a newly chosen photo in the viewer, clearing the previous result."""
+    if image_path is None:
+        return VIEWER_EMPTY, IDLE_STATUS
+    try:
+        return viewer(downscale(load_image(image_path))), IDLE_STATUS
+    except ValueError as error:
+        return VIEWER_EMPTY, status_card("error", "Foto tidak bisa dibuka", str(error))
+
+
 def search(
     image_path: str | None,
     query: str,
     score_threshold: float,
-) -> tuple[Image.Image | None, str]:
-    """Run grounding and return (annotated image, status card HTML)."""
+) -> tuple[str, str]:
+    """Run grounding and return (viewer HTML, status card HTML)."""
+    image = None
     try:
         # Gradio only opens the file lazily; decoding it fully here catches
         # truncated or corrupt images with a readable message.
@@ -88,13 +101,13 @@ def search(
     except ValueError as error:
         # Covers InvalidImageError and InvalidQueryError, which subclass ValueError,
         # as required by the predict() contract in CONTRIBUTING.md.
-        return None, status_card("error", "Input tidak valid", str(error))
+        return viewer(image), status_card("error", "Input tidak valid", str(error))
     except InferenceNotAvailableError as error:
-        return image, status_card("warning", "Deteksi belum tersedia", str(error))
+        return viewer(image), status_card("warning", "Deteksi belum tersedia", str(error))
 
     timing = f"{elapsed_ms:.0f} ms"
     if not detections:
-        return image, status_card(
+        return viewer(image), status_card(
             "empty",
             "Tidak ada temuan",
             f"Tidak ada area yang cocok dengan deskripsi di atas ambang {score_threshold:.2f}. "
@@ -102,10 +115,10 @@ def search(
             meta=timing,
         )
 
-    annotated = draw_boxes(image, [(det.box, f"{det.label} {det.score:.2f}") for det in detections])
-    return annotated, status_card(
+    return viewer(image, detections), status_card(
         "success",
         f"{len(detections)} temuan",
+        "Pilih temuan untuk mendekatinya.",
         meta=timing,
         extra_html=detections_table([(det.label, det.score) for det in detections]),
     )
@@ -131,16 +144,12 @@ def build_app() -> gr.Blocks:
         with gr.Column(elem_id="demo"):
             gr.HTML(DEMO_HEADER_HTML, elem_classes="rg-html")
             with gr.Row(equal_height=False, elem_classes="rg-workspace"):
-                with gr.Column(scale=1, elem_classes="rg-panel"):
-                    gr.HTML(
-                        panel_title("Masukan", "JPG, PNG, WEBP · maks. 10 MB"),
-                        elem_classes="rg-html",
-                    )
+                with gr.Column(scale=0, min_width=360, elem_classes="rg-panel"):
                     image_input = gr.Image(
                         type="filepath",
-                        label="Foto jalan",
+                        label="Foto jalan, maks. 10 MB",
                         sources=["upload", "clipboard"],
-                        height=320,
+                        height=220,
                     )
                     report_undecodable_uploads(image_input)
                     example_images = find_example_images()
@@ -151,41 +160,36 @@ def build_app() -> gr.Blocks:
                             label="Contoh foto",
                         )
                     query_input = gr.Textbox(
-                        label="Deskripsi kerusakan",
+                        label="Apa yang dicari?",
                         placeholder="contoh: lubang besar di tengah jalan",
                         max_lines=2,
                     )
-                    gr.Examples(
-                        examples=EXAMPLE_QUERIES, inputs=query_input, label="Contoh deskripsi"
+                    gr.Examples(examples=EXAMPLE_QUERIES, inputs=query_input, label="Contoh")
+                    threshold_input = gr.Slider(
+                        minimum=0.0,
+                        maximum=1.0,
+                        value=DEFAULT_SCORE_THRESHOLD,
+                        step=0.05,
+                        label="Ambang skor",
+                        info="Makin tinggi, hanya temuan yang lebih meyakinkan yang tampil.",
                     )
-                    with gr.Accordion("Pengaturan lanjutan", open=False):
-                        threshold_input = gr.Slider(
-                            minimum=0.0,
-                            maximum=1.0,
-                            value=DEFAULT_SCORE_THRESHOLD,
-                            step=0.05,
-                            label="Ambang skor",
-                            info="Temuan dengan skor di bawah ambang ini tidak ditampilkan.",
-                        )
                     search_button = gr.Button(
                         "Cari kerusakan", variant="primary", size="lg", elem_classes="rg-search-btn"
                     )
-                with gr.Column(scale=1, elem_classes="rg-panel", elem_id="hasil"):
-                    gr.HTML(
-                        panel_title("Hasil", "Muncul setelah pencarian"),
-                        elem_classes="rg-html",
-                    )
-                    result_image = gr.Image(label="Hasil", interactive=False, height=420)
                     status = gr.HTML(IDLE_STATUS, elem_classes="rg-html")
+                with gr.Column(scale=1, min_width=320, elem_id="hasil"):
+                    gr.HTML(VIEWER_TOOLBAR, elem_classes="rg-html")
+                    result_view = gr.HTML(VIEWER_EMPTY, elem_classes="rg-html")
 
         gr.HTML(FOOTER_HTML, elem_classes="rg-html")
 
         app.load(query_from_url, outputs=query_input, show_progress="hidden")
+        image_input.change(show_photo, image_input, [result_view, status], show_progress="hidden")
         gr.on(
             triggers=[search_button.click, query_input.submit],
             fn=search,
             inputs=[image_input, query_input, threshold_input],
-            outputs=[result_image, status],
+            outputs=[result_view, status],
         ).then(fn=None, js=SHOW_RESULT_JS)
     return app
 
@@ -194,7 +198,13 @@ def build_app() -> gr.Blocks:
 # instead of following the operating system.
 HEAD_HTML = """
 <link rel="icon" href="/static/favicon.svg">
-<style>html, body { background: #fbfaf7 !important; color: #1c2b4a; color-scheme: light; }</style>
+<link rel="stylesheet" href="/static/workspace.css?v=3">
+<script src="/static/workspace.js?v=2" defer></script>
+<style>
+html, body {
+  overflow-x: clip; background: #fbfaf7 !important; color: #1c2b4a; color-scheme: light;
+}
+</style>
 <script>
   const keepLight = () => {
     if (document.body && document.body.classList.contains("dark")) {
@@ -215,17 +225,19 @@ def build_server() -> FastAPI:
 
     @server.get("/", include_in_schema=False)
     def landing() -> FileResponse:
-        return FileResponse(ASSETS_DIR / "landing.html")
+        # Revalidate on every visit so an updated page is never hidden by an old copy.
+        return FileResponse(ASSETS_DIR / "landing.html", headers={"Cache-Control": "no-cache"})
 
     return gr.mount_gradio_app(
         server,
         build_app(),
         path="/app",
+        root_path="/app",
         max_file_size=MAX_UPLOAD_SIZE,
         theme=build_theme(),
         css=load_css(),
         head=HEAD_HTML,
-        footer_links=["api"],
+        footer_links=[],
         ssr_mode=False,
     )
 
