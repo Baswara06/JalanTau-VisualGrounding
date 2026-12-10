@@ -1,15 +1,40 @@
-"""RoadGround Gradio app: find road damage in a photo from a text description."""
+"""JalanTau web app: landing page at / and the Gradio workspace at /app.
 
+The workspace lets users find road damage in a photo from a text description.
+"""
+
+import os
 import time
+from pathlib import Path
 
 import gradio as gr
-from PIL import Image, UnidentifiedImageError
+import uvicorn
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from PIL import UnidentifiedImageError
 
 from src.predict import DEFAULT_SCORE_THRESHOLD, InferenceNotAvailableError, predict
-from src.prompts import InvalidQueryError
-from src.utils import NOT_AN_IMAGE_MESSAGE, InvalidImageError, downscale, draw_boxes, load_image
+from src.utils import NOT_AN_IMAGE_MESSAGE, downscale, load_image
+from ui import (
+    DEMO_HEADER_HTML,
+    FOOTER_HTML,
+    IDLE_STATUS,
+    NAV_HTML,
+    VIEWER_EMPTY,
+    VIEWER_TOOLBAR,
+    build_theme,
+    detections_table,
+    load_css,
+    status_card,
+    viewer,
+)
 
 MAX_UPLOAD_SIZE = "10mb"
+
+ASSETS_DIR = Path(__file__).parent / "assets"
+EXAMPLES_DIR = Path(__file__).parent / "examples"
+EXAMPLE_IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 
 EXAMPLE_QUERIES = [
     "lubang",
@@ -17,6 +42,17 @@ EXAMPLE_QUERIES = [
     "retak melintang",
     "retak buaya",
 ]
+
+
+def find_example_images(directory: Path = EXAMPLES_DIR) -> list[str]:
+    """Paths of the demo photos in examples/, sorted by name; empty until photos are added."""
+    if not directory.is_dir():
+        return []
+    return [
+        str(path)
+        for path in sorted(directory.iterdir())
+        if path.is_file() and path.suffix.lower() in EXAMPLE_IMAGE_SUFFIXES
+    ]
 
 
 def report_undecodable_uploads(image_input: gr.Image) -> None:
@@ -38,12 +74,23 @@ def report_undecodable_uploads(image_input: gr.Image) -> None:
     image_input.preprocess = preprocess_with_message
 
 
+def show_photo(image_path: str | None) -> tuple[str, str]:
+    """Show a newly chosen photo in the viewer, clearing the previous result."""
+    if image_path is None:
+        return VIEWER_EMPTY, IDLE_STATUS
+    try:
+        return viewer(downscale(load_image(image_path))), IDLE_STATUS
+    except ValueError as error:
+        return VIEWER_EMPTY, status_card("error", "Foto tidak bisa dibuka", str(error))
+
+
 def search(
     image_path: str | None,
     query: str,
     score_threshold: float,
-) -> tuple[Image.Image | None, str]:
-    """Run grounding and return (annotated image, status message in Markdown)."""
+) -> tuple[str, str]:
+    """Run grounding and return (viewer HTML, status card HTML)."""
+    image = None
     try:
         # Gradio only opens the file lazily; decoding it fully here catches
         # truncated or corrupt images with a readable message.
@@ -51,59 +98,154 @@ def search(
         started = time.perf_counter()
         detections = predict(image, query, score_threshold)
         elapsed_ms = (time.perf_counter() - started) * 1000
-    except (InvalidImageError, InvalidQueryError) as error:
-        return None, f"**Input tidak valid:** {error}"
+    except ValueError as error:
+        # Covers InvalidImageError and InvalidQueryError, which subclass ValueError,
+        # as required by the predict() contract in CONTRIBUTING.md.
+        return viewer(image), status_card("error", "Input tidak valid", str(error))
     except InferenceNotAvailableError as error:
-        return image, f"**Deteksi belum tersedia.** {error}"
+        return viewer(image), status_card("warning", "Deteksi belum tersedia", str(error))
 
+    timing = f"{elapsed_ms:.0f} ms"
     if not detections:
-        return image, (
-            f"Tidak ada area yang cocok dengan deskripsi di atas ambang "
-            f"{score_threshold:.2f}. ({elapsed_ms:.0f} ms)"
+        return viewer(image), status_card(
+            "empty",
+            "Tidak ada temuan",
+            f"Tidak ada area yang cocok dengan deskripsi di atas ambang {score_threshold:.2f}. "
+            "Coba turunkan ambang atau ubah deskripsi.",
+            meta=timing,
         )
 
-    annotated = draw_boxes(image, [(det.box, f"{det.label} {det.score:.2f}") for det in detections])
-    return annotated, f"{len(detections)} temuan. ({elapsed_ms:.0f} ms)"
+    return viewer(image, detections), status_card(
+        "success",
+        f"{len(detections)} temuan",
+        "Pilih temuan untuk mendekatinya.",
+        meta=timing,
+        extra_html=detections_table([(det.label, det.score) for det in detections]),
+    )
+
+
+def query_from_url(request: gr.Request) -> str:
+    """Prefill the description from /app/?q=..., used by the landing page links."""
+    return request.query_params.get("q", "")[:200]
+
+
+# Phones stack the panels, so bring the result into view when it is ready.
+SHOW_RESULT_JS = """() => {
+    if (window.innerWidth < 900) document.querySelector("#hasil").scrollIntoView();
+}"""
 
 
 def build_app() -> gr.Blocks:
-    with gr.Blocks(title="RoadGround", analytics_enabled=False) as app:
-        gr.Markdown(
-            "# RoadGround\n"
-            "Unggah foto jalan dan tulis kerusakan yang ingin dicari, "
-            "misalnya *lubang di lajur kiri* atau *retak memanjang*."
-        )
-        with gr.Row():
-            with gr.Column():
-                image_input = gr.Image(
-                    type="filepath", label="Foto jalan", sources=["upload", "clipboard"]
-                )
-                report_undecodable_uploads(image_input)
-                query_input = gr.Textbox(
-                    label="Deskripsi kerusakan", placeholder="contoh: lubang besar di tengah jalan"
-                )
-                gr.Examples(examples=EXAMPLE_QUERIES, inputs=query_input, label="Contoh deskripsi")
-                threshold_input = gr.Slider(
-                    minimum=0.0,
-                    maximum=1.0,
-                    value=DEFAULT_SCORE_THRESHOLD,
-                    step=0.05,
-                    label="Ambang skor",
-                    info="Temuan dengan skor di bawah ambang ini tidak ditampilkan.",
-                )
-                search_button = gr.Button("Cari kerusakan", variant="primary")
-            with gr.Column():
-                result_image = gr.Image(label="Hasil", interactive=False)
-                status = gr.Markdown()
+    with gr.Blocks(
+        title="JalanTau — Cari kerusakan jalan dengan kalimat", analytics_enabled=False
+    ) as app:
+        gr.HTML(NAV_HTML, elem_id="rg-nav-wrap", elem_classes="rg-html")
 
+        with gr.Column(elem_id="demo"):
+            gr.HTML(DEMO_HEADER_HTML, elem_classes="rg-html")
+            with gr.Row(equal_height=False, elem_classes="rg-workspace"):
+                with gr.Column(scale=0, min_width=360, elem_classes="rg-panel"):
+                    image_input = gr.Image(
+                        type="filepath",
+                        label="Foto jalan, maks. 10 MB",
+                        sources=["upload", "clipboard"],
+                        height=220,
+                    )
+                    report_undecodable_uploads(image_input)
+                    example_images = find_example_images()
+                    if example_images:
+                        gr.Examples(
+                            examples=[[path] for path in example_images],
+                            inputs=image_input,
+                            label="Contoh foto",
+                        )
+                    query_input = gr.Textbox(
+                        label="Apa yang dicari?",
+                        placeholder="contoh: lubang besar di tengah jalan",
+                        max_lines=2,
+                    )
+                    gr.Examples(examples=EXAMPLE_QUERIES, inputs=query_input, label="Contoh")
+                    threshold_input = gr.Slider(
+                        minimum=0.0,
+                        maximum=1.0,
+                        value=DEFAULT_SCORE_THRESHOLD,
+                        step=0.05,
+                        label="Ambang skor",
+                        info="Makin tinggi, hanya temuan yang lebih meyakinkan yang tampil.",
+                    )
+                    search_button = gr.Button(
+                        "Cari kerusakan", variant="primary", size="lg", elem_classes="rg-search-btn"
+                    )
+                    status = gr.HTML(IDLE_STATUS, elem_classes="rg-html")
+                with gr.Column(scale=1, min_width=320, elem_id="hasil"):
+                    gr.HTML(VIEWER_TOOLBAR, elem_classes="rg-html")
+                    result_view = gr.HTML(VIEWER_EMPTY, elem_classes="rg-html")
+
+        gr.HTML(FOOTER_HTML, elem_classes="rg-html")
+
+        app.load(query_from_url, outputs=query_input, show_progress="hidden")
+        image_input.change(show_photo, image_input, [result_view, status], show_progress="hidden")
         gr.on(
             triggers=[search_button.click, query_input.submit],
             fn=search,
             inputs=[image_input, query_input, threshold_input],
-            outputs=[result_image, status],
-        )
+            outputs=[result_view, status],
+        ).then(fn=None, js=SHOW_RESULT_JS)
     return app
 
 
+# The brand palette is designed for light backgrounds, so undo Gradio's dark mode
+# instead of following the operating system.
+HEAD_HTML = """
+<link rel="icon" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/workspace.css?v=3">
+<script src="/static/workspace.js?v=2" defer></script>
+<style>
+html, body {
+  overflow-x: clip; background: #fbfaf7 !important; color: #1c2b4a; color-scheme: light;
+}
+</style>
+<script>
+  const keepLight = () => {
+    if (document.body && document.body.classList.contains("dark")) {
+      document.body.classList.remove("dark");
+    }
+  };
+  new MutationObserver(keepLight).observe(document.documentElement, {
+    subtree: true, attributes: true, attributeFilter: ["class"],
+  });
+</script>
+"""
+
+
+def build_server() -> FastAPI:
+    """Landing page at /, brand assets at /static, and the Gradio workspace at /app."""
+    server = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    server.mount("/static", StaticFiles(directory=ASSETS_DIR), name="static")
+
+    @server.get("/", include_in_schema=False)
+    def landing() -> FileResponse:
+        # Revalidate on every visit so an updated page is never hidden by an old copy.
+        return FileResponse(ASSETS_DIR / "landing.html", headers={"Cache-Control": "no-cache"})
+
+    return gr.mount_gradio_app(
+        server,
+        build_app(),
+        path="/app",
+        root_path="/app",
+        max_file_size=MAX_UPLOAD_SIZE,
+        theme=build_theme(),
+        css=load_css(),
+        head=HEAD_HTML,
+        footer_links=[],
+        ssr_mode=False,
+    )
+
+
 if __name__ == "__main__":
-    build_app().launch(max_file_size=MAX_UPLOAD_SIZE)
+    # Hugging Face Spaces sets GRADIO_SERVER_NAME=0.0.0.0.
+    uvicorn.run(
+        build_server(),
+        host=os.getenv("GRADIO_SERVER_NAME", "127.0.0.1"),
+        port=int(os.getenv("GRADIO_SERVER_PORT", "7860")),
+    )
