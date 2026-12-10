@@ -1,0 +1,153 @@
+/* JalanTau landing page. Colours and font follow docs/jalantau_brand_sheet.html. */
+:root{--navy:#1c2b4a;--deep:#0f1a30;--yellow:#f4b400;--warm:#fbfaf7;--mute:#4a5670;--out:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}
+/* Everything below is in rem, so this one line scales the page from phone to 2560px. */
+html{font-size:clamp(16px,13px + .25vw,20px)}
+html{scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{margin:0;font:500 1rem/1.6 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--navy);background:var(--warm)}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+.wrap{width:min(74rem,100% - 3rem);margin-inline:auto}
+a:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+
+.nav{position:fixed;inset:0 0 auto;z-index:10;color:#fff;transition:background .35s}
+.nav.solid{background:var(--deep)}
+.nav__in{display:flex;align-items:center;gap:2rem;height:4.5rem}
+.nav__logo{margin-right:auto}
+.nav__logo img{display:block;height:2.875rem}
+.nav nav{display:flex;gap:1.75rem;font-size:0.9375rem}
+.nav nav a:hover{color:var(--yellow)}
+
+.btn{display:inline-flex;align-items:center;gap:0.625rem;padding:0.875rem 1.625rem;border-radius:0.625rem;background:var(--yellow);color:var(--deep);font-weight:700;transition:background .15s}
+.btn:hover{background:#ffc727}
+.btn--sm{padding:0.5625rem 1.375rem}
+.btn--ghost{background:rgb(15 26 48/.45);color:#fff;box-shadow:inset 0 0 0 1px rgb(255 255 255/.55)}
+.btn--ghost:hover{background:rgb(15 26 48/.8)}
+
+.hero{position:relative;display:flex;align-items:center;min-height:clamp(34rem,100svh,62.5rem);padding:7rem 0 5.5rem;color:#fff;background:var(--deep);overflow:hidden}
+.hero__pic{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(15 26 48/.6),transparent 18%),linear-gradient(90deg,rgb(15 26 48/.9),rgb(15 26 48/.5) 45%,transparent 68%);pointer-events:none}
+.hero>.wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(2.25rem,4.6vw,3.6875rem);font-weight:800;line-height:1.12;letter-spacing:-.025em}
+.hero em{font-style:normal;color:var(--yellow)}
+.hero p{max-width:28.75rem;margin:1.375rem 0 2rem;font-size:1.125rem;color:#dfe5ef}
+.hero small{display:block;margin-top:1.75rem;font-size:0.8125rem;color:#b9c3d6}
+.actions{display:flex;flex-wrap:wrap;gap:0.875rem}
+
+.dark,.light{padding:5rem 0}
+.dark{background:var(--navy);color:#fff}
+h2{font-size:clamp(1.625rem,3vw,2.125rem);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.dark h2,.light h2{display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem}
+.dark h2::after,.light h2::after{content:"";flex:1;height:1px;background:currentColor;opacity:.2}
+h3{font-size:1.125rem;font-weight:700}
+.grid{display:grid;gap:1.125rem}
+.grid--3{grid-template-columns:repeat(3,1fr)}
+.grid--4{grid-template-columns:repeat(4,1fr)}
+svg{width:2.125rem;height:2.125rem;fill:none;stroke:var(--yellow);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{padding:1.625rem;border-radius:0.75rem;background:var(--deep);border:1px solid rgb(255 255 255/.1)}
+.card h3{margin:0.875rem 0 0.375rem}
+.card p{font-size:0.9375rem;color:#b9c3d6}
+.card i{display:grid;place-items:center;width:2.375rem;height:2.375rem;border-radius:50%;background:var(--yellow);color:var(--deep);font-style:normal;font-weight:800}
+
+.why{display:grid;grid-template-columns:1fr 1.5fr;gap:1.75rem}
+.photo{overflow:hidden;border-radius:0.75rem;min-height:15rem}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.why ul{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.why li,.person{display:flex;align-items:center;gap:1rem;padding:1.375rem;border-radius:0.75rem;background:#fff;border:1px solid #e4e2dc}
+.why svg{flex:none;padding:0.375rem;border-radius:0.5rem;width:2.75rem;height:2.75rem;background:var(--navy)}
+.why b,.why span{display:block}
+.why span{font-size:0.875rem;line-height:1.5;color:var(--mute)}
+.person{font-weight:700}
+.person b{display:grid;place-items:center;flex:none;width:3rem;height:3rem;border-radius:50%;background:var(--navy);color:var(--yellow)}
+
+.cta{padding:6rem 0;text-align:center;color:#fff;background:linear-gradient(rgb(15 26 48/.82),rgb(15 26 48/.82)),url(/static/hero.jpg?v=2) center 35%/cover}
+.cta p{margin:0.625rem 0 1.75rem;color:#dfe5ef}
+footer{padding:1.625rem 0;background:var(--deep);color:#b9c3d6;font-size:0.875rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem}
+footer a{padding:0.375rem 0}
+footer a:hover{color:var(--yellow)}
+
+@media(max-width:900px){
+  .nav nav{display:none}
+  .grid--4{grid-template-columns:1fr 1fr}
+  .grid--3,.why{grid-template-columns:1fr}
+  .hero{--h:clamp(45rem,100svh,70rem);align-items:flex-start;min-height:var(--h);padding-bottom:0}
+  .hero h1{font-size:clamp(1.875rem,9.2vw,3rem)}
+  .hero em{display:block}
+  /* keep the near pothole in frame, without leaving a gap on the right */
+  .hero__pic{inset:0 auto 0 max(50% - 2.232*var(--h),100% - 2.689*var(--h));width:calc(2.689*var(--h));max-width:none;height:var(--h)}
+  .hero::after{background:linear-gradient(rgb(15 26 48/.94),rgb(15 26 48/.7) 60%,transparent 85%)}
+}
+@media(max-width:1100px){.hero .scroll{display:none}}
+@media(max-width:560px){
+  .hero .btn{padding:.8rem 1rem;font-size:.95rem}
+  .hero p{margin:1.1rem 0 1.5rem;font-size:1.05rem}
+  .hero small{margin-top:1.1rem}
+  .actions{gap:.6rem}
+  .grid--4,.why ul{grid-template-columns:1fr}
+  .dark,.light{padding:3.5rem 0}
+  .nav__logo img{height:2.375rem}
+}
+
+
+/* ---------- Motion (classes are added by landing.js) ---------- */
+
+/* headings: each word rises out of its own clipped line */
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.12em .06em .18em 0;margin:-.12em -.06em -.18em 0}
+.w>span{display:inline-block;transform:translateY(115%);transition:transform 1s var(--out);transition-delay:calc(var(--i)*70ms)}
+.in .w>span{transform:none}
+
+/* everything else fades up, one after another */
+.js .up{opacity:0;transform:translateY(2.25rem);transition:opacity .8s var(--out),transform .8s var(--out);transition-delay:calc(var(--i,0)*90ms)}
+.js .up.in{opacity:1;transform:none}
+
+/* heading rule draws itself */
+.js .dark h2::after,.js .light h2::after{transform:scaleX(0);transform-origin:left;transition:transform 1.2s .35s var(--out)}
+.js h2.in::after{transform:none!important}
+
+/* icons draw themselves */
+.js .card svg *,.js .why li svg *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s .3s ease-out}
+.js .card.in svg *,.js .why li.in svg *{stroke-dashoffset:0}
+
+/* photo opens like a curtain while the image settles */
+.js .photo{clip-path:inset(0 0 60% 0 round 0.75rem);transition:clip-path 1.2s var(--out)}
+.js .photo img{transform:scale(1.25);transition:transform 1.6s var(--out)}
+.js .photo.in{clip-path:inset(0 0 0 0 round 0.75rem)}
+.js .photo.in img{transform:none}
+
+/* hero */
+.js .hero__pic{animation:settle 2.2s var(--out) both}
+@keyframes settle{from{scale:1.1}}
+.box{opacity:0;transition:opacity .3s}
+.box__fill{fill:rgb(244 180 0/.13)}
+.box path{fill:none;stroke:var(--yellow)}
+.box__line{stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s var(--out)}
+.box__corner{stroke-width:6;transform:scale(1.2);transform-box:fill-box;transform-origin:center;transition:transform .8s var(--out)}
+.box.on{opacity:1}
+.box.on .box__line{stroke-dashoffset:0}
+.box.on .box__corner{transform:none}
+.box+.box,.box+.box *{transition-delay:.25s}
+html:not(.js) .box{opacity:1}
+.scroll{position:absolute;z-index:1;left:50%;bottom:0;padding:0 1rem;transform:translateX(-50%);font-size:0.8125rem;text-align:center;color:#dfe5ef}
+.scroll::after{content:"";display:block;width:1px;height:2.875rem;margin:0.5rem auto 0;background:linear-gradient(var(--yellow),var(--yellow)) 0 0/100% 40% no-repeat rgb(255 255 255/.25);animation:fall 2s infinite var(--out)}
+@keyframes fall{from{background-position:0 -70%}to{background-position:0 180%}}
+
+/* hover and press */
+.nav nav a{padding:0.375rem 0;background:linear-gradient(var(--yellow),var(--yellow)) 0 100%/0 2px no-repeat;transition:background-size .35s var(--out),color .2s}
+.nav nav a:hover,.nav nav a.here{background-size:100% 2px}
+.btn{transition:background .2s,transform .25s var(--out)}
+.btn:active{transform:scale(.97)}
+.arrow{display:inline-block;transition:transform .3s var(--out)}
+.btn:hover .arrow{transform:translateX(0.375rem)}
+.card,.why li,.person{transition:translate .4s var(--out),border-color .3s}
+.js .card.up,.js .why li.up,.js .person.up{transition:opacity .8s var(--out) calc(var(--i,0)*90ms),transform .8s var(--out) calc(var(--i,0)*90ms),translate .4s var(--out),border-color .3s}
+@media(hover:hover){.card:hover,.why li:hover,.person:hover{translate:0 -.375rem;border-color:var(--yellow)}}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+@media(pointer:coarse){footer a{padding:.7rem 0}}

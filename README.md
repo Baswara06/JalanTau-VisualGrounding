@@ -27,9 +27,34 @@ cocok, sehingga cocok untuk kebutuhan ini. Tujuan proyek:
    *bounding box* beserta skornya.
 4. Mengevaluasi model dengan Acc@0.5 IoU dan mean IoU pada test set beranotasi.
 
+### Skenario pengguna
+
+Seorang petugas survei Bina Marga baru selesai menyusuri satu ruas jalan kabupaten
+dengan mobil survei. Dashcam merekam ratusan foto. Sebelum menyusun usulan perbaikan,
+petugas itu perlu menandai lubang besar di lajur kiri yang paling berbahaya bagi
+pengendara motor. Petugas mengunggah foto satu per satu, menulis "lubang besar di lajur
+kiri", lalu memeriksa kotak yang ditandai aplikasi. Petugas tidak perlu menelusuri setiap
+lubang kecil yang juga ditemukan detektor biasa.
+
+### Query yang tidak bisa dijawab detektor kelas tetap
+
+Detektor kelas tetap hanya bisa menjawab "di mana ada *pothole*" atau "di mana ada
+*crack*". Kebutuhan petugas sering menyangkut ukuran, posisi, atau hubungan dengan objek
+lain:
+
+| Query | Yang diperlukan | Detektor kelas tetap |
+|---|---|---|
+| lubang besar di lajur kiri | ukuran + posisi | semua *pothole*, petugas memilah sendiri |
+| retak memanjang dekat marka | jenis + relasi dengan objek lain | semua *longitudinal crack*, marka tidak dikenali |
+| lubang yang tergenang air | atribut visual | tidak ada kelas "tergenang" |
+| retak di bahu jalan | posisi relatif terhadap badan jalan | tidak membedakan bahu dan lajur |
+
+Kemampuan model grounding untuk menjawab query seperti ini belum diuji. Hasilnya akan
+dilaporkan per kelompok query (jenis, ukuran, posisi, bahasa) setelah evaluasi berjalan.
+
 ## Alur penggunaan
 
-1. Unggah foto jalan.
+1. Unggah foto jalan atau pilih salah satu contoh foto.
 2. Tulis deskripsi kerusakan atau pilih contoh deskripsi.
 3. Atur ambang skor bila perlu, lalu klik **Cari kerusakan**.
 4. Aplikasi menampilkan foto dengan kotak di area yang cocok, skor tiap temuan, dan
@@ -114,6 +139,11 @@ Buka http://127.0.0.1:7860. Unggahan dibatasi 10 MB, dan foto yang sisi terpanja
 lebih dari 1600 px diperkecil sebelum diproses. Saat ini aplikasi memvalidasi input dan
 menampilkan pesan bahwa model belum tersedia.
 
+Foto (`.jpg`, `.jpeg`, `.png`, `.webp`) di folder `examples/` otomatis muncul sebagai
+galeri **Contoh foto**, sehingga demo bisa berjalan tanpa upload. Galeri disembunyikan
+selama folder itu kosong. Foto contoh harus di bawah 500 KB dan lisensinya mengizinkan
+(lihat [CONTRIBUTING.md](CONTRIBUTING.md)).
+
 ## Tes dan linting
 
 ```bash
@@ -130,6 +160,7 @@ Jalankan ketiganya sebelum membuka pull request.
 |---|---|
 | Aplikasi Gradio (upload, query, ambang, area hasil) | Selesai, menampilkan pesan "deteksi belum tersedia" |
 | Validasi gambar dan query, pesan error untuk pengguna | Selesai dan teruji |
+| Galeri contoh foto dari `examples/` | Selesai dan teruji; belum ada foto contoh |
 | Terjemahan istilah kerusakan Indonesia → Inggris | Daftar awal, perlu diuji dengan model |
 | Antarmuka `predict()` | Kontrak selesai; inferensi belum ada |
 | Fungsi metrik (IoU, Acc@IoU, mean IoU) | Selesai dan teruji |

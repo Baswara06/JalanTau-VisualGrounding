@@ -1,0 +1,785 @@
+/* JalanTau app styles. Brand colours follow docs/jalantau_brand_sheet.html. */
+
+:root {
+  --rg-yellow: #f4b400;
+  --rg-yellow-strong: #e3a300;
+  --rg-asphalt: #0f1a30;
+  --rg-asphalt-2: #1c2b4a;
+  --rg-ink: #1c2b4a;
+  --rg-text: #344054;
+  --rg-muted: #667085;
+  --rg-line: #e4e7ec;
+  --rg-surface: #ffffff;
+  --rg-surface-2: #f9fafb;
+  --rg-radius: 16px;
+  --rg-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -12px rgba(16, 24, 40, 0.12);
+}
+
+.dark {
+  --rg-ink: #f2f4f7;
+  --rg-text: #c9ced8;
+  --rg-muted: #8a93a3;
+  --rg-line: #232833;
+  --rg-surface: #12151a;
+  --rg-surface-2: #0f1216;
+  --rg-shadow: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.gradio-container {
+  /* Width and padding live in workspace.css.
+     Gradio sets overflow: hidden here, which stops the nav from sticking. */
+  overflow: visible !important;
+}
+
+.rg-html, .rg-html > div {
+  padding: 0 !important;
+}
+
+[id] {
+  scroll-margin-top: 88px;
+}
+
+/* ---------- Navigation ---------- */
+
+/* Gradio wraps each gr.HTML in its own block, so the wrapper is what sticks. */
+#rg-nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.rg-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 24px !important;
+  margin-bottom: 8px;
+  background: #0f1a30;
+  border-radius: 0 0 16px 16px;
+}
+
+.rg-brand img {
+  display: block;
+  height: 46px;
+  margin: 0;
+}
+
+.rg-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.rg-nav__links a {
+  color: #fff !important;
+  text-decoration: none !important;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.rg-nav__links a:hover {
+  color: var(--rg-yellow) !important;
+}
+
+.rg-eyebrow {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8a5a00;
+}
+
+.dark .rg-eyebrow {
+  color: var(--rg-yellow);
+}
+
+/* ---------- Sections ---------- */
+
+.rg-section {
+  margin: 96px 0;
+}
+
+.rg-section-head {
+  max-width: 640px;
+  margin: 0 auto 36px;
+  text-align: center;
+}
+
+.rg-section-head--left {
+  margin: 0;
+  text-align: left;
+}
+
+.rg-section-head h2 {
+  margin: 16px 0 12px;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--rg-ink);
+}
+
+.rg-section-head p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--rg-muted);
+}
+
+/* ---------- Workspace (Gradio components) ---------- */
+
+#demo {
+  padding-top: 40px;
+}
+
+.rg-workspace {
+  gap: 20px !important;
+  align-items: stretch !important;
+}
+
+.rg-panel {
+  padding: 24px !important;
+  border-radius: 20px !important;
+  background: var(--rg-surface) !important;
+  border: 1px solid var(--rg-line) !important;
+  box-shadow: var(--rg-shadow);
+  gap: 16px !important;
+}
+
+.rg-search-btn {
+  min-height: 48px;
+  font-size: 15px !important;
+}
+
+/* ---------- Status card ---------- */
+
+.rg-status {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--rg-line);
+  background: var(--rg-surface-2);
+}
+
+.rg-status__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--rg-line);
+}
+
+.rg-status__icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rg-status__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.rg-status__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.rg-status__title {
+  margin: 0 !important;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--rg-ink);
+}
+
+.rg-status__meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--rg-muted);
+}
+
+.rg-status__body {
+  margin: 4px 0 0 !important;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--rg-text);
+}
+
+.rg-status--idle .rg-status__icon { color: var(--rg-muted); }
+.rg-status--success { border-color: #a6e9c4; background: #f0fbf5; }
+.rg-status--success .rg-status__icon { color: #067647; background: #d1f5e0; }
+.rg-status--empty .rg-status__icon { color: #175cd3; background: #dbe9fe; }
+.rg-status--warning { border-color: #fde5a0; background: #fffbeb; }
+.rg-status--warning .rg-status__icon { color: #b54708; background: #fef0c7; }
+.rg-status--error { border-color: #fecdca; background: #fef3f2; }
+.rg-status--error .rg-status__icon { color: #b42318; background: #fee4e2; }
+
+.dark .rg-status--success { border-color: #0b4f31; background: #0a1f16; }
+.dark .rg-status--warning { border-color: #5c4305; background: #1f1806; }
+.dark .rg-status--error { border-color: #5c1a14; background: #200d0b; }
+.dark .rg-status--success .rg-status__icon { color: #47cd89; background: #0b3a24; }
+.dark .rg-status--empty .rg-status__icon { color: #84adff; background: #102a56; }
+.dark .rg-status--warning .rg-status__icon { color: #fdb022; background: #4e3606; }
+.dark .rg-status--error .rg-status__icon { color: #f97066; background: #55160c; }
+
+.rg-detections th,
+.rg-detections td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--rg-line);
+  color: var(--rg-text);
+}
+
+.rg-detections td:last-child,
+.rg-detections th:last-child {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+/* ---------- Footer ---------- */
+
+.rg-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 48px;
+  padding: 24px 0;
+  border-top: 1px solid var(--rg-line);
+  font-size: 13px;
+  color: var(--rg-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Overrides for Gradio's default prose styles ---------- */
+
+.rg-detections,
+.rg-detections th,
+.rg-detections td {
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  background: transparent !important;
+}
+
+.rg-detections,
+.rg-detections tr {
+  border: none !important;
+}
+
+.rg-nav a,
+.rg-footer a {
+  padding: 0;
+}
+
+.rg-footer,
+.rg-footer * {
+  text-align: left;
+  font-style: normal;
+}
+
+/* ---------- JalanTau workspace polish ---------- */
+
+.rg-html .rg-status {
+  padding: 16px 18px !important;
+}
+
+.rg-nav {
+  position: relative;
+  border-radius: 0;
+  box-shadow: 0 0 0 100vmax #0f1a30;
+  clip-path: inset(0 -100vmax);
+}
+
+#demo .rg-section-head {
+  max-width: none;
+  margin: 0 0 12px;
+  text-align: left;
+}
+
+#demo .rg-section-head h2 {
+  margin: 0 0 6px;
+  font-weight: 800;
+}
+
+.rg-panel {
+  border-radius: 14px !important;
+  box-shadow: none;
+  animation: rg-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+#hasil {
+  animation-delay: 0.1s;
+}
+
+@keyframes rg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+.rg-status {
+  animation: rg-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rg-search-btn {
+  transition: background 0.2s, transform 0.2s;
+}
+
+.rg-search-btn:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 900px) {
+  .rg-workspace {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-panel,
+  .rg-status {
+    animation: none;
+  }
+}
+
+/* Gradio clips HTML blocks to their content box, which cut off the status card. */
+.rg-html,
+.rg-html > div,
+.rg-html .prose {
+  overflow: visible !important;
+  flex-shrink: 0;
+}
+
+#demo textarea {
+  color: var(--rg-ink) !important;
+  opacity: 1 !important;
+}
+
+#demo textarea::placeholder {
+  color: var(--rg-muted) !important;
+}
+
+.gradio-container > .main,
+.gradio-container main {
+  padding-top: 0 !important;
+}
+
+/* ---------- Result viewer (behaviour in workspace.js) ---------- */
+
+#hasil {
+  gap: 0 !important;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #141c2c;
+  animation: rg-rise 0.7s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+#hasil .rg-html,
+#hasil .block {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.v-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  background: #0f1a30;
+}
+
+.v-modes,
+.v-zooms {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #22304b;
+}
+
+.v-bar button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #dbe2ef;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.v-bar button:hover:not(:disabled) {
+  background: #32425f;
+}
+
+.v-bar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.v-modes button[aria-pressed="true"]:not(:disabled) {
+  background: #f4b400;
+  color: #0f1a30;
+}
+
+.v-toggle::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 2px solid #8d9bb5;
+  border-radius: 3px;
+}
+
+.v-toggle[aria-pressed="true"]::before {
+  border-color: #f4b400;
+  background: #f4b400;
+}
+
+.v-zooms {
+  margin-left: auto;
+}
+
+.v-zoom {
+  min-width: 64px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v-bar .v-save {
+  background: #22304b;
+}
+
+.v-stage {
+  position: relative;
+  height: clamp(420px, calc(100vh - 290px), 820px);
+  overflow: hidden;
+}
+
+.v-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v-svg.is-moving {
+  cursor: grabbing;
+  transition: none;
+}
+
+.v-svg:focus-visible {
+  outline: 3px solid #f4b400;
+  outline-offset: -3px;
+}
+
+.v-rect {
+  fill: transparent;
+  stroke: #f4b400;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.v-box {
+  animation: v-in 0.5s both;
+}
+
+.v-box.is-focus .v-rect {
+  stroke-width: 5;
+  fill: rgba(244, 180, 0, 0.14);
+}
+
+@keyframes v-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.v-tag {
+  fill: #f4b400;
+}
+
+.v-label text {
+  fill: #0f1a30;
+  font-weight: 700;
+}
+
+.v-dim {
+  display: none;
+  fill: #080e1c;
+  opacity: 0.68;
+}
+
+#hasil[data-mode="sorot"] .v-dim {
+  display: inline;
+}
+
+#hasil[data-mode="asli"] .v-over,
+#hasil.no-labels .v-label,
+.v-divider {
+  display: none;
+}
+
+#hasil[data-mode="banding"] .v-svg:has(.v-box) .v-divider {
+  display: inline;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.v-divider path {
+  stroke: #fff;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.v-divider circle {
+  fill: #fff;
+}
+
+.v-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  color: #b9c3d6;
+}
+
+.v-empty svg {
+  width: 72px;
+  margin-bottom: 18px;
+  fill: none;
+  stroke: #f4b400;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.v-empty p {
+  margin: 0 0 4px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.v-empty span {
+  font-size: 14px;
+}
+
+/* ---------- Findings list ---------- */
+
+.rg-findings {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rg-findings button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--rg-ink);
+  cursor: pointer;
+}
+
+.rg-findings button:hover {
+  background: rgba(28, 43, 74, 0.07);
+}
+
+.rg-findings b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #f4b400;
+  color: #0f1a30;
+  font-size: 13px;
+}
+
+.rg-findings em {
+  margin-left: auto;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.rg-nav__links a[aria-current] {
+  color: var(--rg-yellow) !important;
+}
+
+@media (min-width: 901px) {
+  .rg-workspace {
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .v-stage {
+    height: 56vh;
+  }
+
+  .v-modes {
+    flex: 1 1 100%;
+  }
+
+  .v-modes button {
+    flex: 1;
+    padding: 0 6px;
+  }
+
+  .v-zooms {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hasil,
+  .v-box,
+  .v-svg {
+    animation: none;
+    transition: none;
+  }
+}
+
+#hasil .v-bar {
+  padding: 10px 12px !important;
+}
+
+#hasil .v-bar button {
+  margin: 0 !important;
+}
+
+#hasil .v-empty span {
+  color: #b9c3d6;
+}
+
+#demo {
+  padding-top: 20px;
+}
+
+/* Keep the picture in view while scrolling to the findings. */
+@media (min-width: 901px) {
+  #hasil {
+    position: sticky;
+    top: 84px;
+  }
+
+  .v-stage {
+    height: clamp(380px, calc(100vh - 176px), 820px);
+  }
+}
+
+.rg-brand {
+  flex: none;
+}
+
+@media (max-width: 900px) {
+  .rg-nav {
+    padding: 0 !important;
+  }
+
+  .rg-nav__links {
+    gap: 18px;
+  }
+
+  .rg-nav__links a[target="_blank"] {
+    display: none;
+  }
+
+  .rg-workspace > * {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .rg-panel {
+    padding: 14px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .rg-brand img {
+    height: 36px;
+  }
+
+  .gradio-container main {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .v-modes button {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .v-bar .v-btn {
+    padding: 0 9px;
+  }
+
+  .v-zoom {
+    min-width: 50px;
+  }
+}
+
+/* Full-width navy footer, same as the landing page. */
+.rg-footer {
+  margin-top: 40px;
+  padding: 26px 0 !important;
+  border: none;
+  background: #0f1a30;
+  box-shadow: 0 0 0 100vmax #0f1a30;
+  clip-path: inset(0 -100vmax -100vmax);
+  font-size: 14px;
+}
+
+.rg-footer span,
+.rg-footer a {
+  color: #b9c3d6 !important;
+  text-decoration: none !important;
+}
+
+.rg-footer a:hover {
+  color: var(--rg-yellow) !important;
+}
+
+.gradio-container > footer,
+.gradio-container .main > footer {
+  display: none !important;
+}
+
+.gradio-container main {
+  padding-bottom: 0 !important;
+}
