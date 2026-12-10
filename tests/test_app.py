@@ -2,10 +2,18 @@ from pathlib import Path
 
 import gradio as gr
 import pytest
+from fastapi.testclient import TestClient
 from gradio.data_classes import ImageData
 from PIL import Image
 
-from app import build_app, find_example_images, report_undecodable_uploads, search
+from app import (
+    build_app,
+    build_server,
+    find_example_images,
+    query_from_url,
+    report_undecodable_uploads,
+    search,
+)
 
 
 @pytest.fixture
@@ -77,3 +85,49 @@ def test_app_builds_with_and_without_example_images(monkeypatch, road_photo):
     build_app()
     monkeypatch.setattr("app.find_example_images", lambda: [road_photo])
     build_app()
+
+
+def test_search_lists_detections_and_escapes_labels(monkeypatch, road_photo):
+    from src.predict import Detection
+
+    detections = [
+        Detection(box=(10, 10, 100, 80), score=0.91, label="<b>pothole</b>"),
+        Detection(box=(150, 60, 200, 120), score=0.42, label="crack"),
+    ]
+    monkeypatch.setattr("app.predict", lambda image, query, threshold: detections)
+    image, message = search(road_photo, "lubang", 0.3)
+    assert image.size == (320, 240)
+    assert "2 temuan" in message
+    assert "0.91" in message and "0.42" in message
+    assert "<b>pothole</b>" not in message
+    assert "&lt;b&gt;pothole&lt;/b&gt;" in message
+
+
+def test_search_explains_empty_result(monkeypatch, road_photo):
+    monkeypatch.setattr("app.predict", lambda image, query, threshold: [])
+    _, message = search(road_photo, "lubang", 0.45)
+    assert "Tidak ada temuan" in message
+    assert "0.45" in message
+
+
+def test_status_card_escapes_text():
+    from ui import status_card
+
+    card = status_card("error", "<script>x</script>", "a < b", meta="1 ms")
+    assert "<script>" not in card
+    assert "&lt;script&gt;" in card and "a &lt; b" in card
+
+
+def test_landing_links_to_workspace_without_login():
+    client = TestClient(build_server())
+    landing = client.get("/")
+    assert landing.status_code == 200
+    assert 'href="/app/"' in landing.text
+    assert client.get("/app/").status_code == 200
+    assert client.get("/static/hero.jpg").status_code == 200
+
+
+def test_query_from_url_prefills_description():
+    request = gr.Request(query_params={"q": "retak buaya"})
+    assert query_from_url(request) == "retak buaya"
+    assert query_from_url(gr.Request(query_params={})) == ""

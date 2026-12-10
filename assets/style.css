@@ -1,0 +1,419 @@
+/* JalanTau app styles. Brand colours follow docs/jalantau_brand_sheet.html. */
+
+:root {
+  --rg-yellow: #f4b400;
+  --rg-yellow-strong: #e3a300;
+  --rg-asphalt: #0f1a30;
+  --rg-asphalt-2: #1c2b4a;
+  --rg-ink: #1c2b4a;
+  --rg-text: #344054;
+  --rg-muted: #667085;
+  --rg-line: #e4e7ec;
+  --rg-surface: #ffffff;
+  --rg-surface-2: #f9fafb;
+  --rg-radius: 16px;
+  --rg-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -12px rgba(16, 24, 40, 0.12);
+}
+
+.dark {
+  --rg-ink: #f2f4f7;
+  --rg-text: #c9ced8;
+  --rg-muted: #8a93a3;
+  --rg-line: #232833;
+  --rg-surface: #12151a;
+  --rg-surface-2: #0f1216;
+  --rg-shadow: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.gradio-container {
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 0 24px !important;
+  /* Gradio sets overflow: hidden here, which stops the nav from sticking. */
+  overflow: visible !important;
+}
+
+.rg-html, .rg-html > div {
+  padding: 0 !important;
+}
+
+[id] {
+  scroll-margin-top: 88px;
+}
+
+/* ---------- Navigation ---------- */
+
+/* Gradio wraps each gr.HTML in its own block, so the wrapper is what sticks. */
+#rg-nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.rg-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 24px !important;
+  margin-bottom: 8px;
+  background: #0f1a30;
+  border-radius: 0 0 16px 16px;
+}
+
+.rg-brand img {
+  display: block;
+  height: 46px;
+  margin: 0;
+}
+
+.rg-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.rg-nav__links a {
+  color: #fff !important;
+  text-decoration: none !important;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.rg-nav__links a:hover {
+  color: var(--rg-yellow) !important;
+}
+
+.rg-eyebrow {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8a5a00;
+}
+
+.dark .rg-eyebrow {
+  color: var(--rg-yellow);
+}
+
+/* ---------- Sections ---------- */
+
+.rg-section {
+  margin: 96px 0;
+}
+
+.rg-section-head {
+  max-width: 640px;
+  margin: 0 auto 36px;
+  text-align: center;
+}
+
+.rg-section-head--left {
+  margin: 0;
+  text-align: left;
+}
+
+.rg-section-head h2 {
+  margin: 16px 0 12px;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--rg-ink);
+}
+
+.rg-section-head p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--rg-muted);
+}
+
+/* ---------- Workspace (Gradio components) ---------- */
+
+#demo {
+  padding-top: 40px;
+}
+
+.rg-workspace {
+  gap: 20px !important;
+  align-items: stretch !important;
+}
+
+.rg-panel {
+  padding: 24px !important;
+  border-radius: 20px !important;
+  background: var(--rg-surface) !important;
+  border: 1px solid var(--rg-line) !important;
+  box-shadow: var(--rg-shadow);
+  gap: 16px !important;
+}
+
+.rg-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.rg-panel-title h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--rg-ink);
+}
+
+.rg-panel-title span {
+  font-size: 12px;
+  color: var(--rg-muted);
+}
+
+.rg-search-btn {
+  min-height: 48px;
+  font-size: 15px !important;
+}
+
+/* ---------- Status card ---------- */
+
+.rg-status {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--rg-line);
+  background: var(--rg-surface-2);
+}
+
+.rg-status__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--rg-line);
+}
+
+.rg-status__icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rg-status__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.rg-status__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.rg-status__title {
+  margin: 0 !important;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--rg-ink);
+}
+
+.rg-status__meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--rg-muted);
+}
+
+.rg-status__body {
+  margin: 4px 0 0 !important;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--rg-text);
+}
+
+.rg-status--idle .rg-status__icon { color: var(--rg-muted); }
+.rg-status--success { border-color: #a6e9c4; background: #f0fbf5; }
+.rg-status--success .rg-status__icon { color: #067647; background: #d1f5e0; }
+.rg-status--empty .rg-status__icon { color: #175cd3; background: #dbe9fe; }
+.rg-status--warning { border-color: #fde5a0; background: #fffbeb; }
+.rg-status--warning .rg-status__icon { color: #b54708; background: #fef0c7; }
+.rg-status--error { border-color: #fecdca; background: #fef3f2; }
+.rg-status--error .rg-status__icon { color: #b42318; background: #fee4e2; }
+
+.dark .rg-status--success { border-color: #0b4f31; background: #0a1f16; }
+.dark .rg-status--warning { border-color: #5c4305; background: #1f1806; }
+.dark .rg-status--error { border-color: #5c1a14; background: #200d0b; }
+.dark .rg-status--success .rg-status__icon { color: #47cd89; background: #0b3a24; }
+.dark .rg-status--empty .rg-status__icon { color: #84adff; background: #102a56; }
+.dark .rg-status--warning .rg-status__icon { color: #fdb022; background: #4e3606; }
+.dark .rg-status--error .rg-status__icon { color: #f97066; background: #55160c; }
+
+.rg-detections {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.rg-detections th,
+.rg-detections td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--rg-line);
+  color: var(--rg-text);
+}
+
+.rg-detections td:last-child,
+.rg-detections th:last-child {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+/* ---------- Footer ---------- */
+
+.rg-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 48px;
+  padding: 24px 0;
+  border-top: 1px solid var(--rg-line);
+  font-size: 13px;
+  color: var(--rg-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Overrides for Gradio's default prose styles ---------- */
+
+.rg-detections,
+.rg-detections th,
+.rg-detections td {
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  background: transparent !important;
+}
+
+.rg-detections,
+.rg-detections tr {
+  border: none !important;
+}
+
+.rg-nav a,
+.rg-footer a {
+  padding: 0;
+}
+
+.rg-footer,
+.rg-footer * {
+  text-align: left;
+  font-style: normal;
+}
+
+/* ---------- JalanTau workspace polish ---------- */
+
+.rg-html .rg-status {
+  padding: 16px 18px !important;
+}
+
+.rg-nav {
+  position: relative;
+  border-radius: 0;
+  box-shadow: 0 0 0 100vmax #0f1a30;
+  clip-path: inset(0 -100vmax);
+}
+
+#demo .rg-section-head {
+  max-width: none;
+  margin: 0 0 12px;
+  text-align: left;
+}
+
+#demo .rg-section-head h2 {
+  margin: 0 0 6px;
+  font-weight: 800;
+}
+
+.rg-panel {
+  border-radius: 14px !important;
+  box-shadow: none;
+  animation: rg-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+#hasil {
+  animation-delay: 0.1s;
+}
+
+@keyframes rg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+.rg-status {
+  animation: rg-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rg-search-btn {
+  transition: background 0.2s, transform 0.2s;
+}
+
+.rg-search-btn:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 900px) {
+  .gradio-container {
+    padding: 0 16px !important;
+  }
+
+  .rg-workspace {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-panel,
+  .rg-status {
+    animation: none;
+  }
+}
+
+/* Gradio clips HTML blocks to their content box, which cut off the status card. */
+.rg-html,
+.rg-html > div,
+.rg-html .prose {
+  overflow: visible !important;
+  flex-shrink: 0;
+}
+
+#demo textarea {
+  color: var(--rg-ink) !important;
+  opacity: 1 !important;
+}
+
+#demo textarea::placeholder {
+  color: var(--rg-muted) !important;
+}
+
+.gradio-container > .main,
+.gradio-container main {
+  padding-top: 0 !important;
+}
