@@ -1,11 +1,14 @@
-# RoadGround
+# JalanTau
+
+> Jalan lebih terpantau, perjalanan lebih aman.
 
 Mencari kerusakan jalan pada foto berdasarkan deskripsi teks bebas, menggunakan
 *open-vocabulary visual grounding*. Tugas besar mata kuliah **Computer Vision**
-(track Visual Grounding), tim **Herman Family**.
+(track Visual Grounding), tim **Herman Family**. Nama awal proyek ini RoadGround, yang masih
+dipakai di beberapa dokumen internal.
 
-> **Status:** fondasi proyek. Aplikasi Gradio, validasi input, antarmuka `predict()`,
-> dan fungsi metrik sudah ada dan teruji. **Model grounding belum diintegrasikan**,
+> **Status:** tampilan web sudah jadi (landing page dan halaman analisis). Validasi input,
+> antarmuka `predict()`, dan fungsi metrik sudah ada dan teruji. **Model grounding belum diintegrasikan**,
 > sehingga aplikasi belum menghasilkan deteksi. Dataset, evaluasi, dan deployment
 > belum dikerjakan. Lihat [Status implementasi](#status-implementasi).
 
@@ -54,11 +57,25 @@ dilaporkan per kelompok query (jenis, ukuran, posisi, bahasa) setelah evaluasi b
 
 ## Alur penggunaan
 
-1. Unggah foto jalan atau pilih salah satu contoh foto.
-2. Tulis deskripsi kerusakan atau pilih contoh deskripsi.
-3. Atur ambang skor bila perlu, lalu klik **Cari kerusakan**.
-4. Aplikasi menampilkan foto dengan kotak di area yang cocok, skor tiap temuan, dan
-   waktu inferensi.
+1. Buka landing page, lalu tekan **Masuk** atau **Pantau Sekarang**. Tidak perlu login.
+2. Unggah foto jalan atau pilih salah satu contoh foto.
+3. Tulis deskripsi kerusakan atau pilih contoh deskripsi.
+4. Atur ambang skor bila perlu, lalu klik **Cari kerusakan**.
+5. Aplikasi menampilkan foto dengan kotak di area yang cocok, skor tiap temuan, dan
+   waktu inferensi. Foto dan hasil pencarian tidak disimpan sebagai riwayat.
+
+Langkah 5 baru menampilkan kotak setelah model diintegrasikan.
+
+### Fitur halaman analisis
+
+| Fitur | Kegunaan |
+|---|---|
+| Mode **Kotak** | Menandai lokasi temuan beserta label dan skornya |
+| Mode **Sorot** | Menggelapkan bagian foto di luar temuan |
+| Mode **Bandingkan** | Membandingkan foto dengan dan tanpa kotak lewat pembatas geser |
+| Mode **Foto asli** | Menyembunyikan semua kotak |
+| Daftar temuan | Klik satu temuan untuk mendekatinya di foto |
+| Zoom, geser, **Unduh PNG** | Memeriksa detail dan menyimpan hasil |
 
 Query berbahasa Indonesia dinormalisasi dan istilah kerusakan yang dikenal diterjemahkan
 ke bahasa Inggris (`src/prompts.py`), karena model grounding umumnya dilatih dengan
@@ -70,6 +87,8 @@ teks berbahasa Inggris.
 |---|---|---|
 | Bahasa | Python 3.10+ | Model grounding, aplikasi, dan evaluasi memakai satu bahasa |
 | Antarmuka | Gradio 6 | Komponen upload gambar, teks, dan slider sudah tersedia; bisa langsung dideploy ke Hugging Face Spaces |
+| Server web | FastAPI + Uvicorn (terpasang bersama Gradio) | Menyajikan landing page dan halaman Gradio dalam satu proses |
+| Landing page dan viewer | HTML, CSS, JavaScript tanpa framework | Tidak perlu proses build |
 | Pengolahan gambar | Pillow | Validasi, resize, dan menggambar kotak |
 | Model | Belum dipilih (kandidat: Grounding DINO, OWLv2, Florence-2) | Ditentukan dari hasil perbandingan; lihat [docs/decisions.md](docs/decisions.md) |
 | Tes dan linting | pytest, Ruff | Ringan dan cukup untuk proyek ini |
@@ -80,7 +99,13 @@ Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
 
 ```
 .
-├── app.py              # Antarmuka Gradio dan event handler
+├── app.py              # Server web, antarmuka Gradio, dan event handler
+├── ui.py               # Tema Gradio, navbar, footer, dan HTML viewer hasil
+├── assets/
+│   ├── landing.*       # Landing page (HTML, CSS, JavaScript)
+│   ├── workspace.*     # Tata letak responsif dan viewer halaman analisis
+│   ├── style.css       # Gaya halaman analisis
+│   └── *.jpg, *.svg    # Foto latar, logo, dan favicon
 ├── src/
 │   ├── predict.py      # Antarmuka inferensi predict() — dipakai app dan evaluasi
 │   ├── prompts.py      # Validasi, normalisasi, dan terjemahan istilah query
@@ -90,7 +115,7 @@ Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
 ├── data/               # Dokumentasi dataset dan anotasi (gambar tidak di-commit)
 ├── examples/           # Beberapa foto kecil untuk demo
 ├── notebooks/          # Eksperimen dan eksplorasi model
-├── docs/               # Keputusan teknis, protokol anotasi, laporan
+├── docs/               # Keputusan teknis, brand sheet, protokol anotasi, laporan
 ├── requirements.txt    # Dependensi aplikasi
 ├── requirements-dev.txt# Dependensi pengembangan (pytest, Ruff)
 └── pyproject.toml      # Konfigurasi pytest dan Ruff
@@ -135,7 +160,15 @@ model dipilih.
 python app.py
 ```
 
-Buka http://127.0.0.1:7860. Unggahan dibatasi 10 MB, dan foto yang sisi terpanjangnya
+| Alamat | Isi |
+|---|---|
+| http://127.0.0.1:7860/ | Landing page |
+| http://127.0.0.1:7860/app/ | Halaman analisis |
+
+Tambahkan `?q=` untuk mengisi deskripsi otomatis, misalnya `/app/?q=retak%20buaya`. Host dan
+port bisa diubah lewat `GRADIO_SERVER_NAME` dan `GRADIO_SERVER_PORT`.
+
+Unggahan dibatasi 10 MB, dan foto yang sisi terpanjangnya
 lebih dari 1600 px diperkecil sebelum diproses. Saat ini aplikasi memvalidasi input dan
 menampilkan pesan bahwa model belum tersedia.
 
@@ -158,7 +191,8 @@ Jalankan ketiganya sebelum membuka pull request.
 
 | Komponen | Status |
 |---|---|
-| Aplikasi Gradio (upload, query, ambang, area hasil) | Selesai, menampilkan pesan "deteksi belum tersedia" |
+| Landing page | Selesai, responsif dari HP sampai monitor besar |
+| Halaman analisis (upload, query, ambang, viewer hasil) | Selesai, menampilkan pesan "deteksi belum tersedia" |
 | Validasi gambar dan query, pesan error untuk pengguna | Selesai dan teruji |
 | Galeri contoh foto dari `examples/` | Selesai dan teruji; belum ada foto contoh |
 | Terjemahan istilah kerusakan Indonesia → Inggris | Daftar awal, perlu diuji dengan model |
@@ -173,7 +207,7 @@ Jalankan ketiganya sebelum membuka pull request.
 
 | Anggota | Tanggung jawab | Modul utama |
 |---|---|---|
-| Raihan Wendra Baswara | Aplikasi Gradio, utilitas bersama, README, deployment | `app.py`, `src/utils.py` |
+| Raihan Wendra Baswara | Aplikasi web, utilitas bersama, README, deployment | `app.py`, `ui.py`, `assets/`, `src/utils.py` |
 | Achmad Raffa Adhyaksa | Dataset, anotasi ground truth, skrip evaluasi dan metrik | `data/`, `src/evaluate.py` |
 | Muhammad Lutfi Fitriansyah | Pemilihan model, inferensi, prompt, perbandingan model | `src/predict.py`, `src/prompts.py` |
 
@@ -201,6 +235,12 @@ Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 |---|---|---|
 | [Gradio](https://github.com/gradio-app/gradio) | Apache-2.0 | Antarmuka web |
 | [Pillow](https://github.com/python-pillow/Pillow) | MIT-CMU | Pengolahan gambar |
+| [FastAPI](https://github.com/fastapi/fastapi) | MIT | Server web |
+| [Uvicorn](https://github.com/encode/uvicorn) | BSD-3-Clause | Menjalankan server |
+| [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) | OFL-1.1 | Font, dimuat dari Google Fonts |
+| Foto jalan (`assets/hero.jpg`, `assets/pothole.jpg`) | Belum dicatat, dilengkapi tim | Latar dan ilustrasi landing page |
+
+Kotak kuning pada landing page adalah ilustrasi, bukan hasil model.
 
 Model dan dataset akan ditambahkan ke tabel ini beserta lisensinya saat dipakai. Sumber
 dataset dicatat di [data/README.md](data/README.md).
