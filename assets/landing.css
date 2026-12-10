@@ -1,0 +1,145 @@
+/* JalanTau landing page. Colours and font follow docs/jalantau_brand_sheet.html. */
+:root{--navy:#1c2b4a;--deep:#0f1a30;--yellow:#f4b400;--warm:#fbfaf7;--mute:#4a5670;--out:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font:500 16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--navy);background:var(--warm)}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+.wrap{width:min(1140px,100% - 48px);margin-inline:auto}
+a:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+
+.nav{position:fixed;inset:0 0 auto;z-index:10;color:#fff;transition:background .35s}
+.nav.solid{background:var(--deep)}
+.nav__in{display:flex;align-items:center;gap:32px;height:72px}
+.nav__logo{margin-right:auto}
+.nav__logo img{display:block;height:46px}
+.nav nav{display:flex;gap:28px;font-size:15px}
+.nav nav a:hover{color:var(--yellow)}
+
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:10px;background:var(--yellow);color:var(--deep);font-weight:700;transition:background .15s}
+.btn:hover{background:#ffc727}
+.btn--sm{padding:9px 22px}
+.btn--ghost{background:rgb(15 26 48/.45);color:#fff;box-shadow:inset 0 0 0 1px rgb(255 255 255/.55)}
+.btn--ghost:hover{background:rgb(15 26 48/.8)}
+
+.hero{position:relative;display:flex;align-items:center;min-height:min(760px,100svh);padding:120px 0 72px;color:#fff;background:var(--deep);overflow:hidden}
+.hero__pic{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(15 26 48/.6),transparent 18%),linear-gradient(90deg,rgb(15 26 48/.9),rgb(15 26 48/.5) 45%,transparent 68%);pointer-events:none}
+.hero>.wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(36px,5vw,62px);font-weight:800;line-height:1.12;letter-spacing:-.025em}
+.hero em{font-style:normal;color:var(--yellow)}
+.hero p{max-width:460px;margin:22px 0 32px;font-size:18px;color:#dfe5ef}
+.hero small{display:block;margin-top:28px;font-size:13px;color:#b9c3d6}
+.actions{display:flex;flex-wrap:wrap;gap:14px}
+
+.dark,.light{padding:80px 0}
+.dark{background:var(--navy);color:#fff}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.dark h2,.light h2{display:flex;align-items:center;gap:24px;margin-bottom:32px}
+.dark h2::after,.light h2::after{content:"";flex:1;height:1px;background:currentColor;opacity:.2}
+h3{font-size:18px;font-weight:700}
+.grid{display:grid;gap:18px}
+.grid--3{grid-template-columns:repeat(3,1fr)}
+.grid--4{grid-template-columns:repeat(4,1fr)}
+svg{width:34px;height:34px;fill:none;stroke:var(--yellow);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{padding:26px;border-radius:12px;background:var(--deep);border:1px solid rgb(255 255 255/.1)}
+.card h3{margin:14px 0 6px}
+.card p{font-size:15px;color:#b9c3d6}
+.card i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--yellow);color:var(--deep);font-style:normal;font-weight:800}
+
+.why{display:grid;grid-template-columns:1fr 1.5fr;gap:28px}
+.photo{overflow:hidden;border-radius:12px;min-height:240px}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.why ul{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.why li,.person{display:flex;align-items:center;gap:16px;padding:22px;border-radius:12px;background:#fff;border:1px solid #e4e2dc}
+.why svg{flex:none;padding:6px;border-radius:8px;width:44px;height:44px;background:var(--navy)}
+.why b,.why span{display:block}
+.why span{font-size:14px;line-height:1.5;color:var(--mute)}
+.person{font-weight:700}
+.person b{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:var(--navy);color:var(--yellow)}
+
+.cta{padding:96px 0;text-align:center;color:#fff;background:linear-gradient(rgb(15 26 48/.82),rgb(15 26 48/.82)),url(/static/hero.jpg?v=2) center 35%/cover}
+.cta p{margin:10px 0 28px;color:#dfe5ef}
+footer{padding:26px 0;background:var(--deep);color:#b9c3d6;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+footer a:hover{color:var(--yellow)}
+
+@media(max-width:900px){
+  .nav nav{display:none}
+  .grid--4{grid-template-columns:1fr 1fr}
+  .grid--3,.why{grid-template-columns:1fr}
+  .hero{align-items:flex-start;min-height:max(760px,100svh)}
+  .hero::after{background:linear-gradient(rgb(15 26 48/.94),rgb(15 26 48/.7) 60%,transparent 85%)}
+  .scroll{display:none}
+}
+@media(max-width:560px){
+  .grid--4,.why ul{grid-template-columns:1fr}
+  .dark,.light{padding:56px 0}
+  .nav__logo img{height:38px}
+}
+
+
+/* ---------- Motion (classes are added by landing.js) ---------- */
+
+/* headings: each word rises out of its own clipped line */
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.12em .06em .18em 0;margin:-.12em -.06em -.18em 0}
+.w>span{display:inline-block;transform:translateY(115%);transition:transform 1s var(--out);transition-delay:calc(var(--i)*70ms)}
+.in .w>span{transform:none}
+
+/* everything else fades up, one after another */
+.js .up{opacity:0;transform:translateY(36px);transition:opacity .8s var(--out),transform .8s var(--out);transition-delay:calc(var(--i,0)*90ms)}
+.js .up.in{opacity:1;transform:none}
+
+/* heading rule draws itself */
+.js .dark h2::after,.js .light h2::after{transform:scaleX(0);transform-origin:left;transition:transform 1.2s .35s var(--out)}
+.js h2.in::after{transform:none!important}
+
+/* icons draw themselves */
+.js .card svg *,.js .why li svg *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s .3s ease-out}
+.js .card.in svg *,.js .why li.in svg *{stroke-dashoffset:0}
+
+/* photo opens like a curtain while the image settles */
+.js .photo{clip-path:inset(0 0 60% 0 round 12px);transition:clip-path 1.2s var(--out)}
+.js .photo img{transform:scale(1.25);transition:transform 1.6s var(--out)}
+.js .photo.in{clip-path:inset(0 0 0 0 round 12px)}
+.js .photo.in img{transform:none}
+
+/* hero */
+.js .hero__pic{animation:settle 2.2s var(--out) both}
+@keyframes settle{from{scale:1.1}}
+.box{opacity:0;transition:opacity .3s}
+.box__fill{fill:rgb(244 180 0/.13)}
+.box path{fill:none;stroke:var(--yellow)}
+.box__line{stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s var(--out)}
+.box__corner{stroke-width:6;transform:scale(1.2);transform-box:fill-box;transform-origin:center;transition:transform .8s var(--out)}
+.box.on{opacity:1}
+.box.on .box__line{stroke-dashoffset:0}
+.box.on .box__corner{transform:none}
+.box+.box,.box+.box *{transition-delay:.25s}
+html:not(.js) .box{opacity:1}
+.scroll{position:absolute;z-index:1;left:50%;bottom:0;padding:0 16px;transform:translateX(-50%);font-size:13px;text-align:center;color:#dfe5ef}
+.scroll::after{content:"";display:block;width:1px;height:46px;margin:8px auto 0;background:linear-gradient(var(--yellow),var(--yellow)) 0 0/100% 40% no-repeat rgb(255 255 255/.25);animation:fall 2s infinite var(--out)}
+@keyframes fall{from{background-position:0 -70%}to{background-position:0 180%}}
+
+@media(max-width:560px){
+  /* keep the near pothole in frame on phones */
+  .hero__pic{inset:0 auto 0 calc(50% - 2.232*max(760px,100svh));width:auto;max-width:none;aspect-ratio:2057/765}
+}
+
+/* hover and press */
+.nav nav a{padding:6px 0;background:linear-gradient(var(--yellow),var(--yellow)) 0 100%/0 2px no-repeat;transition:background-size .35s var(--out),color .2s}
+.nav nav a:hover,.nav nav a.here{background-size:100% 2px}
+.btn{transition:background .2s,transform .25s var(--out)}
+.btn:active{transform:scale(.97)}
+.arrow{display:inline-block;transition:transform .3s var(--out)}
+.btn:hover .arrow{transform:translateX(6px)}
+.card,.why li,.person{transition:translate .4s var(--out),border-color .3s}
+.js .card.up,.js .why li.up,.js .person.up{transition:opacity .8s var(--out) calc(var(--i,0)*90ms),transform .8s var(--out) calc(var(--i,0)*90ms),translate .4s var(--out),border-color .3s}
+.card:hover,.why li:hover,.person:hover{translate:0 -6px;border-color:var(--yellow)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
