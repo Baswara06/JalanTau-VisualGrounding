@@ -11,6 +11,7 @@ Setiap dataset yang dipakai dicatat di sini sebelum dipakai di eksperimen.
 | Dataset | Lisensi | Unduh dari | Dipakai untuk | Status |
 |---|---|---|---|---|
 | RDD2022 | (dicek saat dipilih) | https://doi.org/10.1002/gdj3.260 | Kandidat sumber gambar + kelas kerusakan | Belum dipilih |
+| RDDC2024-ID (Endurance Challenge Indonesia) | MIT | https://github.com/endurancechallengeindonesia/RDDC2024-ID | Foto contoh demo di `examples/` (5 foto split train: `rddc_2956`, `rddc_4668`, `rddc_4709`, `rddc_7051`, `rddc_7198`) | Dipakai untuk demo |
 
 ## Anotasi
 

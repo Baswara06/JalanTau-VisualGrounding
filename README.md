@@ -238,6 +238,7 @@ Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 | [FastAPI](https://github.com/fastapi/fastapi) | MIT | Server web |
 | [Uvicorn](https://github.com/encode/uvicorn) | BSD-3-Clause | Menjalankan server |
 | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) | OFL-1.1 | Font, dimuat dari Google Fonts |
+| Foto contoh demo (`examples/rddc_*.jpg`) dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Galeri contoh foto di aplikasi |
 | Foto jalan (`assets/hero.jpg`, `assets/pothole.jpg`) | Belum dicatat, dilengkapi tim | Latar dan ilustrasi landing page |
 
 Kotak kuning pada landing page adalah ilustrasi, bukan hasil model.
