@@ -66,3 +66,12 @@ asli dengan format (x_min, y_min, x_max, y_max).
 Lutfi dengan `evaluate.py` apa adanya, τ hasil tuning di val adalah 0,0 (Overall val 12,4%). Artinya,
 menaikkan ambang di val tidak menambah akurasi gabungan, sehingga semua box (skor ≥ 0,05) tetap
 dipakai.
+
+## 3.5 Model pembanding
+
+Sebagai pembanding dipakai **Florence-2-large** (`florence-community/Florence-2-large`, MIT), model
+vision-language yang mengeluarkan box sebagai teks. Kalimat diproses dengan langkah normalisasi dan
+terjemahan yang sama, lalu diberi task `<CAPTION_TO_PHRASE_GROUNDING>`. Task ini dipilih di split val
+dari dua kandidat (lihat `docs/model-notes.md`). Florence-2 tidak menghasilkan skor keyakinan, jadi
+setiap box diberi skor 1,0. Akibatnya ambang τ tidak berpengaruh, dan model tidak dapat menolak
+kalimat *absent*.

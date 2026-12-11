@@ -40,9 +40,30 @@ DEFAULT_MIN_SCORE = 0.05
 CHECKPOINT_EVERY = 50
 
 
-def predict_boxes_scores(image: Image.Image, query: str, min_score: float):
+def make_runner(model: str, min_score: float, task: str | None):
+    """Return (predict_fn(image, query) -> list[Detection], model_id, device, prompt_fn)."""
+    if model == "gdino":
+        device = gd.model_device()
+        return (
+            lambda image, query: gd.predict(image, query, score_threshold=min_score),
+            gd.MODEL_ID,
+            device,
+            lambda query: gd.to_grounding_dino_prompt(prepare_query(query)),
+        )
+    import src.florence2 as fl
+
+    task = task or fl.DEFAULT_TASK
+    device = fl.model_device()
+    return (
+        lambda image, query: fl.predict_florence2(image, query, task),
+        fl.MODEL_ID,
+        device,
+        lambda query: task + prepare_query(query),
+    )
+
+
+def to_boxes_scores(detections):
     """Adaptor dari kontrak repo (list[Detection]) ke kontrak Raffa (boxes, scores)."""
-    detections = gd.predict(image, query, score_threshold=min_score)
     boxes = [[round(float(v), 2) for v in det.box] for det in detections]
     scores = [round(float(det.score), 4) for det in detections]
     return boxes, scores
@@ -60,9 +81,15 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--lang", choices=["en", "idn"], default="en")
     ap.add_argument("--images-root", type=Path)
+    ap.add_argument("--model", choices=["gdino", "florence2"], default="gdino")
+    ap.add_argument("--task", help="task Florence-2 (lihat src/florence2.py TASKS)")
     ap.add_argument("--min-score", type=float, default=DEFAULT_MIN_SCORE)
     ap.add_argument("--limit", type=int, help="hanya N query pertama (uji cepat)")
     args = ap.parse_args()
+    if args.model == "florence2" and not args.task:
+        from src.florence2 import DEFAULT_TASK
+
+        args.task = DEFAULT_TASK
 
     data = json.loads(args.queries.read_text(encoding="utf-8"))
     images_root = args.images_root or Path(data["root"])
@@ -77,12 +104,12 @@ def main() -> None:
 
     print(f"{len(queries)} query split={args.split} lang={args.lang}, gambar dari {images_root}")
     started = time.perf_counter()
-    device = gd.model_device()
-    print(f"Model {gd.MODEL_ID} dimuat di {device} dalam {time.perf_counter() - started:.1f} s")
+    run, model_id, device, prompt_of = make_runner(args.model, args.min_score, args.task)
+    print(f"Model {model_id} dimuat di {device} dalam {time.perf_counter() - started:.1f} s")
 
     # Warm-up satu kali agar inisialisasi CUDA tidak masuk ke latensi query pertama.
     first = Image.open(images_root / queries[0]["file_name"]).convert("RGB")
-    gd.predict(first, queries[0][text_key], args.min_score)
+    run(first, queries[0][text_key])
 
     out, cache = [], {}
     for i, q in enumerate(queries, 1):
@@ -91,7 +118,7 @@ def main() -> None:
             cache[q["file_name"]] = Image.open(images_root / q["file_name"]).convert("RGB")
         image = cache[q["file_name"]]
         t0 = time.perf_counter()
-        boxes, scores = predict_boxes_scores(image, q[text_key], args.min_score)
+        boxes, scores = to_boxes_scores(run(image, q[text_key]))
         latency = (time.perf_counter() - t0) * 1000
         out.append(
             {
@@ -108,16 +135,17 @@ def main() -> None:
 
     latencies = [p["latency_ms"] for p in out]
     meta = {
-        "model": gd.MODEL_ID,
+        "model": model_id,
         "device": device,
         "split": args.split,
         "lang": args.lang,
         "n_queries": len(out),
-        "min_score": args.min_score,
-        "text_threshold": gd.TEXT_THRESHOLD,
+        "min_score": args.min_score if args.model == "gdino" else None,
+        "text_threshold": gd.TEXT_THRESHOLD if args.model == "gdino" else None,
+        "florence2_task": args.task if args.model == "florence2" else None,
         "prompt_example": {
             "query": queries[0][text_key],
-            "prompt": gd.to_grounding_dino_prompt(prepare_query(queries[0][text_key])),
+            "prompt": prompt_of(queries[0][text_key]),
         },
         "latency_ms": {
             "mean": round(statistics.mean(latencies), 1),
