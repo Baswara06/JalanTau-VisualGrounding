@@ -1,2 +1,6 @@
 gradio~=6.33
 pillow~=13.0
+# Grounding DINO (src/predict.py). On PyPI, torch for Windows is the CPU build; for an NVIDIA GPU
+# install torch first from the CUDA index (see docs/model-notes.md), then this file.
+torch~=2.11
+transformers~=5.27
