@@ -157,14 +157,46 @@ Pengamatan dari angka di atas:
   buaya" di query Raffa belum ada di `TERM_MAP` (yang ada "retak buaya"), dan kata posisi tidak
   diterjemahkan.
 
+## Filter box besar (diuji di val, tidak dipakai)
+
+Box dengan luas > r × luas gambar dibuang sebelum memilih top-1, lalu ambang skor dipilih ulang.
+Sweep r = 1,0 sampai 0,05 hanya di val (218 kalimat). Overall terbaik naik dari 12,4% (tanpa filter)
+ke 13,8% (r = 0,25–0,40), atau sekitar 3 kalimat. Acc@0.5 tidak naik (12,9 → 12,9), dan r ≤ 0,10
+justru menurunkan hasil. Karena selisihnya sekecil itu, filter **tidak dipasang** di `predict()`,
+dan test tidak dipakai untuk uji ini. Kesimpulannya, setelah box besar dibuang, box teratas yang
+tersisa tetap sering salah. Masalahnya ada di peringkat skor, bukan hanya di ukuran box.
+
+## Pembanding: Florence-2
+
+`src/florence2.py` memakai `florence-community/Florence-2-large` (MIT, dukungan bawaan Transformers
+5.27, fp16 di GPU), dengan langkah input yang sama (`prepare_query`). Florence-2 menghasilkan box
+sebagai teks **tanpa skor**, jadi setiap box diberi skor 1,0. Akibatnya ambang tidak berpengaruh,
+dan kalimat *absent* tidak bisa ditolak.
+
+Pemilihan task di val: `<CAPTION_TO_PHRASE_GROUNDING>` dan `<OPEN_VOCABULARY_DETECTION>` sama-sama
+Acc@0.5 11,0%. CPG dipilih karena Acc@0.25 (19,6 vs 18,7) dan AnyHit (13,9 vs 11,5) sedikit lebih
+tinggi. Task terpilih lalu dijalankan sekali di test.
+
+Pengecekan dengan `evaluate.py` Raffa (`--split test --tune-on val`). Angka resmi tetap dari Raffa:
+
+| Model | Acc@0.5 test [95% CI] | Acc@0.25 | mIoU | RejAcc | Latensi |
+|---|---|---|---|---|---|
+| Grounding DINO (EN) | 13,4 [8,9–18,0] | 18,4 | 15,1 | 0,0 | 503 ms |
+| Florence-2-large, CPG (EN) | 8,3 [4,8–12,1] | 16,6 | 12,4 | 0,0 | 768 ms |
+
+Florence-2 lebih rendah secara keseluruhan dan lebih lambat. Florence-2 unggul pada kalimat posisi
+absolut (17,9 vs 10,7, n = 28) tetapi kalah pada *class* (15,2 vs 27,3), *distance* (2,2 vs 8,9), dan
+*size* (0,0 vs 5,4). CI keduanya masih tumpang tindih. Grounding DINO tetap menjadi model aplikasi.
+
 ## Rencana berikutnya
 
 1. ~~Jalankan prediksi split val dan test~~ (selesai, lihat bagian di atas).
 2. ~~Bandingkan query Indonesia vs Inggris~~ (selesai di tingkat keseluruhan; per kelompok query ada
    di `summary.md` evaluasi). Lanjutannya: lengkapi `TERM_MAP` atau terjemahkan seluruh kalimat.
-3. Uji pembuangan box yang sangat besar (misalnya > 50% gambar) sebelum memilih top-1, dengan
-   tuning hanya di val.
-4. Uji model pembanding (Florence-2 atau OWLv2) di data yang sama.
+3. ~~Uji pembuangan box yang sangat besar~~ (selesai, tidak membantu; lihat di atas).
+4. ~~Uji model pembanding~~ (Florence-2 selesai). OWLv2 atau Qwen2.5-VL bisa ditambahkan kalau sempat.
 5. Pertimbangkan pemuatan model saat start dan ukur latensi di Space CPU sebelum Progress Check 2.
-6. Kalau zero-shot terlalu lemah untuk retak, pertimbangkan fine-tuning (misalnya di RDD2022) atau
+6. Coba prompt nama kelas saja ("pothole.") ditambah aturan posisi/ukuran sederhana, karena kata
+   posisi dan ukuran hampir tidak dipahami kedua model (*rel_position* dan *size* ≤ 5,4%).
+7. Kalau zero-shot terlalu lemah untuk retak, pertimbangkan fine-tuning (misalnya di RDD2022) atau
    prompt yang lebih spesifik ("crack line on asphalt").
