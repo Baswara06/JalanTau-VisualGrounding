@@ -62,7 +62,13 @@ def test_search_reports_blank_query(road_photo):
     assert "Input tidak valid" in message
 
 
-def test_search_shows_input_and_explains_missing_model(road_photo):
+def test_search_shows_input_and_explains_missing_model(road_photo, monkeypatch):
+    from src.predict import InferenceNotAvailableError
+
+    def _unavailable(image, query, threshold):
+        raise InferenceNotAvailableError("Model belum tersedia.")
+
+    monkeypatch.setattr("app.predict", _unavailable)
     image, message = search(road_photo, "lubang", 0.3)
     assert 'viewBox="0 0 320 240"' in image
     assert 'class="v-box"' not in image
