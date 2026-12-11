@@ -23,6 +23,9 @@ data/*
 *.onnx
 *.bin
 
+# Local test photos (never committed)
+samples_local/
+
 # Generated output
 outputs/
 .gradio/
