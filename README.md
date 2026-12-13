@@ -7,10 +7,10 @@ Mencari kerusakan jalan pada foto berdasarkan deskripsi teks bebas, menggunakan
 (track Visual Grounding), tim **Herman Family**. Nama awal proyek ini RoadGround, yang masih
 dipakai di beberapa dokumen internal.
 
-> **Status:** tampilan web sudah jadi (landing page dan halaman analisis). Validasi input,
-> antarmuka `predict()`, dan fungsi metrik sudah ada dan teruji. **Model grounding belum diintegrasikan**,
-> sehingga aplikasi belum menghasilkan deteksi. Dataset, evaluasi, dan deployment
-> belum dikerjakan. Lihat [Status implementasi](#status-implementasi).
+> **Status:** aplikasi sudah berjalan dengan model Grounding DINO (tiny) dan didemokan secara
+> lokal. Prediksi pada split val dan test sudah dijalankan. Angka evaluasi resmi dan laporan
+> akhir masih dikerjakan, dan akurasi model saat ini masih rendah. Lihat
+> [Hasil evaluasi](#hasil-evaluasi-sementara) dan [Status implementasi](#status-implementasi).
 
 ## Masalah dan tujuan
 
@@ -52,8 +52,10 @@ lain:
 | lubang yang tergenang air | atribut visual | tidak ada kelas "tergenang" |
 | retak di bahu jalan | posisi relatif terhadap badan jalan | tidak membedakan bahu dan lajur |
 
-Kemampuan model grounding untuk menjawab query seperti ini belum diuji. Hasilnya akan
-dilaporkan per kelompok query (jenis, ukuran, posisi, bahasa) setelah evaluasi berjalan.
+Kemampuan model grounding untuk menjawab query seperti ini sudah diuji, dan hasilnya belum
+memuaskan: lihat [Hasil evaluasi](#hasil-evaluasi-sementara). Rincian awal per kelompok query
+ada di [docs/model-notes.md](docs/model-notes.md), dan rincian lengkap menyusul dari evaluasi
+dataset.
 
 ## Alur penggunaan
 
@@ -61,10 +63,9 @@ dilaporkan per kelompok query (jenis, ukuran, posisi, bahasa) setelah evaluasi b
 2. Unggah foto jalan atau pilih salah satu contoh foto.
 3. Tulis deskripsi kerusakan atau pilih contoh deskripsi.
 4. Atur ambang skor bila perlu, lalu klik **Cari kerusakan**.
-5. Aplikasi menampilkan foto dengan kotak di area yang cocok, skor tiap temuan, dan
-   waktu inferensi. Foto dan hasil pencarian tidak disimpan sebagai riwayat.
-
-Langkah 5 baru menampilkan kotak setelah model diintegrasikan.
+5. Aplikasi menampilkan foto dengan kotak di area yang cocok, lalu ringkasan di bawahnya:
+   jumlah temuan, skor tertinggi, waktu proses, ukuran gambar, model yang dipakai, dan tabel
+   posisi serta ukuran tiap kotak. Foto dan hasil pencarian tidak disimpan sebagai riwayat.
 
 ### Fitur halaman analisis
 
@@ -90,7 +91,7 @@ teks berbahasa Inggris.
 | Server web | FastAPI + Uvicorn (terpasang bersama Gradio) | Menyajikan landing page dan halaman Gradio dalam satu proses |
 | Landing page dan viewer | HTML, CSS, JavaScript tanpa framework | Tidak perlu proses build |
 | Pengolahan gambar | Pillow | Validasi, resize, dan menggambar kotak |
-| Model | Belum dipilih (kandidat: Grounding DINO, OWLv2, Florence-2) | Ditentukan dari hasil perbandingan; lihat [docs/decisions.md](docs/decisions.md) |
+| Model | Grounding DINO tiny (`IDEA-Research/grounding-dino-tiny`), zero-shot, lewat Hugging Face Transformers dan PyTorch | Menerima kalimat rujukan, berlisensi Apache-2.0, dan cukup ringan untuk CPU. Dibandingkan dengan Florence-2-large; lihat [docs/model-notes.md](docs/model-notes.md) |
 | Tes dan linting | pytest, Ruff | Ringan dan cukup untuk proyek ini |
 
 Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
@@ -107,15 +108,24 @@ Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
 │   ├── workspace.css   # Gaya halaman analisis (panel input + kanvas)
 │   └── *.jpg, *.svg    # Foto latar, logo, dan favicon
 ├── src/
-│   ├── predict.py      # Antarmuka inferensi predict() — dipakai app dan evaluasi
+│   ├── predict.py      # Antarmuka inferensi predict() (Grounding DINO) — dipakai app dan evaluasi
+│   ├── florence2.py    # Model pembanding Florence-2
 │   ├── prompts.py      # Validasi, normalisasi, dan terjemahan istilah query
 │   ├── evaluate.py     # Metrik grounding (IoU per sampel, Acc@IoU, mean IoU)
 │   └── utils.py        # Validasi gambar, resize, IoU, menggambar kotak
+├── scripts/
+│   ├── run_predictions.py  # Prediksi satu split ke format evaluasi
+│   └── try_grounding.py    # Uji cepat model pada beberapa foto
 ├── tests/              # Tes pytest untuk modul di atas
 ├── data/               # Dokumentasi dataset dan anotasi (gambar tidak di-commit)
-├── examples/           # Beberapa foto kecil untuk demo
+├── examples/           # Foto kecil untuk galeri contoh
 ├── notebooks/          # Eksperimen dan eksplorasi model
-├── docs/               # Keputusan teknis, brand sheet, protokol anotasi, laporan
+├── docs/
+│   ├── decisions.md    # Keputusan teknis beserta alasannya
+│   ├── model-notes.md  # Catatan model: uji cepat, latensi, hasil val/test
+│   ├── papers/         # Ringkasan paper
+│   └── report/         # Draf bagian laporan
+├── PANDUAN.md          # Arahan kerja tim per kriteria rubrik
 ├── requirements.txt    # Dependensi aplikasi
 ├── requirements-dev.txt# Dependensi pengembangan (pytest, Ruff)
 └── pyproject.toml      # Konfigurasi pytest dan Ruff
@@ -151,8 +161,11 @@ pip install -r requirements-dev.txt   # untuk pengembangan (termasuk pytest dan 
 pip install -r requirements.txt       # cukup untuk menjalankan aplikasi saja
 ```
 
-Dependensi model (PyTorch, Transformers) belum dimasukkan dan akan ditambahkan setelah
-model dipilih.
+`requirements.txt` sudah memuat PyTorch dan Transformers. Di Windows, PyTorch dari PyPI
+adalah build CPU. Untuk GPU NVIDIA, pasang PyTorch dari index CUDA lebih dulu; langkahnya ada
+di [docs/model-notes.md](docs/model-notes.md#instalasi-dengan-gpu-nvidia). Bobot model
+(sekitar 0,7 GB) diunduh otomatis dari Hugging Face saat pencarian pertama, jadi
+pencarian pertama butuh koneksi internet.
 
 ## Menjalankan aplikasi
 
@@ -168,9 +181,13 @@ python app.py
 Tambahkan `?q=` untuk mengisi deskripsi otomatis, misalnya `/app/?q=retak%20buaya`. Host dan
 port bisa diubah lewat `GRADIO_SERVER_NAME` dan `GRADIO_SERVER_PORT`.
 
-Unggahan dibatasi 10 MB, dan foto yang sisi terpanjangnya
-lebih dari 1600 px diperkecil sebelum diproses. Saat ini aplikasi memvalidasi input dan
-menampilkan pesan bahwa model belum tersedia.
+Unggahan dibatasi 10 MB, dan foto yang sisi terpanjangnya lebih dari 1600 px diperkecil
+sebelum diproses. Input yang tidak valid (bukan gambar, deskripsi kosong) dan kegagalan
+memuat model ditampilkan sebagai pesan yang jelas.
+
+Pencarian pertama memuat model dan lebih lama. Setelah itu satu pencarian butuh sekitar 0,6
+detik di GPU dan sekitar 5 detik di CPU (lihat [Hasil evaluasi](#hasil-evaluasi-sementara)).
+Jalankan satu pencarian sebelum demo supaya model sudah termuat.
 
 Foto (`.jpg`, `.jpeg`, `.png`, `.webp`) di folder `examples/` otomatis muncul sebagai
 galeri **Contoh foto**, sehingga demo bisa berjalan tanpa upload. Galeri disembunyikan
@@ -180,28 +197,84 @@ selama folder itu kosong. Foto contoh harus di bawah 500 KB dan lisensinya mengi
 ## Tes dan linting
 
 ```bash
-pytest              # menjalankan semua tes
+pytest              # menjalankan semua tes (67 tes)
 ruff check .        # linting
 ruff format .       # merapikan format kode
 ```
 
 Jalankan ketiganya sebelum membuka pull request.
 
+## Hasil evaluasi (sementara)
+
+Setiap sampel adalah satu pasangan (foto, kalimat) dengan satu kotak ground truth. Split
+dibuat per citra (70/15/15, seed 42), dengan 218 kalimat di val dan 223 kalimat di test.
+Prediksinya adalah kotak dengan skor tertinggi. Model dipakai zero-shot tanpa fine-tuning,
+dan ambang dipilih di val sebelum test dijalankan. Angka di bawah adalah pengecekan dengan
+skrip evaluasi; **angka resmi untuk laporan dijalankan ulang oleh Raffa**.
+
+| Model | Ambang (val) | Acc@0.5 test [95% CI] | mIoU | AnyHit@0.5 | RejAcc |
+|---|---|---|---|---|---|
+| Grounding DINO, kalimat Inggris | 0,0 | 13,4% [8,9–18,0] | 15,1 | 63,6% | 0,0 |
+| Grounding DINO, kalimat Indonesia | 0,4 | 1,8% [0,5–3,7] | 3,1 | 1,8% | 66,7 |
+| Florence-2-large, kalimat Inggris | tidak berlaku | 8,3% [4,8–12,1] | 12,4 | | 0,0 |
+
+Acc@0.5 menghitung kotak teratas, sedangkan AnyHit menghitung ada tidaknya satu kotak yang
+benar di antara semua kotak. *RejAcc* adalah akurasi menolak kalimat yang objeknya tidak ada.
+
+Yang terlihat dari hasil ini:
+
+- **Kotak teratas sering terlalu besar.** Median luas kotak teratas 19,6% dari gambar,
+  sedangkan median luas kebenarannya 3,0%. Sebanyak 55 dari 223 kotak menutupi lebih dari
+  separuh gambar.
+- **Kotak yang benar sering ada, tetapi bukan yang teratas** (AnyHit 63,6% dibanding 13,4%).
+  Membuang kotak yang sangat besar sudah dicoba di val dan tidak membantu, jadi tidak dipasang.
+- **Kalimat Indonesia jauh lebih buruk.** Terjemahan istilah masih parsial; misalnya "retak
+  kulit buaya" belum terdaftar dan kata posisi belum diterjemahkan.
+- **Kelas lubang paling sulit**: Acc@0.5 hanya 3,7% untuk lubang.
+
+Waktu inferensi satu pencarian (hanya `predict()`):
+
+| Perangkat | Rata-rata | Median | Catatan |
+|---|---|---|---|
+| GPU NVIDIA RTX 3050 Laptop | 572 ms | 582 ms | 48 pengukuran, setelah pemanasan |
+| CPU i7-13700H (14 thread) | 5,20 s | 5,13 s | 15 pengukuran; muat model sekitar 18 s |
+
+Analisis lengkap, termasuk contoh sukses dan gagal, ada di
+[docs/model-notes.md](docs/model-notes.md).
+
+## Mereproduksi prediksi
+
+Prediksi satu split dibuat dengan `scripts/run_predictions.py`. Format keluarannya
+(`query_id`, `boxes`, `scores`, `latency_ms`) dibaca oleh skrip evaluasi:
+
+```bash
+python scripts/run_predictions.py --queries work/queries.json --split val  --out preds/gdino_val.json
+python scripts/run_predictions.py --queries work/queries.json --split test --out preds/gdino_test.json
+python scripts/run_predictions.py --queries work/queries.json --split test --lang idn --out preds/gdino-idn_test.json
+```
+
+Setiap run menulis `<out>.meta.json` berisi model, perangkat, ambang, dan ringkasan latensi
+supaya angka di laporan bisa ditelusuri. Fungsi metrik ada di `src/evaluate.py`. Berkas
+anotasi (`annotations.json`, `queries.json`) dan skrip evaluasi lengkap dikelola oleh Raffa dan
+belum ada di repositori ini.
+
 ## Status implementasi
 
 | Komponen | Status |
 |---|---|
 | Landing page | Selesai, responsif dari HP sampai monitor besar |
-| Halaman analisis (upload, query, ambang, viewer hasil) | Selesai, menampilkan pesan "deteksi belum tersedia" |
+| Halaman analisis (upload, query, ambang, viewer, panel analisis) | Selesai |
 | Validasi gambar dan query, pesan error untuk pengguna | Selesai dan teruji |
-| Galeri contoh foto dari `examples/` | Selesai dan teruji; belum ada foto contoh |
-| Terjemahan istilah kerusakan Indonesia → Inggris | Daftar awal, perlu diuji dengan model |
-| Antarmuka `predict()` | Kontrak selesai; inferensi belum ada |
+| Galeri contoh foto dari `examples/` | Selesai (5 foto RDDC2024-ID); 5 foto tambahan untuk kalimat posisi dan ukuran menyusul |
+| Terjemahan istilah kerusakan Indonesia → Inggris | Daftar awal, belum lengkap (lihat keputusan 004) |
+| Antarmuka `predict()` dengan Grounding DINO | Selesai, jalan di GPU maupun CPU |
+| Pembanding Florence-2 | Selesai (`src/florence2.py`) |
 | Fungsi metrik (IoU, Acc@IoU, mean IoU) | Selesai dan teruji |
-| Pemuatan anotasi dan evaluasi pada test set | Belum, menunggu format anotasi |
-| Pemilihan dan integrasi model | Belum |
-| Dataset dan anotasi | Belum |
+| Prediksi split val dan test | Selesai (`scripts/run_predictions.py`) |
+| Angka evaluasi resmi untuk laporan | Menunggu hasil dari Raffa |
+| Dataset dan anotasi | RDD2022 (300 citra India), split 408/87/88; berkas anotasi belum ada di repositori |
 | Hosting online (Hugging Face Spaces) | Tidak dipakai; demo dijalankan lokal, lihat [keputusan 002](docs/decisions.md) |
+| Laporan teknis | Dalam penyusunan; draf Metode ada di [docs/report/metode.md](docs/report/metode.md) |
 
 ## Tim
 
@@ -237,11 +310,15 @@ Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 | [Pillow](https://github.com/python-pillow/Pillow) | MIT-CMU | Pengolahan gambar |
 | [FastAPI](https://github.com/fastapi/fastapi) | MIT | Server web |
 | [Uvicorn](https://github.com/encode/uvicorn) | BSD-3-Clause | Menjalankan server |
+| [PyTorch](https://github.com/pytorch/pytorch) | BSD-3-Clause | Menjalankan model |
+| [Hugging Face Transformers](https://github.com/huggingface/transformers) | Apache-2.0 | Memuat dan menjalankan model |
+| [Grounding DINO tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny) (Liu dkk., 2024) | Apache-2.0 | Model grounding utama, dipakai apa adanya (zero-shot) |
+| [Florence-2-large](https://huggingface.co/florence-community/Florence-2-large) (Xiao dkk., 2024) | MIT | Model pembanding |
+| [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Tidak tercantum di halaman resminya; dipakai untuk keperluan akademik nonkomersial dan disitasi | 300 citra India untuk evaluasi; gambar tidak ada di repositori |
 | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) | OFL-1.1 | Font, dimuat dari Google Fonts |
 | Foto contoh demo (`examples/rddc_*.jpg`) dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Galeri contoh foto di aplikasi |
 | Foto jalan (`assets/hero.jpg`, `assets/pothole.jpg`) | Belum dicatat, dilengkapi tim | Latar dan ilustrasi landing page |
 
 Kotak kuning pada landing page adalah ilustrasi, bukan hasil model.
 
-Model dan dataset akan ditambahkan ke tabel ini beserta lisensinya saat dipakai. Sumber
-dataset dicatat di [data/README.md](data/README.md).
+Sumber dan lisensi dataset dicatat juga di [data/README.md](data/README.md).
