@@ -39,10 +39,14 @@ Hugging Face saat `predict()` pertama kali dipanggil.
 |---|---|---|---|---|---|
 | CUDA (RTX 3050) | 48 | 572 ms | 582 ms | 524–638 ms | Per panggilan `predict()`, setelah warm-up |
 | CPU (8 thread) | 6 | 19,1 s | 14,1 s | 9,1–34,0 s | `CUDA_VISIBLE_DEVICES=-1`; mesin sedang dipakai proses lain, angka kasar |
+| CPU laptop Raihan (i7-13700H, 14 thread, RAM 16 GB) | 15 | 5,20 s | 5,13 s | 4,31–6,31 s | 14 Des 2026; PyTorch 2.15 versi CPU, query "lubang", ambang 0,3, 5 foto `examples/` (960×960) × 3 ulangan, setelah 1 pemanasan; aplikasi web tidak dipakai selama pengukuran |
 | Muat model + warm-up pertama di app | 1 | 55 s | | | Termasuk inisialisasi CUDA; bobot sudah ada di cache |
 
-Latensi CPU ini penting karena demo dijalankan di CPU laptop (keputusan 002). Jumlah
-vCPU di sana lebih sedikit, jadi satu pencarian kemungkinan butuh puluhan detik.
+Latensi CPU ini penting karena demo dijalankan di CPU laptop (keputusan 002). Di laptop
+Raihan satu pencarian butuh sekitar 5 detik. Pemuatan model sekitar 18 detik dan pencarian
+pertama sekitar 10 detik, jadi satu pencarian pemanasan perlu dilakukan sebelum demo. Pada
+ukuran pertama (saat webnya ikut dipakai) hasilnya 5,2–10,8 detik, rata-rata 9,1 detik: angka
+CPU hanya bisa dibandingkan kalau tidak ada proses lain yang berjalan.
 
 ## Foto uji
 
