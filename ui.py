@@ -13,7 +13,7 @@ from PIL import Image
 
 from src.predict import Detection
 
-REPO_URL = "https://github.com/Baswara06/RoadDamage-VisualGrounding"
+REPO_URL = "https://github.com/Baswara06/JalanTau-VisualGrounding"
 
 # Brand colours from docs/jalantau_brand_sheet.html.
 MARKING_YELLOW = "#f4b400"
