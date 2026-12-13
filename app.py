@@ -14,19 +14,19 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import UnidentifiedImageError
 
-from src.predict import DEFAULT_SCORE_THRESHOLD, InferenceNotAvailableError, predict
+from src.predict import DEFAULT_SCORE_THRESHOLD, MODEL_ID, InferenceNotAvailableError, predict
 from src.utils import NOT_AN_IMAGE_MESSAGE, downscale, load_image
 from ui import (
-    DEMO_HEADER_HTML,
+    ANALYSIS_EMPTY,
     FOOTER_HTML,
     IDLE_STATUS,
     NAV_HTML,
     VIEWER_EMPTY,
     VIEWER_TOOLBAR,
+    analysis_card,
     build_theme,
-    detections_table,
-    load_css,
     status_card,
+    step_html,
     viewer,
 )
 
@@ -74,22 +74,33 @@ def report_undecodable_uploads(image_input: gr.Image) -> None:
     image_input.preprocess = preprocess_with_message
 
 
-def show_photo(image_path: str | None) -> tuple[str, str]:
+def show_photo(image_path: str | None) -> tuple[str, str, str]:
     """Show a newly chosen photo in the viewer, clearing the previous result."""
     if image_path is None:
-        return VIEWER_EMPTY, IDLE_STATUS
+        return VIEWER_EMPTY, IDLE_STATUS, ANALYSIS_EMPTY
     try:
-        return viewer(downscale(load_image(image_path))), IDLE_STATUS
+        return viewer(downscale(load_image(image_path))), IDLE_STATUS, ANALYSIS_EMPTY
     except ValueError as error:
-        return VIEWER_EMPTY, status_card("error", "Foto tidak bisa dibuka", str(error))
+        return (
+            VIEWER_EMPTY,
+            status_card("error", "Foto tidak bisa dibuka", str(error)),
+            analysis_card("error"),
+        )
+
+
+def format_duration(elapsed_ms: float) -> str:
+    """Milliseconds below one second, otherwise seconds with a decimal comma."""
+    if elapsed_ms < 1000:
+        return f"{elapsed_ms:.0f} ms"
+    return f"{elapsed_ms / 1000:.1f}".replace(".", ",") + " dtk"
 
 
 def search(
     image_path: str | None,
     query: str,
     score_threshold: float,
-) -> tuple[str, str]:
-    """Run grounding and return (viewer HTML, status card HTML)."""
+) -> tuple[str, str, str]:
+    """Run grounding and return (viewer HTML, status card HTML, analysis card HTML)."""
     image = None
     try:
         # Gradio only opens the file lazily; decoding it fully here catches
@@ -101,27 +112,60 @@ def search(
     except ValueError as error:
         # Covers InvalidImageError and InvalidQueryError, which subclass ValueError,
         # as required by the predict() contract in CONTRIBUTING.md.
-        return viewer(image), status_card("error", "Input tidak valid", str(error))
+        return (
+            viewer(image),
+            status_card("error", "Input tidak valid", str(error)),
+            analysis_card("error"),
+        )
     except InferenceNotAvailableError as error:
-        return viewer(image), status_card("warning", "Deteksi belum tersedia", str(error))
-
-    timing = f"{elapsed_ms:.0f} ms"
-    if not detections:
-        return viewer(image), status_card(
-            "empty",
-            "Tidak ada temuan",
-            f"Tidak ada area yang cocok dengan deskripsi di atas ambang {score_threshold:.2f}. "
-            "Coba turunkan ambang atau ubah deskripsi.",
-            meta=timing,
+        return (
+            viewer(image),
+            status_card("warning", "Deteksi belum tersedia", str(error)),
+            analysis_card("error"),
         )
 
-    return viewer(image, detections), status_card(
-        "success",
-        f"{len(detections)} temuan",
-        "Pilih temuan untuk mendekatinya.",
-        meta=timing,
-        extra_html=detections_table([(det.label, det.score) for det in detections]),
+    timing = format_duration(elapsed_ms)
+    analysis = analysis_card(
+        "done",
+        size=image.size,
+        detections=detections,
+        query=" ".join(query.split()),
+        threshold=score_threshold,
+        timing=timing,
+        model=MODEL_ID.split("/")[-1],
     )
+    if not detections:
+        return (
+            viewer(image),
+            status_card(
+                "empty",
+                "Tidak ada temuan",
+                f"Tidak ada area yang cocok dengan deskripsi di atas ambang {score_threshold:.2f}. "
+                "Coba turunkan ambang atau ubah deskripsi.",
+                meta=timing,
+            ),
+            analysis,
+        )
+
+    return (
+        viewer(image, detections),
+        status_card(
+            "success",
+            f"{len(detections)} temuan",
+            "Rincian ada di Hasil analisis di bawah foto.",
+            meta=timing,
+        ),
+        analysis,
+    )
+
+
+def show_busy() -> tuple[str, str]:
+    """Status and analysis cards shown while search() runs; the first search loads the model."""
+    return status_card(
+        "busy",
+        "Menganalisis foto…",
+        "Pencarian pertama memuat model, bisa sampai satu menit.",
+    ), analysis_card("busy")
 
 
 def query_from_url(request: gr.Request) -> str:
@@ -141,55 +185,74 @@ def build_app() -> gr.Blocks:
     ) as app:
         gr.HTML(NAV_HTML, elem_id="rg-nav-wrap", elem_classes="rg-html")
 
-        with gr.Column(elem_id="demo"):
-            gr.HTML(DEMO_HEADER_HTML, elem_classes="rg-html")
-            with gr.Row(equal_height=False, elem_classes="rg-workspace"):
-                with gr.Column(scale=0, min_width=360, elem_classes="rg-panel"):
-                    image_input = gr.Image(
-                        type="filepath",
-                        label="Foto jalan, maks. 10 MB",
-                        sources=["upload", "clipboard"],
-                        height=220,
+        with gr.Row(equal_height=False, elem_id="demo", elem_classes="rg-workspace"):
+            with gr.Column(scale=0, min_width=320, elem_classes="rg-panel"):
+                gr.HTML(step_html(1, "Foto jalan"), elem_classes="rg-html")
+                image_input = gr.Image(
+                    type="filepath",
+                    label="Foto jalan",
+                    show_label=False,
+                    sources=["upload", "clipboard"],
+                    height=150,
+                )
+                report_undecodable_uploads(image_input)
+                example_images = find_example_images()
+                if example_images:
+                    gr.Examples(
+                        examples=[[path] for path in example_images],
+                        inputs=image_input,
+                        label="Contoh foto",
                     )
-                    report_undecodable_uploads(image_input)
-                    example_images = find_example_images()
-                    if example_images:
-                        gr.Examples(
-                            examples=[[path] for path in example_images],
-                            inputs=image_input,
-                            label="Contoh foto",
-                        )
-                    query_input = gr.Textbox(
-                        label="Apa yang dicari?",
-                        placeholder="contoh: lubang besar di tengah jalan",
-                        max_lines=2,
-                    )
-                    gr.Examples(examples=EXAMPLE_QUERIES, inputs=query_input, label="Contoh")
-                    threshold_input = gr.Slider(
-                        minimum=0.0,
-                        maximum=1.0,
-                        value=DEFAULT_SCORE_THRESHOLD,
-                        step=0.05,
-                        label="Ambang skor",
-                        info="Makin tinggi, hanya temuan yang lebih meyakinkan yang tampil.",
-                    )
-                    search_button = gr.Button(
-                        "Cari kerusakan", variant="primary", size="lg", elem_classes="rg-search-btn"
-                    )
+                gr.HTML(step_html(2, "Apa yang dicari?"), elem_classes="rg-html")
+                query_input = gr.Textbox(
+                    label="Deskripsi kerusakan",
+                    show_label=False,
+                    placeholder="contoh: lubang besar di tengah jalan",
+                    lines=2,
+                    max_lines=3,
+                )
+                gr.Examples(examples=EXAMPLE_QUERIES, inputs=query_input, label="Contoh deskripsi")
+                threshold_input = gr.Slider(
+                    minimum=0.0,
+                    maximum=1.0,
+                    value=DEFAULT_SCORE_THRESHOLD,
+                    step=0.05,
+                    label="Ambang skor",
+                    info="Temuan dengan skor di bawah nilai ini disembunyikan.",
+                )
+                search_button = gr.Button(
+                    "Cari kerusakan", variant="primary", size="lg", elem_classes="rg-search-btn"
+                )
+            # Result area: the photo card on top, the analysis card below it.
+            with gr.Column(scale=1, min_width=320, elem_id="ruang"):
+                # Photo, floating status, and floating tools share one surface.
+                with gr.Column(elem_id="hasil"):
                     status = gr.HTML(IDLE_STATUS, elem_classes="rg-html")
-                with gr.Column(scale=1, min_width=320, elem_id="hasil"):
                     gr.HTML(VIEWER_TOOLBAR, elem_classes="rg-html")
                     result_view = gr.HTML(VIEWER_EMPTY, elem_classes="rg-html")
+                analysis_view = gr.HTML(ANALYSIS_EMPTY, elem_id="analisis", elem_classes="rg-html")
 
         gr.HTML(FOOTER_HTML, elem_classes="rg-html")
 
         app.load(query_from_url, outputs=query_input, show_progress="hidden")
-        image_input.change(show_photo, image_input, [result_view, status], show_progress="hidden")
+        image_input.change(
+            show_photo, image_input, [result_view, status, analysis_view], show_progress="hidden"
+        )
+        # Two steps: the busy card appears at once, then the (slow) search replaces it.
+        # trigger_mode="once" ignores repeated clicks while a search is running.
         gr.on(
             triggers=[search_button.click, query_input.submit],
+            fn=show_busy,
+            outputs=[status, analysis_view],
+            queue=False,
+            show_progress="hidden",
+            trigger_mode="once",
+        ).then(
             fn=search,
             inputs=[image_input, query_input, threshold_input],
-            outputs=[result_view, status],
+            outputs=[result_view, status, analysis_view],
+            show_progress="hidden",
+            trigger_mode="once",
         ).then(fn=None, js=SHOW_RESULT_JS)
     return app
 
@@ -198,8 +261,9 @@ def build_app() -> gr.Blocks:
 # instead of following the operating system.
 HEAD_HTML = """
 <link rel="icon" href="/static/favicon.svg">
-<link rel="stylesheet" href="/static/workspace.css?v=3">
-<script src="/static/workspace.js?v=2" defer></script>
+<link rel="stylesheet" href="/static/workspace.css?v=23">
+<script src="/static/workspace.js?v=9" defer></script>
+<script>document.documentElement.lang = "id";</script>
 <style>
 html, body {
   overflow-x: clip; background: #fbfaf7 !important; color: #1c2b4a; color-scheme: light;
@@ -235,7 +299,6 @@ def build_server() -> FastAPI:
         root_path="/app",
         max_file_size=MAX_UPLOAD_SIZE,
         theme=build_theme(),
-        css=load_css(),
         head=HEAD_HTML,
         footer_links=[],
         ssr_mode=False,

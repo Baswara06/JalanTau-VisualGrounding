@@ -3,6 +3,7 @@
 // per-picture state lives on the <svg> itself.
 (() => {
   const MAX_ZOOM = 8;
+  const LABEL_PX = 12;
   const panel = () => document.querySelector("#hasil");
   const picture = () => document.querySelector("#hasil .v-svg");
   const mode = () => panel().dataset.mode || "kotak";
@@ -19,6 +20,15 @@
     v.x = Math.min(limitX, Math.max(-limitX, v.x));
     v.y = Math.min(limitY, Math.max(-limitY, v.y));
     svg.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.k})`;
+    // Labels are drawn in image units; rescale them so their text is LABEL_PX on screen,
+    // whatever the photo's resolution, its fitted size, or the zoom.
+    const text = svg.querySelector(".v-label text");
+    if (text && svg.clientWidth) {
+      const { width, height } = svg.viewBox.baseVal;
+      const fit = Math.min(svg.clientWidth / width, svg.clientHeight / height);
+      const font = Number(text.getAttribute("font-size"));
+      svg.style.setProperty("--ls", LABEL_PX / (font * fit * v.k));
+    }
     svg.style.touchAction = v.k > 1 ? "none" : "pan-y";
     const label = document.querySelector("#hasil .v-zoom");
     if (label) label.textContent = Math.round(v.k * 100) + "%";
@@ -146,8 +156,9 @@
 
   document.addEventListener("wheel", (e) => {
     const svg = e.target.closest && e.target.closest("#hasil .v-svg");
-    // At 100% scrolling away keeps moving the page.
-    if (!svg || (view(svg).k === 1 && e.deltaY > 0)) return;
+    // Plain scrolling always moves the page; zooming needs Ctrl or ⌘ (a trackpad pinch sends
+    // the same), so passing over the photo never zooms it by accident.
+    if (!svg || !(e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
     const r = svg.parentElement.getBoundingClientRect();
     zoom(svg, Math.exp(-e.deltaY / 400), e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
@@ -188,6 +199,8 @@
     setCut(svg, now + (e.key === "ArrowLeft" ? -step : step));
   });
 
+  addEventListener("resize", () => { const svg = picture(); if (svg) apply(svg); });
+
   // Gradio may replace or patch the picture, so re-check after any change to the page.
   // childList only: refresh() mostly sets attributes, which must not trigger it again.
   let queued = false;
@@ -195,5 +208,52 @@
     if (queued) return;
     queued = true;
     requestAnimationFrame(() => { queued = false; if (panel()) refresh(); });
+  }).observe(document.documentElement, { subtree: true, childList: true });
+})();
+
+// Gradio's upload and slider components carry English-only texts that locale settings do not
+// reach. Translate the ones visible in the workspace, as text and as accessible names.
+(() => {
+  const TEXT = {
+    "Drop Image Here": "Letakkan foto di sini",
+    "Click to Upload": "Klik untuk mengunggah",
+    "- or -": "atau",
+    or: "atau",
+  };
+  const NAMES = [
+    [/^Drop an image file here to upload$/, "Letakkan foto di sini untuk mengunggah"],
+    [/^Upload file$/, "Unggah berkas"],
+    [/^Paste from clipboard$/, "Tempel dari papan klip"],
+    [/^Reset to default value$/, "Kembalikan ke nilai awal"],
+    [/^number input for (.*)$/, "Isian angka untuk $1"],
+    [/^range slider for (.*)$/, "Penggeser untuk $1"],
+    [/^Clear$/, "Hapus foto"],
+    [/^Fullscreen$/, "Layar penuh"],
+    [/^Exit fullscreen$/, "Keluar dari layar penuh"],
+    [/^Remove Image$/, "Hapus foto"],
+  ];
+  const translate = () => {
+    const root = document.querySelector("#demo");
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = TEXT[node.nodeValue.trim()];
+      if (text) node.nodeValue = text;
+    }
+    root.querySelectorAll("[aria-label], [title]").forEach((el) => {
+      for (const attr of ["aria-label", "title"]) {
+        const value = el.getAttribute(attr);
+        if (!value) continue;
+        for (const [pattern, replacement] of NAMES) {
+          if (pattern.test(value)) el.setAttribute(attr, value.replace(pattern, replacement));
+        }
+      }
+    });
+  };
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; translate(); });
   }).observe(document.documentElement, { subtree: true, childList: true });
 })();
