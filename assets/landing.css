@@ -65,7 +65,7 @@ svg{width:2.125rem;height:2.125rem;fill:none;stroke:var(--yellow);stroke-width:1
 .person{font-weight:500}
 .person b{display:grid;place-items:center;flex:none;width:3rem;height:3rem;border-radius:50%;background:var(--navy);color:#fff;font-weight:500}
 
-.cta{padding:6rem 0;text-align:center;color:#fff;background:linear-gradient(rgb(15 26 48/.82),rgb(15 26 48/.82)),url(/static/hero.jpg?v=2) center 35%/cover}
+.cta{padding:6rem 0;text-align:center;color:#fff;background:linear-gradient(rgb(15 26 48/.82),rgb(15 26 48/.82)),url(/static/hero.jpg?v=3) center 35%/cover}
 .cta p{margin:0.625rem 0 1.75rem;color:#dfe5ef}
 footer{padding:1.625rem 0;background:var(--deep);color:#b9c3d6;font-size:0.875rem}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem}
@@ -80,7 +80,7 @@ footer a:hover{color:var(--yellow)}
   .hero h1{font-size:clamp(1.875rem,9.2vw,3rem)}
   .hero em{display:block}
   /* keep the near pothole in frame, without leaving a gap on the right */
-  .hero__pic{inset:0 auto 0 max(50% - 2.232*var(--h),100% - 2.689*var(--h));width:calc(2.689*var(--h));max-width:none;height:var(--h)}
+  .hero__pic{inset:0 auto 0 max(50% - 1.307*var(--h),100% - 1.777*var(--h));width:calc(1.777*var(--h));max-width:none;height:var(--h)}
   .hero::after{background:linear-gradient(rgb(15 26 48/.94),rgb(15 26 48/.7) 60%,transparent 85%)}
 }
 @media(max-width:1100px){.hero .scroll{display:none}}
