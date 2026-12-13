@@ -41,7 +41,7 @@ Hugging Face saat `predict()` pertama kali dipanggil.
 | CPU (8 thread) | 6 | 19,1 s | 14,1 s | 9,1–34,0 s | `CUDA_VISIBLE_DEVICES=-1`; mesin sedang dipakai proses lain, angka kasar |
 | Muat model + warm-up pertama di app | 1 | 55 s | | | Termasuk inisialisasi CUDA; bobot sudah ada di cache |
 
-Latensi CPU ini penting untuk rencana deploy ke Hugging Face Spaces CPU (keputusan 002). Jumlah
+Latensi CPU ini penting karena demo dijalankan di CPU laptop (keputusan 002). Jumlah
 vCPU di sana lebih sedikit, jadi satu pencarian kemungkinan butuh puluhan detik.
 
 ## Foto uji
@@ -195,7 +195,7 @@ absolut (17,9 vs 10,7, n = 28) tetapi kalah pada *class* (15,2 vs 27,3), *distan
    di `summary.md` evaluasi). Lanjutannya: lengkapi `TERM_MAP` atau terjemahkan seluruh kalimat.
 3. ~~Uji pembuangan box yang sangat besar~~ (selesai, tidak membantu; lihat di atas).
 4. ~~Uji model pembanding~~ (Florence-2 selesai). OWLv2 atau Qwen2.5-VL bisa ditambahkan kalau sempat.
-5. Pertimbangkan pemuatan model saat start dan ukur latensi di Space CPU sebelum Progress Check 2.
+5. Pertimbangkan pemuatan model saat start dan ukur latensi di CPU laptop sebelum Progress Check 2.
 6. Coba prompt nama kelas saja ("pothole.") ditambah aturan posisi/ukuran sederhana, karena kata
    posisi dan ukuran hampir tidak dipahami kedua model (*rel_position* dan *size* ≤ 5,4%).
 7. Kalau zero-shot terlalu lemah untuk retak, pertimbangkan fine-tuning (misalnya di RDD2022) atau

@@ -121,15 +121,16 @@ Target skor 4: aplikasi berfungsi penuh dan rapi, UI intuitif, inferensi mendeka
 real-time, error handling kuat.
 
 - [ ] Hubungkan `predict()` asli dan pastikan alur upload → query → hasil berjalan.
-- [ ] Ukur waktu inferensi per gambar (CPU lokal dan Hugging Face Space), lalu tampilkan
-      di UI dan laporkan.
+- [ ] Ukur waktu inferensi per gambar (CPU lokal; angka GPU dari file prediksi evaluasi),
+      lalu tampilkan di UI dan laporkan.
 - [ ] Error handling: file bukan gambar, query kosong, gambar terlalu besar atau kecil,
       model gagal dimuat. Semua harus muncul sebagai pesan yang jelas, bukan "Error".
 - [ ] Galeri contoh dari `examples/` agar demo tetap bisa berjalan tanpa upload.
-- [ ] Deploy ke Hugging Face Spaces dan cantumkan tautannya di README.
+- [ ] Pastikan aplikasi berjalan lokal dengan `python app.py` dan petunjuknya lengkap di
+      README (keputusan 002: tidak memakai Hugging Face Spaces).
 - [ ] Ambil screenshot kasus normal dan kasus error untuk laporan.
 
-Bukti: `app.py`, tautan Space, bagian Application/System laporan.
+Bukti: `app.py`, README, bagian Application/System laporan.
 
 ### 3.6 Evaluasi dan analisis — 15% (pemilik: Raffa untuk metrik, Lutfi menjalankan model)
 
@@ -179,7 +180,8 @@ Q&A menunjukkan pemahaman teknis.
 
 - [ ] Presentasi 8 menit: Raihan (masalah dan demo), Lutfi (metode), Raffa (data dan
       hasil).
-- [ ] Buka Hugging Face Space 10 menit sebelum presentasi agar tidak cold start.
+- [ ] Jalankan aplikasi lokal 10 menit sebelum presentasi dan lakukan satu pencarian
+      supaya model sudah termuat.
 - [ ] Siapkan cadangan: aplikasi lokal yang sudah berjalan dan video rekaman demo.
 - [ ] Latihan Q&A: kenapa grounding dan bukan YOLO, kenapa model ini, bagaimana ambang
       dipilih, kenapa model gagal di kasus tertentu, apa batasan sistem.
@@ -194,7 +196,7 @@ mata kuliah.
 | 7 | 7–13 Des | Progress Check 1 | 5% | Protokol anotasi final, satu model baseline berjalan end-to-end di 5–10 gambar |
 | 8–9 | 14–27 Des | — | — | Anotasi berjalan, perbandingan model dan prompt, UI tersambung ke `predict()` |
 | 10–11 | 28 Des–10 Jan | — | — | Model dipilih, evaluasi di test set berjalan |
-| 12 | 11–17 Jan | Progress Check 2 | 20% | Pipeline dan UI berfungsi, deploy pertama ke Hugging Face |
+| 12 | 11–17 Jan | Progress Check 2 | 20% | Pipeline dan UI berfungsi, aplikasi lokal stabil |
 | 13 | 18–24 Jan | — | — | Evaluasi lengkap, analisis sukses/gagal, aplikasi dirapikan |
 | 14 | 25–31 Jan | Pengumpulan | 60% | Laporan PDF dan tautan repo dikumpulkan lewat LMS |
 | 15 | 1–7 Feb | Presentasi dan demo | 15% | Presentasi 8 menit + Q&A 5 menit |
@@ -211,10 +213,10 @@ mata kuliah.
 
 ## 6. Checklist pengumpulan akhir
 
-- [ ] Aplikasi berjalan lokal dan di Hugging Face Space dengan model asli.
+- [ ] Aplikasi berjalan lokal dengan model asli.
 - [ ] Semua error handling di 3.5 teruji.
 - [ ] `pytest` dan `ruff` lolos di `main`.
-- [ ] README: instruksi setup lengkap, status terbaru, tautan Space, tabel atribusi model
+- [ ] README: instruksi setup lengkap, status terbaru, tabel atribusi model
       dan dataset.
 - [ ] `data/README.md` dan `docs/annotation-protocol.md` lengkap.
 - [ ] Angka di laporan sama dengan output `src/evaluate.py`.
