@@ -1,143 +1,1477 @@
-/* Responsive layout of the Gradio workspace.
-   Loaded with <link> because Gradio prefixes rules passed through css=, which breaks
-   rules that target its own wrappers. Those wrappers need !important to be overridden. */
+/* JalanTau workspace (/app/).
+   An inspection tool, not a dashboard: an input panel on the left, the photo on a neutral
+   stage on the right, and the analysis docked underneath it. Hairlines separate regions;
+   shadows are kept for things that float over the photo.
+   Gradio styles its components with scoped classes and sets text colours with selectors
+   that target its own wrappers. Those wrappers need !important to be overridden.
+   Behaviour of the viewer lives in workspace.js. */
+
+:root {
+  --navy: #0f1a30;
+  --ink: #16223a;
+  --muted: #5b667d;
+  --subtle: #8a93a6;
+  --hint: #6f7787;
+  --line: #e4e7ec;
+  --line-strong: #d0d5dd;
+  --stage: #edeff2;
+  --hover: #f5f6f8;
+  --accent: #1f4fa3;
+  --yellow: #f4b400;
+  --yellow-strong: #e3a300;
+  --yellow-soft: #fff8e6;
+  --ok: #157a3c;
+  --warn: #9a6700;
+  --err: #b42318;
+  --nav-h: 60px;
+  --foot-h: 40px;
+  --panel-w: clamp(320px, 25vw, 380px);
+  --float-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -8px rgba(16, 24, 40, 0.18);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Page frame ---------- */
 
 .gradio-container {
   --text-sm: 14px !important;
-  --text-md: 16px !important;
-  --block-label-text-size: 14px !important;
-  --block-title-text-size: 15px !important;
-  --block-info-text-size: 14px !important;
+  --text-md: 15px !important;
+  --block-label-text-size: 13px !important;
+  --block-title-text-size: 13px !important;
+  --block-info-text-size: 12px !important;
+  --layout-gap: 0px !important;
   width: 100% !important;
   min-width: 0 !important;
   max-width: none !important;
   padding: 0 !important;
+  /* Gradio clips this wrapper, which would stop the nav from sticking. */
+  overflow: visible !important;
 }
 
 .gradio-container .main,
-.gradio-container .main > .wrap {
-  min-width: 0 !important;
-  max-width: none !important;
-  padding: 0 !important;
-}
-
+.gradio-container .main > .wrap,
 .gradio-container main {
   width: 100% !important;
   min-width: 0 !important;
-  max-width: 1760px !important;
-  margin: 0 auto !important;
-  padding: 0 clamp(16px, 4vw, 72px) !important;
-}
-
-#demo,
-.rg-workspace > * {
-  min-width: 0 !important;
-}
-
-#demo .rg-section-head h2 {
-  font-size: clamp(24px, 1.4vw + 12px, 38px);
-}
-
-.rg-nav {
+  max-width: none !important;
+  margin: 0 !important;
   padding: 0 !important;
 }
 
-.rg-nav__links a {
-  padding: 10px 0 !important;
-  font-size: 16px !important;
+.rg-html,
+.rg-html > div {
+  padding: 0 !important;
 }
 
-/* 16px stops iOS from zooming in when the field is tapped. */
-#demo textarea,
-#demo input[type="number"] {
-  font-size: 16px !important;
+.rg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Navigation ---------- */
+
+/* Gradio wraps each gr.HTML in its own block, so the wrapper is what sticks. */
+#rg-nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.rg-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-h);
+  padding: 0 24px !important;
+  background: var(--navy);
+}
+
+.rg-brand {
+  flex: none;
+}
+
+.rg-brand img {
+  display: block;
+  height: 38px;
+  margin: 0;
+}
+
+.rg-nav__links {
+  display: flex;
+  align-items: stretch;
+  gap: 28px;
+  height: var(--nav-h);
+}
+
+.rg-nav__links a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: #c3cbdb !important;
+  font-size: 14px !important;
+  font-weight: 500;
+  text-decoration: none !important;
+  transition: color 0.15s;
+}
+
+/* The current page is underlined in marking yellow, flush with the bottom of the bar. */
+.rg-nav__links a::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--yellow);
+  content: "";
+  transform: scaleX(0);
+  transition: transform 0.3s var(--ease);
+}
+
+.rg-nav__links a:hover,
+.rg-nav__links a[aria-current] {
+  color: #fff !important;
+}
+
+.rg-nav__links a[aria-current]::after {
+  transform: none;
+}
+
+/* ---------- Shell: input panel + result area ---------- */
+
+#demo.rg-workspace {
+  display: flex;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  height: calc(100dvh - var(--nav-h) - var(--foot-h));
+  min-height: 560px;
+  padding: 0 !important;
+  background: #fff;
 }
 
 #demo .rg-panel {
-  gap: 12px !important;
-  padding: clamp(14px, 1.4vw, 24px) !important;
+  flex: 0 0 var(--panel-w) !important;
+  min-width: 0 !important;
+  /* Gradio columns wrap; on a short screen that would push the button into a second column. */
+  flex-wrap: nowrap !important;
+  gap: 16px !important;
+  padding: 20px 20px 0 !important;
+  overflow-y: auto;
+  border: 0 !important;
+  border-right: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
 }
 
-/* The search button stays reachable however short the screen is. */
+/* Result area: the photo stage on top, the analysis docked below it. */
+#ruang {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--stage) !important;
+  box-shadow: none !important;
+}
+
+#hasil {
+  position: relative;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 300px;
+  overflow: hidden;
+  /* Phones scroll the result into view; keep it clear of the sticky nav. */
+  scroll-margin-top: var(--nav-h);
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--stage);
+}
+
+/* Flatten Gradio's wrappers so the status, tools and photo become layers of #hasil. */
+#hasil .block,
+#hasil .html-container,
+#hasil .prose {
+  display: contents !important;
+}
+
+#hasil .wrap.hide,
+#hasil .wrap.center,
+#analisis .wrap.hide,
+#analisis .wrap.center {
+  display: none !important;
+}
+
+/* ---------- Side panel ---------- */
+
+#demo .rg-panel .block,
+#demo .rg-panel .form {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.rg-step {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--ink) !important;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#demo .rg-step b {
+  flex: none;
+  color: var(--accent) !important;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.rg-step em {
+  margin-left: auto;
+  color: var(--muted) !important;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* Each step after the first starts a new group. */
+#demo .rg-panel .rg-html:has(.rg-step) ~ .rg-html:has(.rg-step) {
+  margin-top: 4px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* Upload: one icon, one line, and the size limit underneath. */
+#demo .rg-panel .upload-container,
+#demo .rg-panel .image-container {
+  min-height: 0 !important;
+}
+
+#demo .rg-panel button.upload-container {
+  border: 1.5px dashed var(--line-strong) !important;
+  border-radius: 10px !important;
+  background: #fafbfc !important;
+  color: var(--muted) !important;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+#demo .rg-panel button.upload-container:hover {
+  border-color: var(--yellow-strong) !important;
+  background: var(--yellow-soft) !important;
+}
+
+#demo .rg-panel button.upload-container .wrap {
+  flex-direction: column !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+#demo .rg-panel button.upload-container .icon-wrap,
+#demo .rg-panel button.upload-container [data-testid="upload-icon"] {
+  display: none !important;
+}
+
+#demo .rg-panel button.upload-container .wrap::before {
+  width: 28px;
+  height: 28px;
+  background: var(--yellow-strong);
+  content: "";
+  -webkit-mask: var(--icon-photo-plus) center / contain no-repeat;
+  mask: var(--icon-photo-plus) center / contain no-repeat;
+  transition: transform 0.25s var(--ease);
+}
+
+#demo .rg-panel button.upload-container:hover .wrap::before {
+  transform: translateY(-2px);
+}
+
+#demo .rg-panel {
+  --icon-photo-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 5h6M19 2v6'/%3E%3Cpath d='M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5'/%3E%3Cpath d='m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3C/svg%3E");
+}
+
+/* Gradio's prompt is several text nodes; hide them and write our own two lines. */
+#demo .rg-panel button.upload-container .prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0 !important;
+  line-height: 1.4;
+}
+
+#demo .rg-panel button.upload-container .prompt > * {
+  display: none !important;
+}
+
+#demo .rg-panel button.upload-container .prompt::before {
+  color: var(--ink);
+  content: "Pilih atau tarik satu foto";
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#demo .rg-panel button.upload-container .prompt::after {
+  color: var(--muted);
+  content: "JPG, PNG, atau WEBP · maks. 10 MB";
+  font-size: 12px;
+}
+
+/* A chosen photo settles in, so the upload visibly registered. */
+#demo .rg-panel .image-container img {
+  border-radius: 8px;
+  animation: rg-settle 0.4s var(--ease) both;
+}
+
+@keyframes rg-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* Source switch: left-aligned, and only the mode you are not in is offered. */
+#demo .rg-panel .source-selection {
+  justify-content: flex-start !important;
+  gap: 6px;
+  height: auto !important;
+  margin: 10px 0 0 !important;
+  border-top: 0 !important;
+}
+
+#demo .rg-panel .source-selection button.selected {
+  display: none !important;
+}
+
+#demo .rg-panel .source-selection button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto !important;
+  height: 30px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--muted) !important;
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+#demo .rg-panel .source-selection button:hover {
+  border-color: var(--yellow-strong);
+  color: var(--ink) !important;
+}
+
+#demo .rg-panel .source-selection button svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* workspace.js translates the accessible names, so both spellings are matched. */
+#demo .rg-panel .source-selection button[aria-label="Paste from clipboard"]::after,
+#demo .rg-panel .source-selection button[aria-label="Tempel dari papan klip"]::after {
+  content: "Tempel dari clipboard";
+}
+
+#demo .rg-panel .source-selection button[aria-label="Upload file"]::after,
+#demo .rg-panel .source-selection button[aria-label="Unggah berkas"]::after {
+  content: "Unggah dari perangkat";
+}
+
+/* Captions above the two example strips; Gradio's list icon adds nothing. */
+#demo .rg-panel .label {
+  margin: 0 0 8px !important;
+  color: var(--muted) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+#demo .rg-panel .label svg {
+  display: none !important;
+}
+
+#demo .rg-panel .gallery {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px !important;
+  padding: 0 !important;
+}
+
+/* Example photos: small tiles that lift and outline on hover. */
+#demo .gallery-item:has(img) {
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 2px solid transparent !important;
+  border-radius: 6px !important;
+  transition: border-color 0.15s, transform 0.2s var(--ease);
+}
+
+#demo .gallery-item:has(img):hover {
+  border-color: var(--yellow-strong) !important;
+  transform: translateY(-1px);
+}
+
+#demo .gallery-item:has(img) img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Example descriptions: compact tags, not pills. */
+#demo .gallery-item:not(:has(img)) {
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+  color: var(--ink) !important;
+  font-size: 13px !important;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+#demo .gallery-item:not(:has(img)):hover {
+  border-color: var(--yellow-strong) !important;
+  background: var(--yellow-soft) !important;
+}
+
+#demo .gallery-item:active {
+  transform: scale(0.97);
+}
+
+/* Description field. */
+#demo textarea {
+  padding: 10px 12px !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: var(--ink) !important;
+  font-size: 15px !important;
+  line-height: 1.45;
+  opacity: 1 !important;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#demo textarea::placeholder {
+  color: var(--subtle) !important;
+}
+
+#demo textarea:focus {
+  border-color: var(--yellow-strong) !important;
+  box-shadow: 0 0 0 3px rgba(244, 180, 0, 0.2) !important;
+}
+
+/* Threshold: a quiet setting, its value in a small box. */
+#demo .rg-panel .tab-like-container {
+  align-items: center;
+}
+
+#demo .rg-panel input[type="number"] {
+  width: 56px;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ink) !important;
+  font-size: 14px !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+  box-shadow: none !important;
+}
+
+/* The primary action follows the inputs; on a short screen it sticks to the panel foot. */
 .rg-search-btn {
   position: sticky !important;
-  bottom: 12px;
+  bottom: 0;
   z-index: 5;
   flex: none;
-  /* Clean white margin where it floats over the fields. */
-  box-shadow: 0 0 0 10px #fff !important;
+  min-height: 44px;
+  margin-top: 4px !important;
+  border-radius: 8px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  /* White band behind it so the fields scroll cleanly underneath. */
+  box-shadow: 0 0 0 16px #fff, 0 -16px 16px 0 #fff !important;
+  transition: background 0.2s, transform 0.2s var(--ease);
 }
 
-.v-stage {
-  height: clamp(340px, 100dvh - 176px, 1100px) !important;
+.rg-search-btn:active {
+  transform: scale(0.98);
 }
 
-@media (min-width: 901px) {
-  #demo .rg-panel {
-    flex: 0 0 clamp(330px, 25vw, 440px) !important;
+#demo .rg-panel > * {
+  flex-shrink: 0 !important;
+}
+
+#demo .rg-panel > :last-child {
+  margin-bottom: 16px;
+}
+
+/* ---------- Stage: photo ---------- */
+
+/* The stage fills #hasil; padding keeps the photo clear of the tools, but a zoomed photo
+   may use the whole surface. It must clip its picture (Gradio would leave it visible). */
+#hasil .v-stage {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 24px 76px 84px 24px !important;
+  overflow: hidden !important;
+}
+
+.v-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+  /* Lifts the photo off the stage; follows the image edge, not the svg box. */
+  filter: drop-shadow(0 1px 3px rgba(15, 26, 48, 0.2));
+  animation: v-fade 0.3s var(--ease) both;
+  transition: transform 0.35s var(--ease);
+}
+
+.v-svg.is-moving {
+  cursor: grabbing;
+  transition: none;
+}
+
+.v-svg:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: -3px;
+}
+
+@keyframes v-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Boxes: yellow on a dark halo, readable on pale concrete and dark asphalt alike. */
+.v-halo,
+.v-rect {
+  fill: transparent;
+  vector-effect: non-scaling-stroke;
+}
+
+.v-halo {
+  stroke: rgba(15, 26, 48, 0.55);
+  stroke-width: 5;
+}
+
+.v-rect {
+  stroke: var(--yellow);
+  stroke-width: 2.5;
+  transition: stroke-width 0.2s, fill 0.2s;
+}
+
+/* New results arrive one box after another. */
+.v-box {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: v-box-in 0.45s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes v-box-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+.v-box.is-focus .v-rect {
+  stroke-width: 3.5;
+  fill: rgba(244, 180, 0, 0.12);
+}
+
+/* Labels keep one on-screen size whatever the photo's size or zoom (--ls: workspace.js). */
+.v-label {
+  transform: scale(var(--ls, 1));
+  transform-box: fill-box;
+  transform-origin: left bottom;
+}
+
+.v-label--in {
+  transform-origin: left top;
+}
+
+.v-tag {
+  fill: var(--yellow);
+}
+
+.v-label text {
+  fill: var(--navy);
+  font-weight: 600;
+  white-space: pre;
+}
+
+.v-dim {
+  display: none;
+  fill: #080e1c;
+  opacity: 0.68;
+}
+
+#hasil[data-mode="sorot"] .v-dim {
+  display: inline;
+}
+
+#hasil[data-mode="asli"] .v-over,
+#hasil.no-labels .v-label,
+.v-divider {
+  display: none;
+}
+
+#hasil[data-mode="banding"] .v-svg:has(.v-box) .v-divider {
+  display: inline;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.v-divider path {
+  stroke: #fff;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.v-divider circle {
+  fill: #fff;
+}
+
+/* ---------- Stage: empty state ---------- */
+
+/* Two quiet lines, in the same voice as the zoom hint under a photo. */
+.v-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+}
+
+#hasil .v-empty p {
+  margin: 0;
+  color: var(--hint) !important;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+#hasil .v-empty span {
+  max-width: 360px;
+  color: var(--hint) !important;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* With a photo on the stage, the same voice says how to move around in it. */
+#hasil:has(.v-svg)::after {
+  position: absolute;
+  bottom: 31px;
+  left: 24px;
+  z-index: 3;
+  color: var(--hint);
+  content: "Ctrl + gulir untuk zoom · seret untuk menggeser";
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* ---------- Stage: status ---------- */
+
+/* Success and "nothing found" are told by the analysis panel; idle by the empty frame. */
+#hasil .rg-status.rg-status--idle,
+#hasil .rg-status.rg-status--success,
+#hasil .rg-status.rg-status--empty {
+  display: none;
+}
+
+/* Warnings and errors float over the photo's top-left corner. The id raises specificity
+   above `.rg-html > div { padding: 0 !important }`, which would otherwise zero the padding. */
+#hasil .rg-status {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 4;
+  display: flex;
+  gap: 12px;
+  max-width: min(480px, calc(100% - 120px));
+  padding: 14px 24px 14px 16px !important;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--status, var(--line-strong));
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--float-shadow);
+  color: var(--ink);
+  animation: v-fade 0.3s var(--ease) both;
+}
+
+.rg-status__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+}
+
+/* Theme rules colour svg children directly, so the icons' strokes are restated on them. */
+#hasil .rg-status__icon svg,
+#hasil .rg-status__icon svg *,
+#hasil .v-rail svg,
+#hasil .v-rail svg * {
+  color: inherit !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#hasil .rg-status__icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+
+.rg-status--warning {
+  --status: var(--yellow-strong);
+}
+
+.rg-status--warning .rg-status__icon {
+  color: var(--warn);
+}
+
+.rg-status--error {
+  --status: var(--err);
+}
+
+.rg-status--error .rg-status__icon {
+  color: var(--err);
+}
+
+.rg-status__content {
+  min-width: 0;
+}
+
+.rg-status__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 22px;
+}
+
+#hasil .rg-status__title {
+  margin: 0;
+  color: var(--ink) !important;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#hasil .rg-status__meta {
+  margin-left: auto;
+  color: var(--muted) !important;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#hasil .rg-status__body {
+  margin: 2px 0 0;
+  color: var(--muted) !important;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Loading: the stage dims and a spinner sits in the middle. */
+#hasil .rg-status--busy {
+  inset: 0;
+  z-index: 6;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: none;
+  padding: 24px !important;
+  border: 0;
+  border-radius: 0;
+  background: rgba(237, 239, 242, 0.82);
+  box-shadow: none;
+  text-align: center;
+  backdrop-filter: blur(2px);
+}
+
+#hasil .rg-status--busy .rg-status__icon {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--line-strong);
+  border-top-color: var(--yellow-strong);
+  border-radius: 50%;
+  animation: rg-spin 0.8s linear infinite;
+}
+
+#hasil .rg-status--busy .rg-status__icon svg {
+  display: none;
+}
+
+#hasil .rg-status--busy .rg-status__head {
+  justify-content: center;
+}
+
+#hasil .rg-status--busy .rg-status__title {
+  color: var(--navy) !important;
+  font-size: 15px;
+}
+
+@keyframes rg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Stage: tools ---------- */
+
+/* The bar is only a container; its two groups position themselves on the stage. */
+#hasil .v-bar {
+  display: contents;
+}
+
+/* View modes and labels only mean something once there are boxes; until then the rail
+   offers just the download. */
+#hasil:not(:has(.v-box)) .v-modes,
+#hasil:not(:has(.v-box)) .v-sep,
+#hasil:not(:has(.v-box)) .v-toggle {
+  display: none;
+}
+
+/* Nothing to view yet, so nothing to control. */
+#hasil:not(:has(.v-svg)) .v-bar {
+  display: none;
+}
+
+#hasil .v-rail,
+#hasil .v-zooms {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: var(--float-shadow);
+}
+
+#hasil .v-rail {
+  top: 50%;
+  right: 16px;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 10px;
+  transform: translateY(-50%);
+}
+
+#hasil .v-modes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+#hasil .v-sep {
+  width: 20px;
+  height: 1px;
+  margin: 2px 0;
+  background: var(--line);
+}
+
+#hasil .v-zooms {
+  bottom: 20px;
+  left: 50%;
+  gap: 2px;
+  padding: 4px !important;
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+#hasil .v-rail button,
+#hasil .v-zooms button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0 !important;
+  border: 0;
+  background: transparent;
+  /* Gradio gives every button a shadow and padding; these are flat tool buttons. */
+  box-shadow: none !important;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.15s var(--ease);
+}
+
+#hasil .v-rail button {
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+}
+
+#hasil .v-rail svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+
+#hasil .v-step {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+#hasil .v-zoom {
+  min-width: 58px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--navy) !important;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+#hasil .v-rail button:hover:not(:disabled),
+#hasil .v-zooms button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--navy);
+}
+
+#hasil .v-rail button:active:not(:disabled),
+#hasil .v-zooms button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+#hasil .v-rail button:disabled,
+#hasil .v-zooms button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* The active view mode and the label switch are navy with a yellow icon. */
+#hasil .v-modes button[aria-pressed="true"]:not(:disabled),
+#hasil .v-toggle[aria-pressed="true"]:not(:disabled),
+#hasil .v-modes button[aria-pressed="true"]:not(:disabled):hover,
+#hasil .v-toggle[aria-pressed="true"]:not(:disabled):hover {
+  background: var(--navy);
+  color: var(--yellow);
+}
+
+/* Tooltip to the left of each tool; icons alone are not self-explanatory. */
+#hasil .v-rail button[data-tip]::after {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--navy);
+  color: #fff;
+  content: attr(data-tip);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(4px, -50%);
+  transition: opacity 0.12s, transform 0.12s var(--ease);
+}
+
+#hasil .v-rail button[data-tip]:hover::after,
+#hasil .v-rail button[data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* ---------- Analysis panel (docked under the stage) ---------- */
+
+#analisis {
+  flex: none !important;
+  min-width: 0 !important;
+  max-height: 40%;
+  overflow-y: auto;
+  padding: 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+#analisis .html-container,
+#analisis .prose {
+  padding: 0 !important;
+}
+
+.an {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.an__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 0 24px;
+}
+
+.an__head {
+  border-bottom: 1px solid var(--line);
+}
+
+#analisis .an__head h2 {
+  flex: none;
+  margin: 0;
+  color: var(--accent) !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#analisis .an__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted) !important;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#analisis .an--error .an__note {
+  color: var(--err) !important;
+}
+
+.an__body {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  animation: v-fade 0.35s var(--ease) both;
+}
+
+.an__summary {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 14px 24px 16px;
+  border-right: 1px solid var(--line);
+}
+
+/* The headline: how many findings, then whether the photo needs a closer look. */
+.an__count {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+#analisis .an__count strong {
+  color: var(--navy) !important;
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+#analisis .an__count > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--muted) !important;
+  font-size: 13px;
+}
+
+#analisis .an-verdict {
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+#analisis .an-verdict--warn {
+  color: var(--warn) !important;
+}
+
+#analisis .an-verdict--ok {
+  color: var(--ok) !important;
+}
+
+.an__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
+  margin: 0;
+}
+
+.an__stats div {
+  min-width: 0;
+}
+
+.an__stats .an-stat--wide {
+  grid-column: 1 / -1;
+}
+
+#analisis .an__stats dt {
+  margin-bottom: 2px;
+  color: var(--muted) !important;
+  font-size: 12px;
+}
+
+#analisis .an__stats dd {
+  overflow: hidden;
+  margin: 0;
+  color: var(--ink) !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.an__table {
+  min-width: 0;
+  overflow: auto;
+  padding: 4px 24px 12px;
+}
+
+#analisis .an__table--none p {
+  margin: 0;
+  padding: 18px 0;
+  color: var(--muted) !important;
+  font-size: 13px;
+}
+
+#analisis .an table {
+  width: 100%;
+  margin: 0;
+  border: 0 !important;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+/* Gradio's prose styles draw a box around every row; rows here are separated by cells. */
+#analisis .an tr {
+  border: 0 !important;
+}
+
+#analisis .an th,
+#analisis .an td {
+  padding: 9px 8px;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  background: none !important;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#analisis .an th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff !important;
+  color: var(--muted) !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#analisis .an td {
+  color: var(--ink) !important;
+}
+
+#analisis .an tbody tr {
+  animation: v-fade 0.35s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+  transition: background 0.15s;
+}
+
+#analisis .an tbody tr:hover td {
+  background: var(--hover) !important;
+}
+
+#analisis .an tr.an-blank td {
+  color: #c3c9d4 !important;
+}
+
+#analisis .an--idle .an__count strong,
+#analisis .an--busy .an__count strong,
+#analisis .an--error .an__count strong,
+#analisis .an--idle .an__stats dd,
+#analisis .an--busy .an__stats dd,
+#analisis .an--error .an__stats dd {
+  color: #c3c9d4 !important;
+}
+
+#analisis .an .an-num {
+  width: 28px;
+  color: var(--muted) !important;
+}
+
+#analisis .an .an-r {
+  text-align: right;
+}
+
+#analisis .an td button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--navy) !important;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(22, 34, 58, 0.25);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: text-decoration-color 0.15s;
+}
+
+#analisis .an td button:hover {
+  text-decoration-color: var(--yellow-strong);
+}
+
+.an-bar {
+  display: inline-block;
+  width: 48px;
+  height: 6px;
+  margin-right: 8px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #eef0f4;
+  vertical-align: middle;
+}
+
+.an-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--yellow);
+}
+
+/* ---------- Footer ---------- */
+
+.rg-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--foot-h);
+  padding: 0 24px !important;
+  background: var(--navy);
+  font-size: 12px;
+}
+
+.rg-footer span,
+.rg-footer a {
+  color: #a9b4c8 !important;
+  text-decoration: none !important;
+}
+
+.rg-footer a {
+  padding: 4px 0;
+  transition: color 0.15s;
+}
+
+.rg-footer a:hover {
+  color: #fff !important;
+}
+
+/* ---------- Focus ---------- */
+
+/* One focus ring for every control. */
+#demo button:focus-visible,
+#demo a:focus-visible,
+.rg-nav a:focus-visible,
+.rg-footer a:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+#hasil .v-rail button:focus-visible,
+#hasil .v-zooms button:focus-visible {
+  outline-offset: -1px;
+}
+
+/* ---------- Touch and small screens ---------- */
+
+@media (pointer: coarse) {
+  #hasil .v-rail button {
+    width: 44px;
+    height: 44px;
   }
 
-  #hasil {
-    flex: 1 1 0 !important;
+  #hasil .v-rail button[data-tip]::after {
+    display: none;
+  }
+
+  #hasil .v-step,
+  #hasil .v-zoom {
+    height: 44px;
+  }
+
+  #hasil .v-step {
+    width: 44px;
+  }
+
+  /* 16px stops iOS from zooming in when the field is tapped. */
+  #demo textarea {
+    font-size: 16px !important;
+  }
+
+  #demo .gallery-item:not(:has(img)),
+  #demo .rg-panel .source-selection button,
+  #demo button.icon,
+  #demo .reset-button {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  .rg-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .an__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .an__summary {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .an__stats {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  }
+
+  .an__stats .an-stat--wide {
+    grid-column: auto;
   }
 }
 
 @media (max-width: 900px) {
-  .rg-workspace > * {
-    flex: 1 1 100% !important;
+  #demo.rg-workspace {
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
   }
 
-  .v-stage {
-    height: clamp(300px, 56dvh, 640px) !important;
+  #demo .rg-panel {
+    flex: none !important;
+    width: 100% !important;
+    padding: 16px 16px 0 !important;
+    overflow: visible;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--line) !important;
   }
 
-  .v-bar .v-btn,
-  .v-modes button {
-    min-height: 44px !important;
+  #ruang {
+    flex: none !important;
+    width: 100%;
+    overflow: visible;
   }
-}
 
-@media (max-width: 560px) {
+  #hasil {
+    flex: none !important;
+    width: 100%;
+    height: clamp(400px, 68dvh, 600px);
+  }
+
+  #analisis {
+    max-height: none;
+  }
+
+  #hasil .v-stage {
+    padding: 16px 64px 84px 12px !important;
+  }
+
+  #hasil:has(.v-svg)::after {
+    display: none;
+  }
+
+  #hasil .v-rail {
+    right: 8px;
+  }
+
+  .an__head,
+  .an__summary,
+  .an__table {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .rg-nav {
+    padding: 0 16px !important;
+  }
+
   .rg-nav__links {
-    gap: 16px !important;
+    gap: 20px;
   }
 
-  .v-modes {
-    display: grid !important;
-    grid-template-columns: auto auto auto auto;
+  .rg-nav__links a[target="_blank"] {
+    display: none;
   }
 
-  .v-modes button {
-    min-width: 0;
-    padding: 0 4px !important;
-    font-size: clamp(12px, 3.5vw, 14px) !important;
-  }
-
-  .v-bar {
-    justify-content: space-between;
-    gap: 8px !important;
-  }
-
-  .v-bar .v-btn {
-    padding: 0 8px !important;
-  }
-
-  .v-zoom {
-    min-width: 46px !important;
+  .rg-footer {
+    padding: 10px 16px !important;
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   .rg-brand img {
-    height: 32px !important;
+    height: 32px;
   }
+
+  .rg-status {
+    top: 10px;
+    left: 10px;
+    max-width: calc(100% - 76px);
+  }
+
 }
 
 @media (min-width: 1800px) {
   .gradio-container {
     --text-sm: 15px !important;
-    --text-md: 17px !important;
-    --block-label-text-size: 15px !important;
-    --block-title-text-size: 16px !important;
+    --text-md: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

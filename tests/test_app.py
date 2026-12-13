@@ -25,7 +25,7 @@ def road_photo(tmp_path):
 
 
 def test_search_reports_missing_image():
-    image, message = search(None, "lubang", 0.3)
+    image, message, _ = search(None, "lubang", 0.3)
     assert "v-empty" in image
     assert "Input tidak valid" in message
 
@@ -33,7 +33,7 @@ def test_search_reports_missing_image():
 def test_search_reports_non_image_file(tmp_path):
     fake = tmp_path / "fake.jpg"
     fake.write_text("not an image")
-    image, message = search(str(fake), "lubang", 0.3)
+    image, message, _ = search(str(fake), "lubang", 0.3)
     assert "v-empty" in image
     assert "bukan gambar" in message
 
@@ -57,7 +57,7 @@ def test_valid_upload_passes_through(image_input, road_photo):
 
 
 def test_search_reports_blank_query(road_photo):
-    image, message = search(road_photo, "  ", 0.3)
+    image, message, _ = search(road_photo, "  ", 0.3)
     assert 'viewBox="0 0 320 240"' in image  # the photo stays visible
     assert "Input tidak valid" in message
 
@@ -69,7 +69,7 @@ def test_search_shows_input_and_explains_missing_model(road_photo, monkeypatch):
         raise InferenceNotAvailableError("Model belum tersedia.")
 
     monkeypatch.setattr("app.predict", _unavailable)
-    image, message = search(road_photo, "lubang", 0.3)
+    image, message, _ = search(road_photo, "lubang", 0.3)
     assert 'viewBox="0 0 320 240"' in image
     assert 'class="v-box"' not in image
     assert "belum tersedia" in message
@@ -102,19 +102,20 @@ def test_search_lists_detections_and_escapes_labels(monkeypatch, road_photo):
         Detection(box=(150, 60, 200, 120), score=0.42, label="crack"),
     ]
     monkeypatch.setattr("app.predict", lambda image, query, threshold: detections)
-    image, message = search(road_photo, "lubang", 0.3)
+    image, message, analysis = search(road_photo, "lubang", 0.3)
     assert image.count('class="v-box"') == 2
     assert 'x="10.0" y="10.0" width="90.0" height="70.0"' in image
     assert "<b>pothole" not in image
     assert "2 temuan" in message
-    assert "0.91" in message and "0.42" in message
-    assert "<b>pothole</b>" not in message
-    assert "&lt;b&gt;pothole&lt;/b&gt;" in message
+    assert "0,91" in analysis and "0,42" in analysis
+    assert "<b>pothole</b>" not in analysis
+    assert "&lt;b&gt;pothole&lt;/b&gt;" in analysis
+    assert analysis.count("data-find=") == 2
 
 
 def test_search_explains_empty_result(monkeypatch, road_photo):
     monkeypatch.setattr("app.predict", lambda image, query, threshold: [])
-    _, message = search(road_photo, "lubang", 0.45)
+    _, message, _ = search(road_photo, "lubang", 0.45)
     assert "Tidak ada temuan" in message
     assert "0.45" in message
 
@@ -143,10 +144,10 @@ def test_query_from_url_prefills_description():
 
 
 def test_show_photo_previews_upload_and_reports_bad_file(road_photo, tmp_path):
-    preview, _ = show_photo(road_photo)
+    preview, _, _ = show_photo(road_photo)
     assert 'viewBox="0 0 320 240"' in preview
     assert "v-empty" in show_photo(None)[0]
     fake = tmp_path / "fake.jpg"
     fake.write_text("not an image")
-    preview, message = show_photo(str(fake))
+    preview, message, _ = show_photo(str(fake))
     assert "v-empty" in preview and "bukan gambar" in message
