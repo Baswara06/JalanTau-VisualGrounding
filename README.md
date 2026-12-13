@@ -130,8 +130,8 @@ pipeline yang sama. Kontraknya ditulis di bagian atas
 Butuh Python 3.10 atau lebih baru (sudah diuji dengan Python 3.13).
 
 ```bash
-git clone https://github.com/Baswara06/RoadDamage-VisualGrounding.git
-cd RoadDamage-VisualGrounding
+git clone https://github.com/Baswara06/JalanTau-VisualGrounding.git
+cd JalanTau-VisualGrounding
 python -m venv .venv
 ```
 
