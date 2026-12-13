@@ -86,7 +86,7 @@ teks berbahasa Inggris.
 | Bagian | Pilihan | Alasan |
 |---|---|---|
 | Bahasa | Python 3.10+ | Model grounding, aplikasi, dan evaluasi memakai satu bahasa |
-| Antarmuka | Gradio 6 | Komponen upload gambar, teks, dan slider sudah tersedia; bisa langsung dideploy ke Hugging Face Spaces |
+| Antarmuka | Gradio 6 | Komponen upload gambar, teks, dan slider sudah tersedia |
 | Server web | FastAPI + Uvicorn (terpasang bersama Gradio) | Menyajikan landing page dan halaman Gradio dalam satu proses |
 | Landing page dan viewer | HTML, CSS, JavaScript tanpa framework | Tidak perlu proses build |
 | Pengolahan gambar | Pillow | Validasi, resize, dan menggambar kotak |
@@ -201,7 +201,7 @@ Jalankan ketiganya sebelum membuka pull request.
 | Pemuatan anotasi dan evaluasi pada test set | Belum, menunggu format anotasi |
 | Pemilihan dan integrasi model | Belum |
 | Dataset dan anotasi | Belum |
-| Deployment ke Hugging Face Spaces | Belum |
+| Hosting online (Hugging Face Spaces) | Tidak dipakai; demo dijalankan lokal, lihat [keputusan 002](docs/decisions.md) |
 
 ## Tim
 

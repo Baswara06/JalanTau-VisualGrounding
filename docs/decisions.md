@@ -29,16 +29,24 @@ Alasan: satu bahasa dan satu proses menghilangkan masalah integrasi antar-servic
 menambah nilai pada rubrik. Vercel ditolak karena tidak mampu menjalankan model sebesar
 ini.
 
-## 002. Deployment ke Hugging Face Spaces
-2026-12-07 · diusulkan
+## 002. Demo dijalankan lokal, bukan di Hugging Face Spaces
+2026-12-14 · diubah (sebelumnya: deployment ke Hugging Face Spaces, 2026-12-07)
 
-Konteks: demo live harus bisa diakses tanpa biaya.
+Konteks: demo live harus bisa berjalan lancar saat presentasi. Keputusan awal memilih
+Hugging Face Spaces dengan asumsi CPU gratis. Saat dicoba, Hugging Face meminta langganan
+PRO untuk Space bertipe Gradio atau Docker, hanya Space statis yang gratis. Rubrik tugas
+besar juga tidak mewajibkan hosting online: aplikasi harus bisa dijalankan, menerima input
+pengguna, menampilkan hasil, dan punya penanganan error (bagian 4.4), dan presentasi
+disertai live demo.
 
-Keputusan: aplikasi dideploy ke Hugging Face Spaces (CPU gratis).
+Keputusan: demo dijalankan dari laptop dengan `python app.py`, dengan video rekaman
+demo sebagai cadangan. `Dockerfile` untuk Space sempat disiapkan dan tidak dipakai.
 
-Alasan: Spaces mendukung Gradio secara langsung dan memorinya cukup untuk model
-grounding. Konsekuensinya, inferensi berjalan di CPU sehingga lebih lambat, dan Space
-tidur setelah lama tidak dipakai. Space perlu dibuka sebelum presentasi.
+Alasan: memenuhi rubrik tanpa biaya dan tanpa bergantung pada layanan luar saat
+presentasi. Konsekuensinya, inferensi berjalan di CPU laptop sehingga lebih lambat, dan
+pencarian pertama memuat model dulu. Aplikasi perlu dijalankan dan dipanaskan dengan satu
+pencarian sebelum presentasi. Kalau nanti ada tautan publik (misalnya lewat tunnel), itu
+bonus dan bukan syarat.
 
 ## 003. Satu antarmuka predict() untuk aplikasi dan evaluasi
 2026-12-07 · diusulkan
