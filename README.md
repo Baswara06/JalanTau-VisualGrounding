@@ -104,7 +104,7 @@ Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
 ├── assets/
 │   ├── landing.*       # Landing page (HTML, CSS, JavaScript)
 │   ├── workspace.*     # Tata letak responsif dan viewer halaman analisis
-│   ├── style.css       # Gaya halaman analisis
+│   ├── workspace.css   # Gaya halaman analisis (panel input + kanvas)
 │   └── *.jpg, *.svg    # Foto latar, logo, dan favicon
 ├── src/
 │   ├── predict.py      # Antarmuka inferensi predict() — dipakai app dan evaluasi
