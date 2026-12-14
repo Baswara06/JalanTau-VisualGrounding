@@ -89,16 +89,22 @@ sudah bisa diatur lewat variabel bawaan Gradio (`GRADIO_SERVER_PORT`,
 `GRADIO_SERVER_NAME`). `.env.example` ditambahkan saat benar-benar dibutuhkan, misalnya
 token Hugging Face untuk model yang aksesnya dibatasi.
 
-## 006. Grounding DINO tetap model aplikasi, ambang 0,30
+## 006. Prompt nama kelas, aturan posisi, dan ambang 0,20
 2026-12-15 · diusulkan
 
-Konteks: tiga model sudah dijalankan pada data yang sama, dan ambang aplikasi harus sama dengan
-ambang di laporan.
+Konteks: Grounding DINO tidak memahami kata posisi dan ukuran ("paling kiri", "terbesar").
+Dengan kalimat utuh sebagai prompt, Acc@0.5 val 12,9%, sedangkan box yang benar sering ada di
+antara kandidat. Ambang aplikasi juga harus sama dengan ambang di laporan.
 
-Keputusan: model aplikasi tetap `IDEA-Research/grounding-dino-tiny` dengan
-`DEFAULT_SCORE_THRESHOLD = 0.3`.
+Keputusan: `predict()` mengirim nama kelas kerusakan saja ke model ("pothole."), menggabungkan
+box yang tumpang tindih (IoU ≥ 0,5), lalu memakai kata posisi/ukuran di kalimat untuk memilih
+satu box (paling kiri/kanan, terbesar/terkecil, terdekat/terjauh, sisi kiri/kanan, tengah).
+Kalimat tanpa nama kelas tetap dikirim utuh. `DEFAULT_SCORE_THRESHOLD = 0.2`. Model aplikasi
+tetap `IDEA-Research/grounding-dino-tiny`. Signature dan tipe keluaran `predict()` tidak berubah.
 
-Alasan: di val (kalimat Inggris) Grounding DINO punya Overall tertinggi (12,4; Florence-2 10,6;
-OWLv2 10,1). Florence-2 tidak memberi skor, sehingga tidak bisa diberi ambang. τ = 0,30 adalah
-nilai terbesar yang tidak menurunkan Acc@0.5 val pada kalimat Inggris maupun Indonesia, dan
-membuat aplikasi menampilkan median 1 box, bukan puluhan. Rincian: docs/model-notes.md.
+Alasan: semua pilihan dibuat di split val. Acc@0.5 val naik dari 12,9% ke 17,2%; τ 0,20
+memberi Overall val tertinggi di antara 0,15–0,40. Variasi prompt lain, OWLv2 sebagai sumber
+kandidat, dan pembatasan luas box hanya mengubah 1–2 kalimat val, jadi tidak dipakai. Di val,
+Grounding DINO juga lebih baik daripada Florence-2 (Overall 10,6%) dan OWLv2 (10,1%), dan
+Florence-2 tidak memberi skor sehingga tidak bisa diberi ambang. Rincian:
+docs/model-notes.md, bagian "Konfigurasi akhir".

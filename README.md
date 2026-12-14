@@ -110,6 +110,7 @@ Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
 ├── src/
 │   ├── predict.py      # Antarmuka inferensi predict() (Grounding DINO) — dipakai app dan evaluasi
 │   ├── florence2.py    # Model pembanding Florence-2
+│   ├── owlv2.py        # Model pembanding OWLv2
 │   ├── prompts.py      # Validasi, normalisasi, dan terjemahan istilah query
 │   ├── evaluate.py     # Metrik grounding (IoU per sampel, Acc@IoU, mean IoU)
 │   └── utils.py        # Validasi gambar, resize, IoU, menggambar kotak
@@ -197,7 +198,7 @@ selama folder itu kosong. Foto contoh harus di bawah 500 KB dan lisensinya mengi
 ## Tes dan linting
 
 ```bash
-pytest              # menjalankan semua tes (67 tes)
+pytest              # menjalankan semua tes
 ruff check .        # linting
 ruff format .       # merapikan format kode
 ```
@@ -214,23 +215,27 @@ skrip evaluasi; **angka resmi untuk laporan dijalankan ulang oleh Raffa**.
 
 | Model | Ambang (val) | Acc@0.5 test [95% CI] | mIoU | AnyHit@0.5 | RejAcc |
 |---|---|---|---|---|---|
-| Grounding DINO, kalimat Inggris | 0,0 | 13,4% [8,9–18,0] | 15,1 | 63,6% | 0,0 |
-| Grounding DINO, kalimat Indonesia | 0,4 | 1,8% [0,5–3,7] | 3,1 | 1,8% | 66,7 |
-| Florence-2-large, kalimat Inggris | tidak berlaku | 8,3% [4,8–12,1] | 12,4 | | 0,0 |
+| Grounding DINO + aturan posisi, kalimat Inggris | 0,20 | 15,2% [10,2–20,6] | 16,9 | 20,3% | 0,0 |
+| Grounding DINO + aturan posisi, kalimat Indonesia | 0,20 | 15,2% [10,2–20,6] | 16,9 | 20,3% | 0,0 |
+| OWLv2 base, kalimat Inggris | 0,05 | 11,1% [6,6–16,0] | 13,5 | 30,4% | 0,0 |
+| Florence-2-large, kalimat Inggris | tidak berlaku | 8,3% [4,8–12,1] | 12,4 | 10,1% | 0,0 |
 
 Acc@0.5 menghitung kotak teratas, sedangkan AnyHit menghitung ada tidaknya satu kotak yang
 benar di antara semua kotak. *RejAcc* adalah akurasi menolak kalimat yang objeknya tidak ada.
+Grounding DINO diberi nama kelas saja ("pothole."), lalu kata posisi dan ukuran di kalimat
+dipakai untuk memilih kotak. Cara ini dipilih di val dan menaikkan Acc@0.5 test dari 11,5%
+(kalimat utuh) ke 15,2%.
 
 Yang terlihat dari hasil ini:
 
-- **Kotak teratas sering terlalu besar.** Median luas kotak teratas 19,6% dari gambar,
-  sedangkan median luas kebenarannya 3,0%. Sebanyak 55 dari 223 kotak menutupi lebih dari
-  separuh gambar.
-- **Kotak yang benar sering ada, tetapi bukan yang teratas** (AnyHit 63,6% dibanding 13,4%).
-  Membuang kotak yang sangat besar sudah dicoba di val dan tidak membantu, jadi tidak dipasang.
-- **Kalimat Indonesia jauh lebih buruk.** Terjemahan istilah masih parsial; misalnya "retak
-  kulit buaya" belum terdaftar dan kata posisi belum diterjemahkan.
-- **Kelas lubang paling sulit**: Acc@0.5 hanya 3,7% untuk lubang.
+- **Kalimat posisi terbantu aturan**: "paling kiri/kanan" naik dari 2,4% ke 14,6%, dan "di sisi
+  kiri/kanan gambar" dari 10,7% ke 28,6%.
+- **Kalimat Indonesia kini setara kalimat Inggris**, karena terjemahan menghasilkan nama kelas
+  dan relasi yang sama.
+- **Lubang dan kerusakan kecil masih sulit** (Acc@0.5 sekitar 3–4%). Kotak yang benar sering
+  tidak ada di antara kandidat model, jadi aturan pemilihan tidak bisa membantu.
+- **Model tidak bisa menolak** kalimat yang objeknya tidak ada atau kalimat yang tidak relevan
+  dengan jalan.
 
 Waktu inferensi satu pencarian (hanya `predict()`):
 
@@ -266,9 +271,9 @@ belum ada di repositori ini.
 | Halaman analisis (upload, query, ambang, viewer, panel analisis) | Selesai |
 | Validasi gambar dan query, pesan error untuk pengguna | Selesai dan teruji |
 | Galeri contoh foto dari `examples/` | Selesai (5 foto RDDC2024-ID); 5 foto tambahan untuk kalimat posisi dan ukuran menyusul |
-| Terjemahan istilah kerusakan Indonesia → Inggris | Daftar awal, belum lengkap (lihat keputusan 004) |
+| Terjemahan istilah kerusakan Indonesia → Inggris | Istilah kerusakan dan frasa posisi/ukuran dari kalimat dataset; kalimat bebas bisa hanya diterjemahkan sebagian |
 | Antarmuka `predict()` dengan Grounding DINO | Selesai, jalan di GPU maupun CPU |
-| Pembanding Florence-2 | Selesai (`src/florence2.py`) |
+| Model pembanding Florence-2 dan OWLv2 | Selesai (`src/florence2.py`, `src/owlv2.py`) |
 | Fungsi metrik (IoU, Acc@IoU, mean IoU) | Selesai dan teruji |
 | Prediksi split val dan test | Selesai (`scripts/run_predictions.py`) |
 | Angka evaluasi resmi untuk laporan | Menunggu hasil dari Raffa |

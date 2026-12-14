@@ -4,9 +4,11 @@ Format keluaran mengikuti PREDICTION_FORMAT.md (bagian Raffa): satu file per mod
 
     [{"query_id": "...", "boxes": [[x1, y1, x2, y2]], "scores": [0.71], "latency_ms": 412.5}]
 
-Box dalam piksel gambar asli (format xyxy). Ambang yang dipakai di sini sengaja rendah
-(--min-score, default 0.05) karena threshold final dipilih evaluate.py --tune-on val; grid
-evaluate.py mulai dari 0.05. Diadaptasi dari scripts/run_predictions_template.py milik Raffa.
+Box dalam piksel gambar asli (format xyxy). Untuk gdino, file berisi keluaran predict() persis
+seperti di aplikasi (ambang DEFAULT_SCORE_THRESHOLD, prompt nama kelas, dan aturan posisi), jadi
+dievaluasi dengan --thr 0.0. Florence-2 tidak punya skor; OWLv2 memakai ambang rendah (0.01)
+supaya ambangnya bisa dipilih evaluate.py --tune-on val. Diadaptasi dari
+scripts/run_predictions_template.py milik Raffa.
 
     python scripts/run_predictions.py --queries work/queries.json --split val \
         --out preds/gdino_val.json
@@ -34,10 +36,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import src.predict as gd  # noqa: E402
-from src.prompts import prepare_query  # noqa: E402
+from src.prompts import damage_class, prepare_query  # noqa: E402
 
-DEFAULT_MIN_SCORE = 0.05
 CHECKPOINT_EVERY = 50
+
+
+def gdino_prompt(query: str) -> str:
+    """Prompt yang dikirim predict() ke Grounding DINO untuk kalimat ini (untuk metadata)."""
+    prepared = prepare_query(query)
+    return gd.to_grounding_dino_prompt(damage_class(prepared) or prepared)
 
 
 def make_runner(model: str, min_score: float, task: str | None):
@@ -48,7 +55,7 @@ def make_runner(model: str, min_score: float, task: str | None):
             lambda image, query: gd.predict(image, query, score_threshold=min_score),
             gd.MODEL_ID,
             device,
-            lambda query: gd.to_grounding_dino_prompt(prepare_query(query)),
+            gdino_prompt,
         )
     if model == "owlv2":
         import src.owlv2 as owl
@@ -93,11 +100,13 @@ def main() -> None:
     ap.add_argument("--images-root", type=Path)
     ap.add_argument("--model", choices=["gdino", "florence2", "owlv2"], default="gdino")
     ap.add_argument("--task", help="task Florence-2 (lihat src/florence2.py TASKS)")
-    ap.add_argument("--min-score", type=float, help="default: 0.05 (owlv2: 0.01)")
+    ap.add_argument(
+        "--min-score", type=float, help="default: ambang aplikasi (gdino), 0.01 (owlv2)"
+    )
     ap.add_argument("--limit", type=int, help="hanya N query pertama (uji cepat)")
     args = ap.parse_args()
     if args.min_score is None:
-        args.min_score = DEFAULT_MIN_SCORE
+        args.min_score = gd.DEFAULT_SCORE_THRESHOLD
         if args.model == "owlv2":
             from src.owlv2 import DEFAULT_MIN_SCORE as OWLV2_MIN_SCORE
 
@@ -159,6 +168,7 @@ def main() -> None:
         "min_score": args.min_score if args.model != "florence2" else None,
         "text_threshold": gd.TEXT_THRESHOLD if args.model == "gdino" else None,
         "florence2_task": args.task if args.model == "florence2" else None,
+        "selection": "class prompt + spatial rules" if args.model == "gdino" else None,
         "prompt_example": {
             "query": queries[0][text_key],
             "prompt": prompt_of(queries[0][text_key]),
