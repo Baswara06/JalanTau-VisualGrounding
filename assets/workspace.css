@@ -24,7 +24,7 @@
   --warn: #9a6700;
   --err: #b42318;
   --nav-h: 60px;
-  --foot-h: 40px;
+  --foot-h: 36px;
   --panel-w: clamp(320px, 25vw, 380px);
   --float-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -8px rgba(16, 24, 40, 0.18);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -520,7 +520,7 @@
 /* The primary action follows the inputs; on a short screen it sticks to the panel foot. */
 .rg-search-btn {
   position: sticky !important;
-  bottom: 0;
+  bottom: 14px;
   z-index: 5;
   flex: none;
   min-height: 44px;
@@ -1303,23 +1303,13 @@
   gap: 8px;
   min-height: var(--foot-h);
   padding: 0 24px !important;
-  background: var(--navy);
+  border-top: 1px solid var(--line);
+  background: #fff;
   font-size: 12px;
 }
 
-.rg-footer span,
-.rg-footer a {
-  color: #a9b4c8 !important;
-  text-decoration: none !important;
-}
-
-.rg-footer a {
-  padding: 4px 0;
-  transition: color 0.15s;
-}
-
-.rg-footer a:hover {
-  color: #fff !important;
+.rg-footer span {
+  color: var(--muted) !important;
 }
 
 /* ---------- Focus ---------- */
@@ -1327,8 +1317,7 @@
 /* One focus ring for every control. */
 #demo button:focus-visible,
 #demo a:focus-visible,
-.rg-nav a:focus-visible,
-.rg-footer a:focus-visible {
+.rg-nav a:focus-visible {
   outline: 3px solid var(--yellow);
   outline-offset: 2px;
 }
@@ -1370,12 +1359,6 @@
   #demo .reset-button {
     min-width: 44px !important;
     min-height: 44px !important;
-  }
-
-  .rg-footer a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
   }
 }
 

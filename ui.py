@@ -92,10 +92,10 @@ def step_html(number: int, title: str, hint: str = "") -> str:
     )
 
 
-FOOTER_HTML = f"""
+FOOTER_HTML = """
 <footer class="rg-footer">
-  <span>© 2026 Herman Family · Prototipe tugas besar Computer Vision</span>
-  <a href="{REPO_URL}" target="_blank" rel="noopener">Kode sumber</a>
+  <span>© 2026 Herman Family · Prototipe tugas besar Visi Komputer</span>
+  <span>Hasil deteksi perlu diperiksa manual</span>
 </footer>
 """
 
