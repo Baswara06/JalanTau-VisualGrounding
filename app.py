@@ -262,7 +262,7 @@ def build_app() -> gr.Blocks:
 HEAD_HTML = """
 <link rel="icon" href="/static/favicon.svg">
 <link rel="stylesheet" href="/static/workspace.css?v=25">
-<script src="/static/workspace.js?v=9" defer></script>
+<script src="/static/workspace.js?v=11" defer></script>
 <script>document.documentElement.lang = "id";</script>
 <style>
 html, body {

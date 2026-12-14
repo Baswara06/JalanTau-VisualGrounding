@@ -240,6 +240,12 @@
       const text = TEXT[node.nodeValue.trim()];
       if (text) node.nodeValue = text;
     }
+    // Gallery thumbnails are buttons holding an image with empty alt text, so they have no name.
+    const photos = [...root.querySelectorAll("button.gallery-item")].filter((el) => el.querySelector("img"));
+    photos.forEach((el, i) => {
+      if (el.hasAttribute("aria-label")) return;
+      el.setAttribute("aria-label", `Contoh foto ${i + 1} dari ${photos.length}`);
+    });
     root.querySelectorAll("[aria-label], [title]").forEach((el) => {
       for (const attr of ["aria-label", "title"]) {
         const value = el.getAttribute(attr);
