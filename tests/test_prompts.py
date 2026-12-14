@@ -102,7 +102,14 @@ def test_spatial_relation(query, expected):
 
 
 @pytest.mark.parametrize(
-    "query", ["lubang", "Retak kulit buaya", "jalan rusak", "the largest pothole"]
+    "query",
+    [
+        "lubang",
+        "lubang di dekat mobil putih",
+        "Retak kulit buaya",
+        "jalan rusak",
+        "the largest pothole",
+    ],
 )
 def test_mentions_road_damage_accepts_damage_queries(query):
     assert mentions_road_damage(query)

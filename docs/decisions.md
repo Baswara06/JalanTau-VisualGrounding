@@ -108,3 +108,19 @@ kandidat, dan pembatasan luas box hanya mengubah 1–2 kalimat val, jadi tidak d
 Grounding DINO juga lebih baik daripada Florence-2 (Overall 10,6%) dan OWLv2 (10,1%), dan
 Florence-2 tidak memberi skor sehingga tidak bisa diberi ambang. Rincian:
 docs/model-notes.md, bagian "Konfigurasi akhir".
+
+## 007. Peringatan untuk deskripsi yang tidak menyebut kerusakan jalan
+2026-12-15 · disepakati (Lutfi, Raihan)
+
+Konteks: Grounding DINO selalu mengembalikan kotak, juga untuk deskripsi yang tidak berhubungan
+dengan jalan ("pesawat terbang" menghasilkan kotak di tiang jalan). Skor kotak seperti ini bisa
+lebih tinggi daripada skor kotak yang benar, jadi ambang tidak bisa menolaknya. Ini salah satu
+edge case wajib di rubrik 3.3.
+
+Keputusan: `mentions_road_damage(query)` di `src/prompts.py` memeriksa apakah deskripsi menyebut
+kerusakan (lubang, retak, rusak, pothole, crack, dan sejenisnya). Kalau tidak, aplikasi tetap
+menampilkan hasilnya dengan kartu peringatan. `predict()` tidak berubah.
+
+Alasan: tidak memblokir pengguna dan tidak mengubah angka evaluasi. Tidak ada satu pun dari 2.962
+kalimat dataset yang ditandai. Batasannya: pemeriksaan hanya pada teks, jadi kalimat aneh yang
+memuat kata kunci tetap lolos, dan foto tanpa kerusakan tetap tidak ditolak.

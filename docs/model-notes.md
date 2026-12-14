@@ -311,3 +311,19 @@ ditandai) supaya aplikasi bisa memberi peringatan.
 | `gdino_*`, `gdino-idn_*`, `gdino-idn2_*` | versi sebelumnya, untuk perbandingan | `--thr 0.3` |
 
 Semua file punya `latency_ms` per kalimat (GPU RTX 3050, tanpa waktu muat model).
+
+### Kalimat untuk galeri demo
+
+Diuji dengan `predict()` akhir pada kalimat `query_idn` dataset untuk 10 foto di `examples/`
+(semuanya dari split train, ground truth disesuaikan ke ukuran foto contoh). Hanya 4 dari 30
+kalimat yang benar (IoU ≥ 0,5):
+
+| Foto | Kalimat | IoU |
+|---|---|---|
+| `rddc_2956.jpg` | Lubang terbesar | 0,87 |
+| `rddc_2956.jpg` | Lubang yang paling dekat | 0,87 |
+| `rddc_4709.jpg` | Lubang yang paling kanan | 0,89 |
+| `rddc_4709.jpg` | Lubang terbesar | 0,89 |
+
+Kalimat posisi dan ukuran pada 8 foto lain menunjuk kerusakan yang salah. Untuk demo, pakai
+pasangan di atas; kegagalan pada foto lain bisa dipakai sebagai contoh batasan.
