@@ -488,7 +488,10 @@
 }
 
 #demo .rg-panel input[type="number"] {
-  width: 56px;
+  box-sizing: border-box;
+  width: 72px;
+  min-width: 72px;
+  padding: 0 8px !important;
   border: 0 !important;
   background: transparent !important;
   color: var(--ink) !important;
@@ -497,6 +500,21 @@
   font-weight: 600;
   text-align: right;
   box-shadow: none !important;
+}
+
+/* Hide the browser's up/down spinner: it overlaps the last digit on hover, and the slider
+   below already adjusts the value. */
+#demo .rg-panel input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+#demo .rg-panel input[type="number"]::-webkit-inner-spin-button,
+#demo .rg-panel input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 /* The primary action follows the inputs; on a short screen it sticks to the panel foot. */

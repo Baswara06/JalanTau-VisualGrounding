@@ -261,7 +261,7 @@ def build_app() -> gr.Blocks:
 # instead of following the operating system.
 HEAD_HTML = """
 <link rel="icon" href="/static/favicon.svg">
-<link rel="stylesheet" href="/static/workspace.css?v=23">
+<link rel="stylesheet" href="/static/workspace.css?v=25">
 <script src="/static/workspace.js?v=9" defer></script>
 <script>document.documentElement.lang = "id";</script>
 <style>
