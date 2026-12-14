@@ -270,7 +270,7 @@ belum ada di repositori ini.
 | Landing page | Selesai, responsif dari HP sampai monitor besar |
 | Halaman analisis (upload, query, ambang, viewer, panel analisis) | Selesai |
 | Validasi gambar dan query, pesan error untuk pengguna | Selesai dan teruji |
-| Galeri contoh foto dari `examples/` | Selesai (5 foto RDDC2024-ID); 5 foto tambahan untuk kalimat posisi dan ukuran menyusul |
+| Galeri contoh foto dari `examples/` | Selesai (10 foto split train: 8 RDDC2024-ID dan 2 RDD2022 India, termasuk 5 foto untuk kalimat posisi dan ukuran) |
 | Terjemahan istilah kerusakan Indonesia → Inggris | Istilah kerusakan dan frasa posisi/ukuran dari kalimat dataset; kalimat bebas bisa hanya diterjemahkan sebagian |
 | Antarmuka `predict()` dengan Grounding DINO | Selesai, jalan di GPU maupun CPU |
 | Model pembanding Florence-2 dan OWLv2 | Selesai (`src/florence2.py`, `src/owlv2.py`) |
@@ -322,6 +322,7 @@ Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 | [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Tidak tercantum di halaman resminya; dipakai untuk keperluan akademik nonkomersial dan disitasi | 300 citra India untuk evaluasi; gambar tidak ada di repositori |
 | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) | OFL-1.1 | Font, dimuat dari Google Fonts |
 | Foto contoh demo (`examples/rddc_*.jpg`) dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Galeri contoh foto di aplikasi |
+| Foto contoh demo (`examples/India_*.jpg`) dari [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Sama dengan baris RDD2022 di atas | Galeri contoh foto di aplikasi |
 | Foto jalan (`assets/hero.jpg`, `assets/pothole.jpg`) | Belum dicatat, dilengkapi tim | Latar dan ilustrasi landing page |
 
 Kotak kuning pada landing page adalah ilustrasi, bukan hasil model.
