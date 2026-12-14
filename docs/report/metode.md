@@ -37,37 +37,43 @@ operator CUDA, yang sulit dijalankan di Windows dan di Hugging Face Spaces (CPU)
 saat pemanggilan pertama `predict()` lalu disimpan di memori, sehingga aplikasi dan skrip evaluasi
 memakai pipeline yang sama (`src/predict.py`).
 
-## 3.3 Penyusunan prompt
+## 3.3 Penyusunan prompt dan pemilihan box
 
-Setiap kalimat diproses dengan langkah yang sama sebelum masuk ke model:
+Grounding DINO cocok untuk nama objek, tetapi pada data kami hampir tidak memahami kata posisi
+dan ukuran: dengan kalimat utuh sebagai prompt, Acc@0.5 val untuk kalimat "paling kiri/kanan"
+dan "terbesar/terkecil" hanya di bawah 6%. Karena itu kalimat dipecah menjadi dua bagian: nama
+kelas untuk model, dan relasi posisi/ukuran sebagai aturan.
 
 1. **Normalisasi** (`src/prompts.py`): huruf kecil, spasi ganda dirapikan, maksimal 200 karakter.
-2. **Terjemahan istilah** (hanya berpengaruh pada kalimat bahasa Indonesia): istilah kerusakan serta
-   frasa ukuran, jarak, dan posisi yang dikenal diganti padanan bahasa Inggris dan diurutkan ulang,
-   misalnya "lubang yang paling kiri" → "leftmost pothole" dan "retak kulit buaya di sisi kanan
-   gambar" → "alligator crack on the right side of the image". Kata lain dibiarkan. Langkah ini
-   diperlukan karena text encoder Grounding DINO adalah BERT-base berbahasa Inggris. Frasa disusun
-   dari kalimat train dan val.
-3. **Format Grounding DINO** (`to_grounding_dino_prompt`): kalimat diakhiri titik, sesuai format
-   yang dipakai saat pelatihan model (frasa dipisah titik). Contoh: "the leftmost pothole" →
-   "the leftmost pothole.".
+2. **Terjemahan** (kalimat Indonesia): istilah kerusakan dan frasa ukuran, jarak, serta posisi
+   diganti padanan bahasa Inggris dan diurutkan ulang, misalnya "lubang yang paling kiri" →
+   "leftmost pothole". Frasa disusun dari kalimat train dan val. Text encoder Grounding DINO
+   adalah BERT-base berbahasa Inggris.
+3. **Prompt**: nama kelas yang disebut kalimat, dalam format Grounding DINO (huruf kecil dan
+   diakhiri titik), misalnya "alligator crack.". Kalimat tanpa nama kelas dikirim utuh.
+4. **Penggabungan box**: box yang tumpang tindih (IoU ≥ 0,5) digabung ke box berskor tertinggi.
+5. **Aturan relasi**: paling kiri/kanan memakai pusat horizontal box, terbesar/terkecil memakai
+   luas, terdekat/terjauh memakai tepi bawah box (kamera menghadap ke depan jalan, sehingga
+   kerusakan yang dekat berada lebih bawah), dan sisi kiri/kanan/tengah memakai sepertiga lebar
+   gambar. Untuk kalimat dengan relasi hanya satu box yang dikembalikan; tanpa relasi semua box
+   di atas ambang dikembalikan, diurutkan menurut skor.
 
-Kalimat dimasukkan utuh sebagai satu frasa, tidak dipecah menjadi nama kelas. Tujuannya agar kata
-posisi, jarak, dan ukuran ikut diproses model.
+Di val, cara ini menaikkan Acc@0.5 dari 12,9% ke 17,2%. Variasi lain (sinonim prompt per kelas,
+OWLv2 sebagai sumber kandidat, pembatasan luas box) diuji di val dan tidak menambah akurasi secara
+berarti.
 
 ## 3.4 Skor dan ambang
 
 Skor sebuah box adalah kemiripan maksimum antara box itu dan token teks (*box threshold* pada
-Grounding DINO). Untuk evaluasi, semua box dengan skor ≥ 0,05 disimpan. Ambang dipilih dari sweep
-di split val (0,0 sampai 0,5). *Text threshold* tetap 0,25. Nilai ini hanya menentukan kata yang
-muncul di label box, tidak menentukan box mana yang dipilih. Box dipotong ke batas citra dan
-dikembalikan dalam piksel citra asli dengan format (x_min, y_min, x_max, y_max).
+Grounding DINO). *Text threshold* tetap 0,25; nilai ini hanya menentukan kata pada label box. Box
+dipotong ke batas citra dan dikembalikan dalam piksel citra asli dengan format
+(x_min, y_min, x_max, y_max).
 
-Ambang akhir **τ = 0,30**, dipakai sama di `predict()`, aplikasi, dan evaluasi. Di val, Overall
-kalimat Inggris seri (12,4%) untuk τ 0,0 sampai 0,35, sehingga Overall saja tidak menentukan nilai.
-Kami memilih nilai terbesar yang tidak menurunkan Acc@0.5 val pada kalimat Inggris (12,9%) maupun
-Indonesia (8,6%). Nilai itu membuat aplikasi menampilkan median 1 box per kalimat, sedangkan tanpa
-ambang median 54 box.
+Ambang dipilih bersama aturan di split val (grid 0,15–0,40), dengan kriteria Overall
+`evaluate.py`. **τ = 0,20** memberi Overall val tertinggi (16,5%). Nilai ini menjadi
+`DEFAULT_SCORE_THRESHOLD` di `predict()`, sehingga aplikasi dan file prediksi untuk evaluasi
+memakai kode dan ambang yang sama. File prediksi Grounding DINO berisi keluaran `predict()` apa
+adanya dan dievaluasi tanpa ambang tambahan.
 
 ## 3.5 Model pembanding
 
@@ -77,19 +83,22 @@ Dua model dijalankan pada kalimat yang sama, dengan normalisasi dan terjemahan y
   mengeluarkan box sebagai teks, dengan task `<CAPTION_TO_PHRASE_GROUNDING>` (dipilih di val). Model
   ini tidak menghasilkan skor, sehingga setiap box diberi skor 1,0 dan ambang tidak berpengaruh.
 - **OWLv2** (`google/owlv2-base-patch16-ensemble`, Apache-2.0), detektor open-vocabulary. Kalimat
-  utuh menjadi satu label teks, dan hanya 16 token pertama yang dibaca.
+  utuh menjadi satu label teks, dan hanya 16 token pertama yang dibaca. Ambang dipilih di val.
 
-Grounding DINO dipakai di aplikasi karena Overall val-nya tertinggi (12,4%; Florence-2 10,6%; OWLv2
-10,1%).
+Grounding DINO dipakai di aplikasi karena Overall val-nya tertinggi.
 
 ## 3.6 Penanganan edge case dan batasan
 
 Input bukan gambar, deskripsi kosong atau terlalu panjang, dan gambar dengan sisi di bawah 32 px
 ditolak dengan pesan yang jelas. Tidak ada deteksi menghasilkan daftar kosong. Box selalu dipotong
-ke batas citra, dan semua box di atas ambang dikembalikan, diurutkan menurun menurut skor. Perilaku
-ini diuji di `tests/test_predict.py`. Uji dengan model asli menunjukkan dua batasan: foto yang blur
-menghasilkan box yang melebar, dan kalimat yang tidak relevan (misalnya "a red sports car" pada foto
-jalan) tetap mendapat box dengan skor tinggi, sehingga sistem tidak bisa diandalkan untuk menolak
-kalimat yang objeknya tidak ada.
+ke batas citra. Perilaku ini, termasuk banyak kerusakan dalam satu foto, box yang melebihi gambar,
+gambar sangat kecil dan sangat besar, serta setiap aturan relasi, diuji di `tests/test_predict.py`.
 
-Angka akhir (Tabel 3): [diisi dari `evaluate.py` Raffa; GDINO dengan `--thr 0.3`].
+Uji dengan model asli menunjukkan dua batasan. Foto yang blur menghasilkan box yang melebar.
+Kalimat yang tidak relevan (misalnya "a red sports car" pada foto jalan) tetap mendapat box
+dengan skor tinggi, sehingga ambang tidak bisa dipakai untuk menolaknya. Kalimat seperti ini
+dideteksi dari teksnya (`mentions_road_damage()`), dan aplikasi memberi peringatan. Model juga
+tidak menolak kalimat yang objeknya tidak ada di foto.
+
+Angka akhir (Tabel 3): [diisi dari `evaluate.py` Raffa; Grounding DINO dari `gdino-v2_*.json`
+dengan `--thr 0.0`].

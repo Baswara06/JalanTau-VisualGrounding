@@ -69,11 +69,26 @@ def test_to_grounding_dino_prompt(prepared, expected):
     assert to_grounding_dino_prompt(prepared) == expected
 
 
-def test_predict_sends_translated_prompt_and_threshold(road_image, fake_infer):
+@pytest.mark.parametrize(
+    ("query", "prompt"),
+    [
+        ("Lubang besar", "pothole."),
+        ("retak kulit buaya yang paling kiri", "alligator crack."),
+        ("the longitudinal crack on the road surface", "longitudinal crack."),
+        ("retak di jalan", "crack."),
+    ],
+)
+def test_predict_prompts_with_damage_class_only(road_image, fake_infer, query, prompt):
     calls, _ = fake_infer
-    predict(road_image, "Lubang besar", score_threshold=0.4)
-    assert calls[0]["prompt"] == "large pothole."
+    predict(road_image, query, score_threshold=0.4)
+    assert calls[0]["prompt"] == prompt
     assert calls[0]["box_threshold"] == 0.4
+
+
+def test_predict_sends_whole_sentence_without_damage_class(road_image, fake_infer):
+    calls, _ = fake_infer
+    predict(road_image, "pesawat terbang")
+    assert calls[0]["prompt"] == "pesawat terbang."
 
 
 def test_predict_returns_empty_list_when_nothing_matches(road_image, fake_infer):
@@ -147,3 +162,50 @@ def test_predict_accepts_grayscale_image(fake_infer):
     calls, _ = fake_infer
     predict(Image.new("L", (640, 480)), "lubang")
     assert calls[0]["image"].mode == "RGB"
+
+
+# Four separate potholes: left/small/far, right/large/near, middle, and a duplicate of "left".
+LEFT = ((10.0, 50.0, 60.0, 90.0), 0.5, "pothole")
+RIGHT = ((500.0, 300.0, 640.0, 470.0), 0.3, "pothole")
+MIDDLE = ((280.0, 200.0, 360.0, 260.0), 0.9, "pothole")
+LEFT_DUPLICATE = ((12.0, 52.0, 60.0, 92.0), 0.4, "pothole")
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("lubang yang paling kiri", LEFT),
+        ("lubang yang paling kanan", RIGHT),
+        ("lubang terbesar", RIGHT),
+        ("lubang yang paling kecil", LEFT),
+        ("lubang yang paling dekat dengan kamera", RIGHT),
+        ("lubang yang paling jauh dari kamera", LEFT),
+        ("lubang di sisi kiri gambar", LEFT),
+        ("lubang di sisi kanan gambar", RIGHT),
+        ("lubang di bagian tengah gambar", MIDDLE),
+    ],
+)
+def test_predict_returns_one_box_for_position_and_size(road_image, fake_infer, query, expected):
+    _, raw = fake_infer
+    raw.extend([LEFT, RIGHT, MIDDLE, LEFT_DUPLICATE])
+    detections = predict(road_image, query)
+    assert [(det.box, det.score) for det in detections] == [expected[:2]]
+
+
+def test_predict_falls_back_to_best_box_when_zone_is_empty(road_image, fake_infer):
+    _, raw = fake_infer
+    raw.extend([MIDDLE, RIGHT])
+    assert predict(road_image, "lubang di sisi kiri gambar")[0].box == MIDDLE[0]
+
+
+def test_predict_merges_overlapping_boxes(road_image, fake_infer):
+    _, raw = fake_infer
+    raw.extend([LEFT, LEFT_DUPLICATE, MIDDLE])
+    detections = predict(road_image, "lubang")
+    assert [det.box for det in detections] == [MIDDLE[0], LEFT[0]]
+
+
+def test_predict_keeps_overlapping_boxes_for_unknown_damage(road_image, fake_infer):
+    _, raw = fake_infer
+    raw.extend([LEFT, LEFT_DUPLICATE])
+    assert len(predict(road_image, "pesawat terbang")) == 2

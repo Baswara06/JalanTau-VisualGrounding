@@ -3,8 +3,11 @@ import pytest
 from src.prompts import (
     MAX_QUERY_LENGTH,
     InvalidQueryError,
+    damage_class,
+    mentions_road_damage,
     normalize_query,
     prepare_query,
+    spatial_relation,
     translate_terms,
 )
 
@@ -68,3 +71,43 @@ def test_prepare_query_normalizes_then_translates():
 )
 def test_translate_terms_handles_size_and_position(query, expected):
     assert translate_terms(query) == expected
+
+
+@pytest.mark.parametrize(
+    ("prepared", "expected"),
+    [
+        ("leftmost alligator crack", "alligator crack"),
+        ("the pothole on the road", "pothole"),
+        ("crack near the road marking", "crack"),
+        ("pesawat terbang", None),
+    ],
+)
+def test_damage_class(prepared, expected):
+    assert damage_class(prepared) == expected
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("lubang yang paling kiri", "leftmost"),
+        ("lubang terbesar", "largest"),
+        ("the pothole closest to the camera", "nearest"),
+        ("retak di sisi kanan gambar", "right_side"),
+        ("lubang di bagian tengah gambar", "middle"),
+        ("lubang di jalan", None),
+    ],
+)
+def test_spatial_relation(query, expected):
+    assert spatial_relation(prepare_query(query)) == expected
+
+
+@pytest.mark.parametrize(
+    "query", ["lubang", "Retak kulit buaya", "jalan rusak", "the largest pothole"]
+)
+def test_mentions_road_damage_accepts_damage_queries(query):
+    assert mentions_road_damage(query)
+
+
+@pytest.mark.parametrize("query", ["pesawat terbang", "a red sports car", "mobil di jalan"])
+def test_mentions_road_damage_flags_unrelated_queries(query):
+    assert not mentions_road_damage(query)

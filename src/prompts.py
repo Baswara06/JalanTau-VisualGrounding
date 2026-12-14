@@ -61,6 +61,40 @@ _PHRASE_RULES: list[tuple[re.Pattern[str], str]] = [
 ]
 
 
+# Damage names the model is prompted with, most specific first. Checked on the prepared
+# (translated) query, so Indonesian descriptions are covered too.
+DAMAGE_CLASSES: tuple[str, ...] = (
+    "alligator crack",
+    "longitudinal crack",
+    "transverse crack",
+    "pothole",
+    "crack",
+)
+
+# Position and size words that pick one damage out of several, checked in this order.
+_RELATIONS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
+    (name, re.compile(pattern))
+    for name, pattern in (
+        ("leftmost", r"\bleftmost\b"),
+        ("rightmost", r"\brightmost\b"),
+        ("largest", r"\b(?:largest|biggest)\b"),
+        ("smallest", r"\bsmallest\b"),
+        ("nearest", r"\b(?:nearest|closest)\b"),
+        ("farthest", r"\b(?:farthest|furthest)\b"),
+        ("left_side", r"\bleft side\b"),
+        ("right_side", r"\bright side\b"),
+        ("middle", r"\b(?:middle|center|centre)\b"),
+    )
+)
+
+# Words that show a description is about road damage, in Indonesian or English.
+_DAMAGE_WORDS = re.compile(
+    r"\b(lubang|berlubang|retak|retakan|keretakan|rusak|kerusakan|tambalan|amblas|bergelombang"
+    r"|pecah|jelek|pothole|potholes|crack|cracks|cracked|cracking|crumbling|damage|damaged"
+    r"|patch|rutting)\b"
+)
+
+
 class InvalidQueryError(ValueError):
     """Raised when a query is empty or unusable."""
 
@@ -92,3 +126,28 @@ def translate_terms(query: str) -> str:
 def prepare_query(query: object) -> str:
     """Normalize the query and translate known damage terms."""
     return translate_terms(normalize_query(query))
+
+
+def damage_class(prepared_query: str) -> str | None:
+    """The damage name in a prepared query ("pothole", "alligator crack", ...), or None."""
+    for name in DAMAGE_CLASSES:
+        if re.search(rf"\b{name}\b", prepared_query):
+            return name
+    return None
+
+
+def spatial_relation(prepared_query: str) -> str | None:
+    """The position or size relation in a prepared query ("leftmost", "largest", ...), or None."""
+    for name, pattern in _RELATIONS:
+        if pattern.search(prepared_query):
+            return name
+    return None
+
+
+def mentions_road_damage(query: object) -> bool:
+    """True if the description names some kind of road damage.
+
+    Grounding DINO returns boxes even for unrelated text, so the app uses this to warn the
+    user. It does not change what predict() returns.
+    """
+    return _DAMAGE_WORDS.search(normalize_query(query)) is not None
