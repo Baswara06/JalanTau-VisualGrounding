@@ -3,8 +3,11 @@ import pytest
 from src.prompts import (
     MAX_QUERY_LENGTH,
     InvalidQueryError,
+    damage_class,
+    mentions_road_damage,
     normalize_query,
     prepare_query,
+    spatial_relation,
     translate_terms,
 )
 
@@ -30,11 +33,11 @@ def test_normalize_query_collapses_whitespace_and_lowercases():
 
 
 def test_translate_terms_prefers_longest_phrase():
-    assert translate_terms("retak memanjang di bahu jalan") == "longitudinal crack di bahu jalan"
+    assert translate_terms("retak memanjang baru") == "longitudinal crack baru"
 
 
 def test_translate_terms_maps_single_term():
-    assert translate_terms("retak kecil") == "crack kecil"
+    assert translate_terms("retak baru") == "crack baru"
 
 
 def test_translate_terms_ignores_partial_words():
@@ -46,4 +49,72 @@ def test_translate_terms_keeps_english_query():
 
 
 def test_prepare_query_normalizes_then_translates():
-    assert prepare_query("  LUBANG besar ") == "pothole besar"
+    assert prepare_query("  LUBANG besar ") == "large pothole"
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("retak kulit buaya di jalan", "alligator crack on the road"),
+        ("lubang yang paling kiri", "leftmost pothole"),
+        ("retak melintang yang paling kanan", "rightmost transverse crack"),
+        ("lubang terbesar", "largest pothole"),
+        ("retak memanjang yang paling kecil", "smallest longitudinal crack"),
+        ("lubang yang paling dekat", "nearest pothole"),
+        ("lubang yang paling dekat dengan kamera", "pothole closest to the camera"),
+        ("lubang yang paling jauh dari kamera", "pothole farthest from the camera"),
+        ("retak buaya di sisi kanan gambar", "alligator crack on the right side of the image"),
+        ("lubang di bagian tengah gambar", "pothole in the middle of the image"),
+        ("lubang besar di lajur kiri", "large pothole in the left lane"),
+        ("retak memanjang dekat marka", "longitudinal crack near the road marking"),
+    ],
+)
+def test_translate_terms_handles_size_and_position(query, expected):
+    assert translate_terms(query) == expected
+
+
+@pytest.mark.parametrize(
+    ("prepared", "expected"),
+    [
+        ("leftmost alligator crack", "alligator crack"),
+        ("the pothole on the road", "pothole"),
+        ("crack near the road marking", "crack"),
+        ("pesawat terbang", None),
+    ],
+)
+def test_damage_class(prepared, expected):
+    assert damage_class(prepared) == expected
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("lubang yang paling kiri", "leftmost"),
+        ("lubang terbesar", "largest"),
+        ("the pothole closest to the camera", "nearest"),
+        ("retak di sisi kanan gambar", "right_side"),
+        ("lubang di bagian tengah gambar", "middle"),
+        ("lubang di jalan", None),
+    ],
+)
+def test_spatial_relation(query, expected):
+    assert spatial_relation(prepare_query(query)) == expected
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "lubang",
+        "lubang di dekat mobil putih",
+        "Retak kulit buaya",
+        "jalan rusak",
+        "the largest pothole",
+    ],
+)
+def test_mentions_road_damage_accepts_damage_queries(query):
+    assert mentions_road_damage(query)
+
+
+@pytest.mark.parametrize("query", ["pesawat terbang", "a red sports car", "mobil di jalan"])
+def test_mentions_road_damage_flags_unrelated_queries(query):
+    assert not mentions_road_damage(query)

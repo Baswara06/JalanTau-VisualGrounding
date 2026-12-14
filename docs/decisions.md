@@ -88,3 +88,39 @@ Alasan: belum ada rahasia atau nilai yang berbeda per lingkungan. Port dan host 
 sudah bisa diatur lewat variabel bawaan Gradio (`GRADIO_SERVER_PORT`,
 `GRADIO_SERVER_NAME`). `.env.example` ditambahkan saat benar-benar dibutuhkan, misalnya
 token Hugging Face untuk model yang aksesnya dibatasi.
+
+## 006. Prompt nama kelas, aturan posisi, dan ambang 0,20
+2026-12-15 · diusulkan
+
+Konteks: Grounding DINO tidak memahami kata posisi dan ukuran ("paling kiri", "terbesar").
+Dengan kalimat utuh sebagai prompt, Acc@0.5 val 12,9%, sedangkan box yang benar sering ada di
+antara kandidat. Ambang aplikasi juga harus sama dengan ambang di laporan.
+
+Keputusan: `predict()` mengirim nama kelas kerusakan saja ke model ("pothole."), menggabungkan
+box yang tumpang tindih (IoU ≥ 0,5), lalu memakai kata posisi/ukuran di kalimat untuk memilih
+satu box (paling kiri/kanan, terbesar/terkecil, terdekat/terjauh, sisi kiri/kanan, tengah).
+Kalimat tanpa nama kelas tetap dikirim utuh. `DEFAULT_SCORE_THRESHOLD = 0.2`. Model aplikasi
+tetap `IDEA-Research/grounding-dino-tiny`. Signature dan tipe keluaran `predict()` tidak berubah.
+
+Alasan: semua pilihan dibuat di split val. Acc@0.5 val naik dari 12,9% ke 17,2%; τ 0,20
+memberi Overall val tertinggi di antara 0,15–0,40. Variasi prompt lain, OWLv2 sebagai sumber
+kandidat, dan pembatasan luas box hanya mengubah 1–2 kalimat val, jadi tidak dipakai. Di val,
+Grounding DINO juga lebih baik daripada Florence-2 (Overall 10,6%) dan OWLv2 (10,1%), dan
+Florence-2 tidak memberi skor sehingga tidak bisa diberi ambang. Rincian:
+docs/model-notes.md, bagian "Konfigurasi akhir".
+
+## 007. Peringatan untuk deskripsi yang tidak menyebut kerusakan jalan
+2026-12-15 · disepakati (Lutfi, Raihan)
+
+Konteks: Grounding DINO selalu mengembalikan kotak, juga untuk deskripsi yang tidak berhubungan
+dengan jalan ("pesawat terbang" menghasilkan kotak di tiang jalan). Skor kotak seperti ini bisa
+lebih tinggi daripada skor kotak yang benar, jadi ambang tidak bisa menolaknya. Ini salah satu
+edge case wajib di rubrik 3.3.
+
+Keputusan: `mentions_road_damage(query)` di `src/prompts.py` memeriksa apakah deskripsi menyebut
+kerusakan (lubang, retak, rusak, pothole, crack, dan sejenisnya). Kalau tidak, aplikasi tetap
+menampilkan hasilnya dengan kartu peringatan. `predict()` tidak berubah.
+
+Alasan: tidak memblokir pengguna dan tidak mengubah angka evaluasi. Tidak ada satu pun dari 2.962
+kalimat dataset yang ditandai. Batasannya: pemeriksaan hanya pada teks, jadi kalimat aneh yang
+memuat kata kunci tetap lolos, dan foto tanpa kerusakan tetap tidak ditolak.

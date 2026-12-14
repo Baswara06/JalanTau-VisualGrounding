@@ -15,7 +15,7 @@ pengamatan visual.
 | Implementasi | Hugging Face Transformers 5.27.0 (`AutoProcessor`, `AutoModelForZeroShotObjectDetection`) |
 | PyTorch | 2.11.0+cu128, Python 3.14.3, Windows 11 |
 | GPU | NVIDIA GeForce RTX 3050 Laptop GPU, 4 GB (`torch.cuda.is_available()` = True) |
-| Ambang | `score_threshold` (box threshold) 0,30 = `DEFAULT_SCORE_THRESHOLD`; `TEXT_THRESHOLD` 0,25 |
+| Ambang | `score_threshold` (box threshold) 0,30 saat uji cepat (nilai akhir 0,20, lihat Konfigurasi akhir); `TEXT_THRESHOLD` 0,25 |
 | Prompt | `prepare_query()` (normalisasi + terjemahan istilah) → huruf kecil + diakhiri titik |
 
 `timm` tidak diperlukan, karena config checkpoint berisi `use_timm_backbone: false`.
@@ -128,6 +128,9 @@ memperbaikinya: muat model saat app start, atau tampilkan pesan "memuat model".
 
 ## Prediksi split val/test (data Raffa)
 
+> Riwayat: angka di bagian ini memakai prompt kalimat utuh. Angka akhir ada di bagian
+> "Konfigurasi akhir".
+
 `scripts/run_predictions.py` dijalankan pada semua kalimat val (218) dan test (223) dari
 `work/queries.json` Raffa. Box disimpan dengan skor ≥ 0,05 dalam format `PREDICTION_FORMAT.md`
 (file di `outputs/preds/`, tidak di-commit, dikirim ke Raffa). Run test diulang dengan GPU bebas,
@@ -198,9 +201,129 @@ absolut (17,9 vs 10,7, n = 28) tetapi kalah pada *class* (15,2 vs 27,3), *distan
 2. ~~Bandingkan query Indonesia vs Inggris~~ (selesai di tingkat keseluruhan; per kelompok query ada
    di `summary.md` evaluasi). Lanjutannya: lengkapi `TERM_MAP` atau terjemahkan seluruh kalimat.
 3. ~~Uji pembuangan box yang sangat besar~~ (selesai, tidak membantu; lihat di atas).
-4. ~~Uji model pembanding~~ (Florence-2 selesai). OWLv2 atau Qwen2.5-VL bisa ditambahkan kalau sempat.
+4. ~~Uji model pembanding~~ (Florence-2 dan OWLv2 selesai).
 5. Pertimbangkan pemuatan model saat start dan ukur latensi di CPU laptop sebelum Progress Check 2.
-6. Coba prompt nama kelas saja ("pothole.") ditambah aturan posisi/ukuran sederhana, karena kata
-   posisi dan ukuran hampir tidak dipahami kedua model (*rel_position* dan *size* ≤ 5,4%).
+6. ~~Coba prompt nama kelas saja ditambah aturan posisi/ukuran~~ (dipakai, lihat Konfigurasi
+   akhir).
 7. Kalau zero-shot terlalu lemah untuk retak, pertimbangkan fine-tuning (misalnya di RDD2022) atau
    prompt yang lebih spesifik ("crack line on asphalt").
+
+## Konfigurasi akhir (15 Des)
+
+Bagian ini menggantikan ambang 0,30 dan angka evaluasi di bagian-bagian sebelumnya, yang
+disimpan sebagai riwayat. Semua angka berasal dari `evaluate.py` Raffa yang dijalankan Lutfi;
+angka resmi laporan tetap dijalankan ulang oleh Raffa dari file prediksi yang sama.
+
+### Pipeline `predict()`
+
+1. `prepare_query()`: normalisasi, lalu terjemahan istilah kerusakan dan frasa posisi/ukuran
+   ("lubang yang paling kiri" → "leftmost pothole", "retak kulit buaya" → "alligator crack").
+   Frasa disusun dari kalimat train dan val; semua 1.481 `query_en` tidak berubah oleh langkah ini.
+2. Prompt = nama kelas saja ("pothole."). Kalimat tanpa nama kelas dikirim utuh.
+3. Box dengan skor < 0,20 dibuang; box yang tumpang tindih (IoU ≥ 0,5) digabung ke box berskor
+   tertinggi.
+4. Kalau kalimat memuat relasi posisi/ukuran, hanya box yang memenuhinya dikembalikan:
+   paling kiri/kanan (pusat x), terbesar/terkecil (luas), terdekat/terjauh (tepi bawah box,
+   karena kamera menghadap ke depan jalan), sisi kiri/kanan/tengah (sepertiga lebar gambar;
+   kalau tidak ada box di zona itu, box berskor tertinggi).
+
+### Pemilihan di val (218 kalimat, Inggris)
+
+| Konfigurasi | Acc@0.5 val | Overall val |
+|---|---|---|
+| Kalimat utuh, τ 0,30 (sebelumnya) | 12,9 | 12,4 |
+| Nama kelas saja, tanpa aturan, τ terbaik (0,35) | 12,4 | 13,3 |
+| **Nama kelas + aturan, τ 0,20 (dipakai)** | **17,2** | **16,5** |
+| Nama kelas + aturan, τ 0,15 / 0,25 | 16,7 / 15,8 | 16,1 / 15,1 |
+
+Yang dicoba dan tidak dipakai, semuanya di val: variasi prompt per kelas ("hole", "cracked
+asphalt", "crack across the road", dan lain-lain), OWLv2 sebagai sumber kandidat, membatasi luas
+box untuk kalimat ukuran/jarak, dan memakai pusat box untuk jarak. Selisihnya paling banyak 1–2
+kalimat. Batas atasnya: box yang benar hanya ada di 24% kandidat (skor ≥ 0,20), jadi aturan
+pemilihan apa pun tidak bisa melewati angka itu.
+
+### Hasil test (223 kalimat, konfigurasi dikunci dari val, dijalankan sekali)
+
+| Model | τ | Acc@0.25 | Acc@0.5 [95% CI] | mIoU | AnyHit@0.5 | RejAcc | Latensi GPU |
+|---|---|---|---|---|---|---|---|
+| **GDINO + aturan, kalimat Inggris** | 0,20 | 23,0 | **15,2** [10,2–20,6] | 16,9 | 20,3 | 0,0 | 456 ms |
+| **GDINO + aturan, kalimat Indonesia** | 0,20 | 23,0 | **15,2** [10,2–20,6] | 16,9 | 20,3 | 0,0 | 512 ms |
+| GDINO kalimat utuh (sebelumnya), Inggris | 0,30 | 15,7 | 11,5 [7,6–15,6] | 12,6 | 14,3 | 16,7 | 503 ms |
+| GDINO kalimat utuh (sebelumnya), Indonesia | 0,30 | 7,8 | 3,7 | 6,2 | 4,1 | 33,3 | 505 ms |
+| OWLv2 base ensemble | 0,05 (val) | 18,0 | 11,1 [6,6–16,0] | 13,5 | 30,4 | 0,0 | 660 ms |
+| Florence-2-large | – | 16,6 | 8,3 [4,8–12,1] | 12,4 | 10,1 | 0,0 | 768 ms |
+
+Kalimat Indonesia kini sama persis dengan kalimat Inggris, karena setelah terjemahan keduanya
+menghasilkan nama kelas dan relasi yang sama.
+
+Acc@0.5 test per kelompok (GDINO + aturan → sebelumnya):
+
+| Kelompok | Acc@0.5 |
+|---|---|
+| Posisi sisi gambar (n = 28) | 28,6 (10,7) |
+| Kelas saja (n = 66) | 24,2 (25,8) |
+| Paling kiri/kanan (n = 41) | 14,6 (2,4) |
+| Jarak (n = 45) | 4,4 (6,7) |
+| Ukuran (n = 37) | 2,7 (2,7) |
+| Lubang D40 (n = 82) | 3,7 (3,7) |
+| Box target besar / sedang / kecil | 32,6 / 4,7 / 3,0 (24,4 / 3,1 / 3,0) |
+| India / Indonesia | 9,6 / 20,4 (7,7 / 15,0) |
+
+Median luas box teratas turun dari 19,6% ke 12,0% luas gambar (ground truth 3,0%); box yang
+menutupi lebih dari separuh gambar turun dari 55 ke 40. Kegagalan: wrong_region 123,
+poor_localization 38, wrong_instance 23.
+
+Kalimat manual Raffa (24 kalimat bebas, test): Acc@0.5 GDINO + aturan 12,5, GDINO kalimat utuh
+12,5, Florence-2 25,0, OWLv2 4,2. Dengan n = 24, satu kalimat setara 4,2 poin.
+
+Yang belum teratasi: lubang dan kerusakan kecil (kandidatnya memang tidak ada), kalimat ukuran
+dan jarak, dan penolakan kalimat yang objeknya tidak ada (RejAcc 0).
+
+### Pembanding: OWLv2
+
+`src/owlv2.py` memakai `google/owlv2-base-patch16-ensemble` (Apache-2.0). Kalimat utuh menjadi
+satu label; text encoder CLIP hanya membaca 16 token. OWLv2 lebih baik pada lubang (D40 9,8 vs
+3,7) dan box kecil (7,5 vs 3,0), tetapi lemah pada retak buaya (D20 4,6).
+
+### Edge case (model asli, pothole_01, 1280×720)
+
+| Kasus | Hasil |
+|---|---|
+| Diperkecil ke 64×48 | 1 box, hampir seluruh gambar |
+| Diperbesar ke 8000 px | 1 box, koordinat mengikuti ukuran input |
+| Kecerahan 15% | 1 box, di posisi yang sama dengan foto asli |
+| Blur radius 8 | 1 box, melebar ke hampir seluruh jalan |
+| 20×20 px | Ditolak: "Gambar terlalu kecil" |
+| "gajah terbang", "a red sports car" | Tetap ada box (skor tertinggi 0,46 dan 0,84) |
+
+Kalimat yang tidak relevan tidak bisa ditolak dengan ambang. `mentions_road_damage()` di
+`src/prompts.py` mendeteksinya dari teks (tidak ada satu pun dari 2.962 kalimat dataset yang
+ditandai) supaya aplikasi bisa memberi peringatan.
+
+### File prediksi (Drive, folder "Prediksi Model (Lutfi)")
+
+| File | Isi | Evaluasi |
+|---|---|---|
+| `gdino-v2_{val,test,manual}.json` | GDINO + aturan, `query_en` (konfigurasi akhir) | `--thr 0.0` |
+| `gdino-v2-idn_{val,test}.json` | sama, `query_idn` | `--thr 0.0` |
+| `owlv2_{val,test,manual}.json` | OWLv2, skor ≥ 0,01 | `--tune-on val` |
+| `florence2_{val,test,manual}.json` | Florence-2, skor 1,0 | `--thr 0.0` |
+| `gdino_*`, `gdino-idn_*`, `gdino-idn2_*` | versi sebelumnya, untuk perbandingan | `--thr 0.3` |
+
+Semua file punya `latency_ms` per kalimat (GPU RTX 3050, tanpa waktu muat model).
+
+### Kalimat untuk galeri demo
+
+Diuji dengan `predict()` akhir pada kalimat `query_idn` dataset untuk 10 foto di `examples/`
+(semuanya dari split train, ground truth disesuaikan ke ukuran foto contoh). Hanya 4 dari 30
+kalimat yang benar (IoU ≥ 0,5):
+
+| Foto | Kalimat | IoU |
+|---|---|---|
+| `rddc_2956.jpg` | Lubang terbesar | 0,87 |
+| `rddc_2956.jpg` | Lubang yang paling dekat | 0,87 |
+| `rddc_4709.jpg` | Lubang yang paling kanan | 0,89 |
+| `rddc_4709.jpg` | Lubang terbesar | 0,89 |
+
+Kalimat posisi dan ukuran pada 8 foto lain menunjuk kerusakan yang salah. Untuk demo, pakai
+pasangan di atas; kegagalan pada foto lain bisa dipakai sebagai contoh batasan.
