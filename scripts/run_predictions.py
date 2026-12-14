@@ -50,6 +50,16 @@ def make_runner(model: str, min_score: float, task: str | None):
             device,
             lambda query: gd.to_grounding_dino_prompt(prepare_query(query)),
         )
+    if model == "owlv2":
+        import src.owlv2 as owl
+
+        device = owl.model_device()
+        return (
+            lambda image, query: owl.predict_owlv2(image, query, score_threshold=min_score),
+            owl.MODEL_ID,
+            device,
+            prepare_query,
+        )
     import src.florence2 as fl
 
     task = task or fl.DEFAULT_TASK
@@ -81,11 +91,17 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--lang", choices=["en", "idn"], default="en")
     ap.add_argument("--images-root", type=Path)
-    ap.add_argument("--model", choices=["gdino", "florence2"], default="gdino")
+    ap.add_argument("--model", choices=["gdino", "florence2", "owlv2"], default="gdino")
     ap.add_argument("--task", help="task Florence-2 (lihat src/florence2.py TASKS)")
-    ap.add_argument("--min-score", type=float, default=DEFAULT_MIN_SCORE)
+    ap.add_argument("--min-score", type=float, help="default: 0.05 (owlv2: 0.01)")
     ap.add_argument("--limit", type=int, help="hanya N query pertama (uji cepat)")
     args = ap.parse_args()
+    if args.min_score is None:
+        args.min_score = DEFAULT_MIN_SCORE
+        if args.model == "owlv2":
+            from src.owlv2 import DEFAULT_MIN_SCORE as OWLV2_MIN_SCORE
+
+            args.min_score = OWLV2_MIN_SCORE
     if args.model == "florence2" and not args.task:
         from src.florence2 import DEFAULT_TASK
 
@@ -140,7 +156,7 @@ def main() -> None:
         "split": args.split,
         "lang": args.lang,
         "n_queries": len(out),
-        "min_score": args.min_score if args.model == "gdino" else None,
+        "min_score": args.min_score if args.model != "florence2" else None,
         "text_threshold": gd.TEXT_THRESHOLD if args.model == "gdino" else None,
         "florence2_task": args.task if args.model == "florence2" else None,
         "prompt_example": {

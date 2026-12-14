@@ -72,7 +72,7 @@ def test_to_grounding_dino_prompt(prepared, expected):
 def test_predict_sends_translated_prompt_and_threshold(road_image, fake_infer):
     calls, _ = fake_infer
     predict(road_image, "Lubang besar", score_threshold=0.4)
-    assert calls[0]["prompt"] == "pothole besar."
+    assert calls[0]["prompt"] == "large pothole."
     assert calls[0]["box_threshold"] == 0.4
 
 
@@ -114,3 +114,36 @@ def test_missing_dependencies_raise_inference_not_available(road_image, monkeypa
     monkeypatch.setattr(builtins, "__import__", _no_transformers)
     with pytest.raises(InferenceNotAvailableError):
         predict(road_image, "lubang")
+
+
+def test_predict_keeps_every_box_when_there_is_much_damage(road_image, fake_infer):
+    _, raw = fake_infer
+    raw.extend(((i * 10.0, 0.0, i * 10.0 + 8, 8.0), 0.4 + i / 100, "pothole") for i in range(40))
+    detections = predict(road_image, "lubang")
+    assert len(detections) == 40
+    assert [det.score for det in detections] == sorted(det.score for det in detections)[::-1]
+
+
+def test_predict_clips_box_larger_than_the_image(road_image, fake_infer):
+    _, raw = fake_infer
+    raw.append(((-200.0, -200.0, 5000.0, 5000.0), 0.9, "crack"))
+    assert predict(road_image, "retak")[0].box == (0.0, 0.0, 640.0, 480.0)
+
+
+@pytest.mark.parametrize("size", [(32, 32), (8000, 4500)])
+def test_predict_returns_boxes_in_input_pixels_for_extreme_sizes(fake_infer, size):
+    _, raw = fake_infer
+    raw.append(((0.0, 0.0, float(size[0]), float(size[1])), 0.9, "pothole"))
+    detections = predict(Image.new("RGB", size), "lubang")
+    assert detections[0].box == (0.0, 0.0, float(size[0]), float(size[1]))
+
+
+def test_predict_rejects_image_smaller_than_minimum():
+    with pytest.raises(InvalidImageError, match="terlalu kecil"):
+        predict(Image.new("RGB", (20, 20)), "lubang")
+
+
+def test_predict_accepts_grayscale_image(fake_infer):
+    calls, _ = fake_infer
+    predict(Image.new("L", (640, 480)), "lubang")
+    assert calls[0]["image"].mode == "RGB"
