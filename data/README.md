@@ -10,8 +10,8 @@ Setiap dataset yang dipakai dicatat di sini sebelum dipakai di eksperimen.
 
 | Dataset | Lisensi | Unduh dari | Dipakai untuk | Status |
 |---|---|---|---|---|
-| RDD2022 | Tidak tercantum; dipakai untuk keperluan akademik nonkomersial dan disitasi (Arya dkk., 2024) | https://doi.org/10.1002/gdj3.260 | 300 citra India | Dipakai |
-| RDDC2024-ID (Endurance Challenge Indonesia) | MIT | https://github.com/endurancechallengeindonesia/RDDC2024-ID | Foto contoh demo di `examples/` (5 foto split train: `rddc_2956`, `rddc_4668`, `rddc_4709`, `rddc_7051`, `rddc_7198`) | Dipakai untuk demo |
+| RDD2022 | Tidak tercantum; dipakai untuk keperluan akademik nonkomersial dan disitasi (Arya dkk., 2024) | https://doi.org/10.1002/gdj3.260 | 300 citra India; 2 foto contoh demo di `examples/` (`India_004065`, `India_007611`, split train) | Dipakai |
+| RDDC2024-ID (Endurance Challenge Indonesia) | MIT | https://github.com/endurancechallengeindonesia/RDDC2024-ID | Foto contoh demo di `examples/` (8 foto split train: `rddc_1060`, `rddc_2078`, `rddc_2956`, `rddc_3872`, `rddc_4668`, `rddc_4709`, `rddc_7051`, `rddc_7198`) | Dipakai untuk demo |
 
 ## Anotasi
 
