@@ -151,3 +151,12 @@ def test_show_photo_previews_upload_and_reports_bad_file(road_photo, tmp_path):
     fake.write_text("not an image")
     preview, message, _ = show_photo(str(fake))
     assert "v-empty" in preview and "bukan gambar" in message
+
+
+def test_search_warns_when_query_is_not_about_road_damage(road_photo, monkeypatch):
+    from src.predict import Detection
+
+    found = [Detection((1.0, 1.0, 9.0, 9.0), 0.42, "x")]
+    monkeypatch.setattr("app.predict", lambda *args: found)
+    _, status, _ = search(road_photo, "pesawat terbang", 0.3)
+    assert "tidak menyebut kerusakan jalan" in status
