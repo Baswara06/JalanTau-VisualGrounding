@@ -88,3 +88,17 @@ Alasan: belum ada rahasia atau nilai yang berbeda per lingkungan. Port dan host 
 sudah bisa diatur lewat variabel bawaan Gradio (`GRADIO_SERVER_PORT`,
 `GRADIO_SERVER_NAME`). `.env.example` ditambahkan saat benar-benar dibutuhkan, misalnya
 token Hugging Face untuk model yang aksesnya dibatasi.
+
+## 006. Grounding DINO tetap model aplikasi, ambang 0,30
+2026-12-15 · diusulkan
+
+Konteks: tiga model sudah dijalankan pada data yang sama, dan ambang aplikasi harus sama dengan
+ambang di laporan.
+
+Keputusan: model aplikasi tetap `IDEA-Research/grounding-dino-tiny` dengan
+`DEFAULT_SCORE_THRESHOLD = 0.3`.
+
+Alasan: di val (kalimat Inggris) Grounding DINO punya Overall tertinggi (12,4; Florence-2 10,6;
+OWLv2 10,1). Florence-2 tidak memberi skor, sehingga tidak bisa diberi ambang. τ = 0,30 adalah
+nilai terbesar yang tidak menurunkan Acc@0.5 val pada kalimat Inggris maupun Indonesia, dan
+membuat aplikasi menampilkan median 1 box, bukan puluhan. Rincian: docs/model-notes.md.

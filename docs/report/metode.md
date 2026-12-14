@@ -42,10 +42,12 @@ memakai pipeline yang sama (`src/predict.py`).
 Setiap kalimat diproses dengan langkah yang sama sebelum masuk ke model:
 
 1. **Normalisasi** (`src/prompts.py`): huruf kecil, spasi ganda dirapikan, maksimal 200 karakter.
-2. **Terjemahan istilah** (hanya berpengaruh pada kalimat bahasa Indonesia): istilah kerusakan yang
-   dikenal diganti padanan bahasa Inggris, misalnya "lubang" → "pothole" dan "retak buaya" →
-   "alligator crack". Kata lain dibiarkan. Langkah ini diperlukan karena text encoder Grounding DINO
-   adalah BERT-base berbahasa Inggris.
+2. **Terjemahan istilah** (hanya berpengaruh pada kalimat bahasa Indonesia): istilah kerusakan serta
+   frasa ukuran, jarak, dan posisi yang dikenal diganti padanan bahasa Inggris dan diurutkan ulang,
+   misalnya "lubang yang paling kiri" → "leftmost pothole" dan "retak kulit buaya di sisi kanan
+   gambar" → "alligator crack on the right side of the image". Kata lain dibiarkan. Langkah ini
+   diperlukan karena text encoder Grounding DINO adalah BERT-base berbahasa Inggris. Frasa disusun
+   dari kalimat train dan val.
 3. **Format Grounding DINO** (`to_grounding_dino_prompt`): kalimat diakhiri titik, sesuai format
    yang dipakai saat pelatihan model (frasa dipisah titik). Contoh: "the leftmost pothole" →
    "the leftmost pothole.".
@@ -56,22 +58,38 @@ posisi, jarak, dan ukuran ikut diproses model.
 ## 3.4 Skor dan ambang
 
 Skor sebuah box adalah kemiripan maksimum antara box itu dan token teks (*box threshold* pada
-Grounding DINO). Untuk evaluasi, semua box dengan skor ≥ 0,05 disimpan. Ambang final τ dipilih
-`evaluate.py --tune-on val` di split val, lalu dipakai apa adanya di split test dan di aplikasi.
-*Text threshold* tetap 0,25. Nilai ini hanya menentukan kata yang muncul di label box, tidak
-menentukan box mana yang dipilih. Box dipotong ke batas citra dan dikembalikan dalam piksel citra
-asli dengan format (x_min, y_min, x_max, y_max).
+Grounding DINO). Untuk evaluasi, semua box dengan skor ≥ 0,05 disimpan. Ambang dipilih dari sweep
+di split val (0,0 sampai 0,5). *Text threshold* tetap 0,25. Nilai ini hanya menentukan kata yang
+muncul di label box, tidak menentukan box mana yang dipilih. Box dipotong ke batas citra dan
+dikembalikan dalam piksel citra asli dengan format (x_min, y_min, x_max, y_max).
 
-τ terpilih: [konfirmasi dari `results/eval/summary.md` Raffa]. Pada pengecekan format yang dijalankan
-Lutfi dengan `evaluate.py` apa adanya, τ hasil tuning di val adalah 0,0 (Overall val 12,4%). Artinya,
-menaikkan ambang di val tidak menambah akurasi gabungan, sehingga semua box (skor ≥ 0,05) tetap
-dipakai.
+Ambang akhir **τ = 0,30**, dipakai sama di `predict()`, aplikasi, dan evaluasi. Di val, Overall
+kalimat Inggris seri (12,4%) untuk τ 0,0 sampai 0,35, sehingga Overall saja tidak menentukan nilai.
+Kami memilih nilai terbesar yang tidak menurunkan Acc@0.5 val pada kalimat Inggris (12,9%) maupun
+Indonesia (8,6%). Nilai itu membuat aplikasi menampilkan median 1 box per kalimat, sedangkan tanpa
+ambang median 54 box.
 
 ## 3.5 Model pembanding
 
-Sebagai pembanding dipakai **Florence-2-large** (`florence-community/Florence-2-large`, MIT), model
-vision-language yang mengeluarkan box sebagai teks. Kalimat diproses dengan langkah normalisasi dan
-terjemahan yang sama, lalu diberi task `<CAPTION_TO_PHRASE_GROUNDING>`. Task ini dipilih di split val
-dari dua kandidat (lihat `docs/model-notes.md`). Florence-2 tidak menghasilkan skor keyakinan, jadi
-setiap box diberi skor 1,0. Akibatnya ambang τ tidak berpengaruh, dan model tidak dapat menolak
-kalimat *absent*.
+Dua model dijalankan pada kalimat yang sama, dengan normalisasi dan terjemahan yang sama.
+
+- **Florence-2-large** (`florence-community/Florence-2-large`, MIT), model vision-language yang
+  mengeluarkan box sebagai teks, dengan task `<CAPTION_TO_PHRASE_GROUNDING>` (dipilih di val). Model
+  ini tidak menghasilkan skor, sehingga setiap box diberi skor 1,0 dan ambang tidak berpengaruh.
+- **OWLv2** (`google/owlv2-base-patch16-ensemble`, Apache-2.0), detektor open-vocabulary. Kalimat
+  utuh menjadi satu label teks, dan hanya 16 token pertama yang dibaca.
+
+Grounding DINO dipakai di aplikasi karena Overall val-nya tertinggi (12,4%; Florence-2 10,6%; OWLv2
+10,1%).
+
+## 3.6 Penanganan edge case dan batasan
+
+Input bukan gambar, deskripsi kosong atau terlalu panjang, dan gambar dengan sisi di bawah 32 px
+ditolak dengan pesan yang jelas. Tidak ada deteksi menghasilkan daftar kosong. Box selalu dipotong
+ke batas citra, dan semua box di atas ambang dikembalikan, diurutkan menurun menurut skor. Perilaku
+ini diuji di `tests/test_predict.py`. Uji dengan model asli menunjukkan dua batasan: foto yang blur
+menghasilkan box yang melebar, dan kalimat yang tidak relevan (misalnya "a red sports car" pada foto
+jalan) tetap mendapat box dengan skor tinggi, sehingga sistem tidak bisa diandalkan untuk menolak
+kalimat yang objeknya tidak ada.
+
+Angka akhir (Tabel 3): [diisi dari `evaluate.py` Raffa; GDINO dengan `--thr 0.3`].

@@ -204,3 +204,72 @@ absolut (17,9 vs 10,7, n = 28) tetapi kalah pada *class* (15,2 vs 27,3), *distan
    posisi dan ukuran hampir tidak dipahami kedua model (*rel_position* dan *size* ≤ 5,4%).
 7. Kalau zero-shot terlalu lemah untuk retak, pertimbangkan fine-tuning (misalnya di RDD2022) atau
    prompt yang lebih spesifik ("crack line on asphalt").
+
+## Revisi 15 Des: terjemahan, ambang, OWLv2, edge case
+
+Bagian ini menggantikan angka kalimat Indonesia dan ambang di bagian sebelumnya. Semua angka
+berasal dari `evaluate.py` Raffa yang dijalankan Lutfi; angka resmi laporan tetap dari Raffa.
+
+### Terjemahan istilah Indonesia
+
+`src/prompts.py` kini mengenal "retak kulit buaya" serta frasa ukuran, jarak, dan posisi (paling
+kiri/kanan, terbesar/terkecil, dekat/jauh dari kamera, sisi kiri/kanan, bagian tengah), dan
+memindahkannya ke urutan kata bahasa Inggris. Daftar frasanya disusun dari kalimat train dan val.
+Semua 1.481 `query_en` menghasilkan teks yang sama seperti sebelumnya, jadi hasil bahasa Inggris
+tidak berubah. Kalimat Indonesia di dataset dibuat dari template, sehingga kalimat bebas dari
+pengguna kemungkinan hanya diterjemahkan sebagian.
+
+| GDINO, `query_idn`, τ = 0,30 | Acc@0.25 | Acc@0.5 | mIoU | AnyHit@0.5 |
+|---|---|---|---|---|
+| val, sebelum | 7,2 | 4,3 | 6,1 | - |
+| val, sesudah | 18,2 | 8,6 | 12,6 | - |
+| test, sebelum | 7,8 | 3,7 | 6,2 | 4,1 |
+| test, sesudah | 15,7 | 8,8 | 12,4 | 16,1 |
+
+### Ambang τ = 0,30
+
+Sweep di val (GDINO):
+
+| τ | Acc@0.5 EN | Acc@0.5 ID | Overall EN | Median box per kalimat (EN) |
+|---|---|---|---|---|
+| 0,05 | 12,9 | 8,6 | 12,4 | 54 |
+| 0,25 | 12,9 | 8,6 | 12,4 | 2 |
+| 0,30 | 12,9 | 8,6 | 12,4 | 1 |
+| 0,35 | 12,0 | 8,6 | 12,4 | 1 |
+| 0,40 | 9,6 | 7,2 | 11,5 | 0 |
+
+Dipilih τ = 0,30: nilai terbesar di grid yang tidak menurunkan Acc@0.5 val pada kedua bahasa
+dibanding tanpa ambang, dengan tampilan aplikasi yang tetap terbaca. Ambang otomatis
+`evaluate.py` mengambil nilai terkecil saat Overall seri (0,0 untuk EN, 0,35 untuk ID), sehingga
+untuk GDINO evaluasi resmi perlu memakai `--thr 0.3`.
+
+Di test, τ = 0,30 memberi Acc@0.5 EN 11,5 (tanpa ambang: 13,4). Selisih ini tidak muncul di val.
+Ambang tidak diubah berdasarkan test.
+
+### Pembanding kedua: OWLv2
+
+`src/owlv2.py` memakai `google/owlv2-base-patch16-ensemble` (Apache-2.0). Kalimat utuh dipakai
+sebagai satu label; text encoder CLIP hanya membaca 16 token. Box disimpan dengan skor ≥ 0,01.
+
+| Model (EN) | τ (val) | Acc@0.5 val | Overall val | Acc@0.5 test [95% CI] | AnyHit@0.5 test | Latensi test |
+|---|---|---|---|---|---|---|
+| Grounding DINO tiny | 0,30 | 12,9 | 12,4 | 11,5 [7,6–15,6] | 14,3 | 503 ms |
+| Florence-2-large | tidak berlaku | 11,0 | 10,6 | 8,3 [4,8–12,1] | 10,1 | 768 ms |
+| OWLv2 base ensemble | 0,05 | 10,0 | 10,1 | 11,1 [6,6–16,0] | 30,4 | 660 ms |
+
+OWLv2 lebih baik daripada GDINO pada lubang (D40: 9,8 vs 3,7) dan box kecil (7,5 vs 3,0), tetapi
+jauh lebih lemah pada retak buaya (D20: 4,6 vs 13,8). CI ketiganya tumpang tindih.
+
+### Edge case (model asli, pothole_01, 1280×720)
+
+| Kasus | Hasil GDINO, τ = 0,30 |
+|---|---|
+| Diperkecil ke 64×48 | 1 box, hampir seluruh gambar |
+| Diperbesar ke 8000 px | 1 box, koordinat mengikuti ukuran input |
+| Kecerahan 15% | 1 box, di posisi yang sama dengan foto asli |
+| Blur radius 8 | 1 box, melebar ke hampir seluruh jalan |
+| 20×20 px | Ditolak: "Gambar terlalu kecil" |
+| "gajah terbang", "a red sports car" | Tetap ada box (skor tertinggi 0,46 dan 0,84) |
+
+Kalimat yang tidak relevan tidak bisa ditolak dengan ambang: skornya bisa lebih tinggi daripada
+skor box yang benar. Ini batasan sistem yang perlu disebut di laporan dan saat demo.
