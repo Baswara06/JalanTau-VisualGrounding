@@ -95,7 +95,6 @@ def step_html(number: int, title: str, hint: str = "") -> str:
 FOOTER_HTML = """
 <footer class="rg-footer">
   <span>© 2026 Herman Family · Prototipe tugas besar Visi Komputer</span>
-  <span>Hasil deteksi perlu diperiksa manual</span>
 </footer>
 """
 
