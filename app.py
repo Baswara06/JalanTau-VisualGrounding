@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import UnidentifiedImageError
 
 from src.predict import DEFAULT_SCORE_THRESHOLD, MODEL_ID, InferenceNotAvailableError, predict
+from src.prompts import mentions_road_damage
 from src.utils import NOT_AN_IMAGE_MESSAGE, downscale, load_image
 from ui import (
     ANALYSIS_EMPTY,
@@ -142,6 +143,19 @@ def search(
                 "Tidak ada temuan",
                 f"Tidak ada area yang cocok dengan deskripsi di atas ambang {score_threshold:.2f}. "
                 "Coba turunkan ambang atau ubah deskripsi.",
+                meta=timing,
+            ),
+            analysis,
+        )
+
+    if not mentions_road_damage(query):
+        return (
+            viewer(image, detections),
+            status_card(
+                "warning",
+                "Deskripsi tidak menyebut kerusakan jalan",
+                "Kotak di bawah kemungkinan bukan kerusakan. Coba sebutkan jenisnya, "
+                "misalnya lubang atau retak.",
                 meta=timing,
             ),
             analysis,
