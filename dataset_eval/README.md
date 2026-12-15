@@ -1,5 +1,10 @@
 # Road Damage Visual Grounding — Dataset & Evaluasi
 
+> **Catatan jalur di repo ini:** file `work/annotations.json`, `work/annotations_split.json`, `work/queries.json`, dan
+> `work/queries_manual_only.json` di bawah ada di `data/annotations/` (`annotations.json` di sana adalah
+> versi yang sudah di-split). Gambar tidak ikut di repo; arahkan `--images-root` ke folder data lokal.
+> Di Windows, set `PYTHONUTF8=1` sebelum menjalankan script supaya keluaran konsol tidak gagal.
+
 Bagian **Raffa** (Dataset & Evaluasi) untuk tubes Visi Komputer kelompok HERMAN FAMILY.
 Isinya pipeline untuk mengubah dataset deteksi kerusakan jalan menjadi dataset
 *visual grounding* (gambar + kalimat → box), plus script evaluasi untuk membandingkan model.
