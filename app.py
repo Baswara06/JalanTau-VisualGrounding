@@ -44,6 +44,25 @@ EXAMPLE_QUERIES = [
     "retak buaya",
 ]
 
+# Photo + sentence pairs that the final predict() localises correctly (IoU >= 0.5), from the
+# gallery test in docs/model-notes.md. Position and size sentences are only reliable on these
+# photos, so they are offered as pairs instead of free-standing sentence chips.
+DEMO_PAIRS = [
+    ("rddc_2956.jpg", "lubang terbesar"),
+    ("rddc_2956.jpg", "lubang yang paling dekat"),
+    ("rddc_4709.jpg", "lubang yang paling kanan"),
+    ("rddc_4709.jpg", "lubang terbesar"),
+]
+
+
+def find_demo_pairs(directory: Path = EXAMPLES_DIR) -> list[list[str]]:
+    """[photo path, sentence] rows of DEMO_PAIRS whose photo is present in the folder."""
+    return [
+        [str(directory / name), sentence]
+        for name, sentence in DEMO_PAIRS
+        if (directory / name).is_file()
+    ]
+
 
 def find_example_images(directory: Path = EXAMPLES_DIR) -> list[str]:
     """Paths of the demo photos in examples/, sorted by name; empty until photos are added."""
@@ -226,6 +245,13 @@ def build_app() -> gr.Blocks:
                     max_lines=3,
                 )
                 gr.Examples(examples=EXAMPLE_QUERIES, inputs=query_input, label="Contoh deskripsi")
+                demo_pairs = find_demo_pairs()
+                if demo_pairs:
+                    gr.Examples(
+                        examples=demo_pairs,
+                        inputs=[image_input, query_input],
+                        label="Contoh siap demo (foto + kalimat posisi/ukuran)",
+                    )
                 threshold_input = gr.Slider(
                     minimum=0.0,
                     maximum=1.0,
@@ -275,7 +301,7 @@ def build_app() -> gr.Blocks:
 # instead of following the operating system.
 HEAD_HTML = """
 <link rel="icon" href="/static/favicon.svg">
-<link rel="stylesheet" href="/static/workspace.css?v=28">
+<link rel="stylesheet" href="/static/workspace.css?v=29">
 <script src="/static/workspace.js?v=11" defer></script>
 <script>document.documentElement.lang = "id";</script>
 <style>
