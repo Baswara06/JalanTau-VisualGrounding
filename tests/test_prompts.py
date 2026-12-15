@@ -118,3 +118,25 @@ def test_mentions_road_damage_accepts_damage_queries(query):
 @pytest.mark.parametrize("query", ["pesawat terbang", "a red sports car", "mobil di jalan"])
 def test_mentions_road_damage_flags_unrelated_queries(query):
     assert not mentions_road_damage(query)
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("lubang yang tergenang air", "pothole filled with water"),
+        ("lubang berair", "pothole filled with water"),
+        ("lubang besar dalam", "large deep pothole"),
+        ("lubang dangkal", "shallow pothole"),
+        ("retak parah", "severe crack"),
+        ("retak rambut", "hairline crack"),
+        ("retak di tepi jalan", "crack at the road edge"),
+        ("lubang di tengah jalan", "pothole in the middle of the road"),
+    ],
+)
+def test_translate_terms_handles_attributes_and_road_locations(query, expected):
+    assert translate_terms(query) == expected
+
+
+def test_road_middle_phrase_still_selects_middle_relation():
+    assert spatial_relation(prepare_query("lubang di tengah jalan")) == "middle"
+
