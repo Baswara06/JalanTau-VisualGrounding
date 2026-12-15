@@ -35,3 +35,6 @@ flagged/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Galeri evaluasi besar, dibuat ulang oleh evaluate.py
+results/*/gallery/
