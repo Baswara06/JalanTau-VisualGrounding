@@ -9,6 +9,7 @@ from PIL import Image
 from app import (
     build_app,
     build_server,
+    find_demo_pairs,
     find_example_images,
     query_from_url,
     report_undecodable_uploads,
@@ -85,6 +86,17 @@ def test_find_example_images_lists_only_images_sorted(tmp_path):
 
 def test_find_example_images_handles_missing_folder(tmp_path):
     assert find_example_images(tmp_path / "missing") == []
+
+
+def test_find_demo_pairs_keeps_only_pairs_whose_photo_exists(tmp_path):
+    (tmp_path / "rddc_4709.jpg").write_bytes(b"")
+    pairs = find_demo_pairs(tmp_path)
+    assert [sentence for _, sentence in pairs] == ["lubang yang paling kanan", "lubang terbesar"]
+    assert all(Path(path).name == "rddc_4709.jpg" for path, _ in pairs)
+
+
+def test_find_demo_pairs_handles_missing_folder(tmp_path):
+    assert find_demo_pairs(tmp_path / "missing") == []
 
 
 def test_app_builds_with_and_without_example_images(monkeypatch, road_photo):
