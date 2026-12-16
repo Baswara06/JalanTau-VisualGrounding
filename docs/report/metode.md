@@ -1,7 +1,7 @@
 # Draf Bagian Metode (Lutfi)
 
-> Draf untuk digabung ke laporan. Isian `[...]` diisi setelah `evaluate.py` dijalankan pada
-> prediksi di `preds/`. Jangan mengisi angka sebelum hasilnya ada.
+> Draf untuk digabung ke laporan. Angka akhir berasal dari `evaluate.py` Raffa
+> (`docs/report/dataset-dan-evaluasi.md`).
 
 ## 3.1 Pemilihan model
 
@@ -100,5 +100,16 @@ dengan skor tinggi, sehingga ambang tidak bisa dipakai untuk menolaknya. Kalimat
 dideteksi dari teksnya (`mentions_road_damage()`), dan aplikasi memberi peringatan. Model juga
 tidak menolak kalimat yang objeknya tidak ada di foto.
 
-Angka akhir (Tabel 3): [diisi dari `evaluate.py` Raffa; Grounding DINO dari `gdino-v2_*.json`
-dengan `--thr 0.0`].
+Angka akhir (test, 223 kalimat, ambang dipilih di val; dihitung Raffa dengan `evaluate.py`,
+lihat Tabel 3 di `docs/report/dataset-dan-evaluasi.md`):
+
+| Model | Acc@0.25 | Acc@0.5 [CI 95%] | mIoU | AnyHit@0.5 | RejAcc |
+|---|---|---|---|---|---|
+| Grounding DINO tiny (prompt nama kelas + aturan posisi) | 23,0 | 15,2 [10,2-20,6] | 16,9 | 20,3 | 0,0 |
+| OWLv2 | 18,0 | 11,1 [6,6-16,0] | 13,5 | 30,4 | 0,0 |
+| Florence-2 | 16,6 | 8,3 [4,8-12,1] | 12,4 | 10,1 | 0,0 |
+
+Hasil kalimat Inggris dan Indonesia identik pada ke-223 kalimat. Penyebabnya, kalimat Indonesia
+diterjemahkan lebih dulu, lalu hanya nama kelas yang dikirim ke model. Ini tidak berarti model
+memahami bahasa Indonesia secara langsung. Tidak ada model yang menolak kalimat tentang kerusakan
+yang tidak ada (RejAcc 0,0).
