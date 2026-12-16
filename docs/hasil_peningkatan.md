@@ -104,6 +104,7 @@ grounding zero-shot. Untuk kalimat bebas, buktinya belum cukup.
 
 ## Keterbatasan
 
+- Split dipisah per citra, bukan per lokasi. Karena sebagian citra berasal dari rekaman jalan yang sama, beberapa citra val/test Indonesia punya kembaran lokasi di data latih: 6 dari 90 punya kemiripan kosinus fitur ResNet-18 di atas 0,75 dengan citra train (3 di atas 0,80). Skor model yang di-fine-tune bisa sedikit terlalu optimistis.
 - Test hanya 88 citra, satu seed, satu split. Kalimat absent hanya 6.
 - Val dipakai untuk memilih checkpoint, model, dan ambang, jadi angka val cenderung terlalu optimistis.
 - Kalimat template dibuat dengan aturan geometri yang mirip dengan aturan pemilihan box, sehingga kalimat posisi
