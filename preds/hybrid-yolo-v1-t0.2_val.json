@@ -1,0 +1,2211 @@
+[
+ {
+  "query_id": "img000004_q0",
+  "boxes": [
+   [
+    226.44,
+    469.13,
+    282.52,
+    545.54
+   ]
+  ],
+  "scores": [
+   0.2544
+  ],
+  "latency_ms": 21.2
+ },
+ {
+  "query_id": "img000004_q1",
+  "boxes": [
+   [
+    226.44,
+    469.13,
+    282.52,
+    545.54
+   ]
+  ],
+  "scores": [
+   0.2544
+  ],
+  "latency_ms": 21.2
+ },
+ {
+  "query_id": "img000004_q2",
+  "boxes": [
+   [
+    505.86,
+    506.75,
+    563.77,
+    560.44
+   ]
+  ],
+  "scores": [
+   0.2295
+  ],
+  "latency_ms": 21.2
+ },
+ {
+  "query_id": "img000008_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 20.0
+ },
+ {
+  "query_id": "img000017_q0",
+  "boxes": [
+   [
+    220.86,
+    572.53,
+    333.47,
+    720.0
+   ]
+  ],
+  "scores": [
+   0.2479
+  ],
+  "latency_ms": 21.5
+ },
+ {
+  "query_id": "img000017_q1",
+  "boxes": [
+   [
+    220.86,
+    572.53,
+    333.47,
+    720.0
+   ]
+  ],
+  "scores": [
+   0.2479
+  ],
+  "latency_ms": 21.5
+ },
+ {
+  "query_id": "img000017_q2",
+  "boxes": [
+   [
+    220.86,
+    572.53,
+    333.47,
+    720.0
+   ]
+  ],
+  "scores": [
+   0.2479
+  ],
+  "latency_ms": 21.5
+ },
+ {
+  "query_id": "img000021_q0",
+  "boxes": [
+   [
+    356.9,
+    410.15,
+    467.67,
+    458.3
+   ]
+  ],
+  "scores": [
+   0.4942
+  ],
+  "latency_ms": 20.1
+ },
+ {
+  "query_id": "img000021_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 20.1
+ },
+ {
+  "query_id": "img000021_q2",
+  "boxes": [
+   [
+    356.9,
+    410.15,
+    467.67,
+    458.3
+   ]
+  ],
+  "scores": [
+   0.4942
+  ],
+  "latency_ms": 20.1
+ },
+ {
+  "query_id": "img000023_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000023_q1",
+  "boxes": [
+   [
+    45.24,
+    495.48,
+    488.47,
+    640.43
+   ]
+  ],
+  "scores": [
+   0.2629
+  ],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000023_q2",
+  "boxes": [
+   [
+    489.65,
+    617.97,
+    514.1,
+    640.76
+   ]
+  ],
+  "scores": [
+   0.2118
+  ],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000026_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.3
+ },
+ {
+  "query_id": "img000026_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.3
+ },
+ {
+  "query_id": "img000030_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000030_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000030_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000038_q0",
+  "boxes": [
+   [
+    375.68,
+    521.49,
+    416.4,
+    556.16
+   ]
+  ],
+  "scores": [
+   0.3992
+  ],
+  "latency_ms": 21.2
+ },
+ {
+  "query_id": "img000038_q1",
+  "boxes": [
+   [
+    369.97,
+    454.34,
+    410.88,
+    473.11
+   ]
+  ],
+  "scores": [
+   0.4133
+  ],
+  "latency_ms": 21.2
+ },
+ {
+  "query_id": "img000038_q2",
+  "boxes": [
+   [
+    375.68,
+    521.49,
+    416.4,
+    556.16
+   ]
+  ],
+  "scores": [
+   0.3992
+  ],
+  "latency_ms": 21.2
+ },
+ {
+  "query_id": "img000047_q0",
+  "boxes": [
+   [
+    300.36,
+    592.57,
+    424.91,
+    634.94
+   ]
+  ],
+  "scores": [
+   0.5379
+  ],
+  "latency_ms": 19.4
+ },
+ {
+  "query_id": "img000047_q1",
+  "boxes": [
+   [
+    313.06,
+    637.31,
+    413.64,
+    692.15
+   ]
+  ],
+  "scores": [
+   0.5933
+  ],
+  "latency_ms": 19.4
+ },
+ {
+  "query_id": "img000048_q0",
+  "boxes": [
+   [
+    470.26,
+    494.52,
+    718.4,
+    631.83
+   ]
+  ],
+  "scores": [
+   0.3042
+  ],
+  "latency_ms": 19.0
+ },
+ {
+  "query_id": "img000048_q1",
+  "boxes": [
+   [
+    470.26,
+    494.52,
+    718.4,
+    631.83
+   ]
+  ],
+  "scores": [
+   0.3042
+  ],
+  "latency_ms": 19.0
+ },
+ {
+  "query_id": "img000048_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.0
+ },
+ {
+  "query_id": "img000057_q0",
+  "boxes": [
+   [
+    283.68,
+    481.23,
+    682.22,
+    720.0
+   ]
+  ],
+  "scores": [
+   0.2915
+  ],
+  "latency_ms": 20.5
+ },
+ {
+  "query_id": "img000061_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 22.8
+ },
+ {
+  "query_id": "img000061_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 22.8
+ },
+ {
+  "query_id": "img000061_q2",
+  "boxes": [
+   [
+    320.68,
+    230.74,
+    459.06,
+    325.86
+   ],
+   [
+    310.38,
+    181.78,
+    383.27,
+    221.35
+   ],
+   [
+    462.03,
+    360.11,
+    719.29,
+    720.0
+   ],
+   [
+    197.99,
+    27.29,
+    257.89,
+    67.09
+   ]
+  ],
+  "scores": [
+   0.5057,
+   0.4987,
+   0.2873,
+   0.2375
+  ],
+  "latency_ms": 22.8
+ },
+ {
+  "query_id": "img000061_q3",
+  "boxes": [
+   [
+    234.71,
+    472.76,
+    315.43,
+    720.0
+   ]
+  ],
+  "scores": [
+   0.291
+  ],
+  "latency_ms": 22.8
+ },
+ {
+  "query_id": "img000070_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.1
+ },
+ {
+  "query_id": "img000070_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.1
+ },
+ {
+  "query_id": "img000070_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.1
+ },
+ {
+  "query_id": "img000078_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.1
+ },
+ {
+  "query_id": "img000078_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.1
+ },
+ {
+  "query_id": "img000078_q2",
+  "boxes": [
+   [
+    3.9,
+    522.3,
+    335.93,
+    714.57
+   ],
+   [
+    285.65,
+    440.79,
+    417.69,
+    495.36
+   ],
+   [
+    134.96,
+    552.4,
+    331.82,
+    654.88
+   ]
+  ],
+  "scores": [
+   0.4108,
+   0.2901,
+   0.2698
+  ],
+  "latency_ms": 18.1
+ },
+ {
+  "query_id": "img000087_q0",
+  "boxes": [
+   [
+    479.29,
+    459.39,
+    609.48,
+    521.63
+   ]
+  ],
+  "scores": [
+   0.3584
+  ],
+  "latency_ms": 18.2
+ },
+ {
+  "query_id": "img000087_q1",
+  "boxes": [
+   [
+    479.29,
+    459.39,
+    609.48,
+    521.63
+   ]
+  ],
+  "scores": [
+   0.3584
+  ],
+  "latency_ms": 18.2
+ },
+ {
+  "query_id": "img000087_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.2
+ },
+ {
+  "query_id": "img000087_q3",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.2
+ },
+ {
+  "query_id": "img000094_q0",
+  "boxes": [
+   [
+    478.62,
+    508.43,
+    516.28,
+    535.29
+   ]
+  ],
+  "scores": [
+   0.2327
+  ],
+  "latency_ms": 19.1
+ },
+ {
+  "query_id": "img000095_q0",
+  "boxes": [
+   [
+    157.86,
+    491.24,
+    571.9,
+    673.54
+   ],
+   [
+    0.0,
+    513.37,
+    443.45,
+    718.31
+   ]
+  ],
+  "scores": [
+   0.4055,
+   0.3339
+  ],
+  "latency_ms": 20.9
+ },
+ {
+  "query_id": "img000102_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.4
+ },
+ {
+  "query_id": "img000102_q1",
+  "boxes": [
+   [
+    170.52,
+    483.07,
+    650.54,
+    675.38
+   ],
+   [
+    0.2,
+    483.72,
+    458.83,
+    714.04
+   ]
+  ],
+  "scores": [
+   0.4211,
+   0.2581
+  ],
+  "latency_ms": 17.4
+ },
+ {
+  "query_id": "img000104_q0",
+  "boxes": [
+   [
+    299.94,
+    550.37,
+    685.85,
+    694.94
+   ]
+  ],
+  "scores": [
+   0.2538
+  ],
+  "latency_ms": 16.7
+ },
+ {
+  "query_id": "img000105_q0",
+  "boxes": [
+   [
+    340.16,
+    548.03,
+    386.42,
+    580.91
+   ],
+   [
+    288.06,
+    607.95,
+    389.6,
+    667.39
+   ]
+  ],
+  "scores": [
+   0.5359,
+   0.3764
+  ],
+  "latency_ms": 18.6
+ },
+ {
+  "query_id": "img000109_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000109_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000109_q2",
+  "boxes": [
+   [
+    251.02,
+    543.44,
+    623.42,
+    720.0
+   ]
+  ],
+  "scores": [
+   0.4205
+  ],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000127_q0",
+  "boxes": [
+   [
+    361.43,
+    420.84,
+    405.96,
+    525.1
+   ]
+  ],
+  "scores": [
+   0.3387
+  ],
+  "latency_ms": 18.1
+ },
+ {
+  "query_id": "img000127_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.1
+ },
+ {
+  "query_id": "img000127_q2",
+  "boxes": [
+   [
+    361.43,
+    420.84,
+    405.96,
+    525.1
+   ]
+  ],
+  "scores": [
+   0.3387
+  ],
+  "latency_ms": 18.1
+ },
+ {
+  "query_id": "img000132_q0",
+  "boxes": [
+   [
+    320.11,
+    525.65,
+    460.58,
+    591.99
+   ]
+  ],
+  "scores": [
+   0.3048
+  ],
+  "latency_ms": 17.4
+ },
+ {
+  "query_id": "img000132_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.4
+ },
+ {
+  "query_id": "img000132_q2",
+  "boxes": [
+   [
+    320.11,
+    525.65,
+    460.58,
+    591.99
+   ]
+  ],
+  "scores": [
+   0.3048
+  ],
+  "latency_ms": 17.4
+ },
+ {
+  "query_id": "img000144_q0",
+  "boxes": [
+   [
+    0.0,
+    564.73,
+    434.0,
+    720.0
+   ],
+   [
+    86.33,
+    487.41,
+    556.69,
+    675.76
+   ]
+  ],
+  "scores": [
+   0.4395,
+   0.3924
+  ],
+  "latency_ms": 16.6
+ },
+ {
+  "query_id": "img000144_q1",
+  "boxes": [
+   [
+    329.82,
+    441.64,
+    391.94,
+    471.34
+   ]
+  ],
+  "scores": [
+   0.3133
+  ],
+  "latency_ms": 16.6
+ },
+ {
+  "query_id": "img000147_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.2
+ },
+ {
+  "query_id": "img000147_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.2
+ },
+ {
+  "query_id": "img000147_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.2
+ },
+ {
+  "query_id": "img000150_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.1
+ },
+ {
+  "query_id": "img000150_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.1
+ },
+ {
+  "query_id": "img000150_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.1
+ },
+ {
+  "query_id": "img000155_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.7
+ },
+ {
+  "query_id": "img000155_q1",
+  "boxes": [
+   [
+    264.73,
+    516.02,
+    707.35,
+    712.18
+   ]
+  ],
+  "scores": [
+   0.4902
+  ],
+  "latency_ms": 16.7
+ },
+ {
+  "query_id": "img000158_q0",
+  "boxes": [
+   [
+    245.39,
+    431.3,
+    334.13,
+    496.21
+   ]
+  ],
+  "scores": [
+   0.3157
+  ],
+  "latency_ms": 17.2
+ },
+ {
+  "query_id": "img000158_q1",
+  "boxes": [
+   [
+    245.39,
+    431.3,
+    334.13,
+    496.21
+   ]
+  ],
+  "scores": [
+   0.3157
+  ],
+  "latency_ms": 17.2
+ },
+ {
+  "query_id": "img000158_q2",
+  "boxes": [
+   [
+    245.39,
+    431.3,
+    334.13,
+    496.21
+   ]
+  ],
+  "scores": [
+   0.3157
+  ],
+  "latency_ms": 17.2
+ },
+ {
+  "query_id": "img000172_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 22.3
+ },
+ {
+  "query_id": "img000172_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 22.3
+ },
+ {
+  "query_id": "img000172_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 22.3
+ },
+ {
+  "query_id": "img000178_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.9
+ },
+ {
+  "query_id": "img000178_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.9
+ },
+ {
+  "query_id": "img000178_q2",
+  "boxes": [
+   [
+    267.21,
+    499.55,
+    720.0,
+    699.55
+   ]
+  ],
+  "scores": [
+   0.632
+  ],
+  "latency_ms": 17.9
+ },
+ {
+  "query_id": "img000194_q0",
+  "boxes": [
+   [
+    153.95,
+    521.87,
+    606.65,
+    697.19
+   ],
+   [
+    0.0,
+    532.54,
+    467.32,
+    720.0
+   ]
+  ],
+  "scores": [
+   0.3638,
+   0.3189
+  ],
+  "latency_ms": 19.2
+ },
+ {
+  "query_id": "img000196_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.8
+ },
+ {
+  "query_id": "img000196_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.8
+ },
+ {
+  "query_id": "img000196_q2",
+  "boxes": [
+   [
+    490.4,
+    374.21,
+    518.02,
+    391.38
+   ]
+  ],
+  "scores": [
+   0.4002
+  ],
+  "latency_ms": 17.8
+ },
+ {
+  "query_id": "img000198_q0",
+  "boxes": [
+   [
+    585.01,
+    503.39,
+    632.29,
+    530.95
+   ]
+  ],
+  "scores": [
+   0.3564
+  ],
+  "latency_ms": 17.1
+ },
+ {
+  "query_id": "img000198_q1",
+  "boxes": [
+   [
+    252.92,
+    459.53,
+    712.8,
+    676.28
+   ]
+  ],
+  "scores": [
+   0.2667
+  ],
+  "latency_ms": 17.1
+ },
+ {
+  "query_id": "img000198_q2",
+  "boxes": [
+   [
+    585.01,
+    503.39,
+    632.29,
+    530.95
+   ]
+  ],
+  "scores": [
+   0.3564
+  ],
+  "latency_ms": 17.1
+ },
+ {
+  "query_id": "img000198_q3",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.1
+ },
+ {
+  "query_id": "img000216_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.8
+ },
+ {
+  "query_id": "img000216_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.8
+ },
+ {
+  "query_id": "img000216_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.8
+ },
+ {
+  "query_id": "img000217_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.1
+ },
+ {
+  "query_id": "img000217_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.1
+ },
+ {
+  "query_id": "img000239_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000239_q1",
+  "boxes": [
+   [
+    341.25,
+    495.11,
+    416.17,
+    561.59
+   ]
+  ],
+  "scores": [
+   0.2674
+  ],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000239_q2",
+  "boxes": [
+   [
+    341.25,
+    495.11,
+    416.17,
+    561.59
+   ]
+  ],
+  "scores": [
+   0.2674
+  ],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000240_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.8
+ },
+ {
+  "query_id": "img000240_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.8
+ },
+ {
+  "query_id": "img000240_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.8
+ },
+ {
+  "query_id": "img000271_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.4
+ },
+ {
+  "query_id": "img000271_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.4
+ },
+ {
+  "query_id": "img000271_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.4
+ },
+ {
+  "query_id": "img000272_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.5
+ },
+ {
+  "query_id": "img000272_q1",
+  "boxes": [
+   [
+    319.3,
+    557.99,
+    424.15,
+    720.0
+   ]
+  ],
+  "scores": [
+   0.2935
+  ],
+  "latency_ms": 18.5
+ },
+ {
+  "query_id": "img000272_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.5
+ },
+ {
+  "query_id": "img000273_q0",
+  "boxes": [
+   [
+    108.51,
+    534.65,
+    437.75,
+    720.0
+   ]
+  ],
+  "scores": [
+   0.4779
+  ],
+  "latency_ms": 19.4
+ },
+ {
+  "query_id": "img000273_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.4
+ },
+ {
+  "query_id": "img000274_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.9
+ },
+ {
+  "query_id": "img000274_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.9
+ },
+ {
+  "query_id": "img000274_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.9
+ },
+ {
+  "query_id": "img000276_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.9
+ },
+ {
+  "query_id": "img000276_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.9
+ },
+ {
+  "query_id": "img000276_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.9
+ },
+ {
+  "query_id": "img000283_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.4
+ },
+ {
+  "query_id": "img000283_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.4
+ },
+ {
+  "query_id": "img000283_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.4
+ },
+ {
+  "query_id": "img000286_q0",
+  "boxes": [
+   [
+    243.76,
+    632.07,
+    629.62,
+    959.79
+   ]
+  ],
+  "scores": [
+   0.219
+  ],
+  "latency_ms": 15.2
+ },
+ {
+  "query_id": "img000305_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.4
+ },
+ {
+  "query_id": "img000305_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.4
+ },
+ {
+  "query_id": "img000305_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.4
+ },
+ {
+  "query_id": "img000318_q0",
+  "boxes": [
+   [
+    376.8,
+    282.54,
+    650.1,
+    419.2
+   ],
+   [
+    412.41,
+    294.75,
+    559.3,
+    375.64
+   ]
+  ],
+  "scores": [
+   0.3313,
+   0.2155
+  ],
+  "latency_ms": 15.3
+ },
+ {
+  "query_id": "img000323_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.1
+ },
+ {
+  "query_id": "img000323_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.1
+ },
+ {
+  "query_id": "img000323_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.1
+ },
+ {
+  "query_id": "img000327_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.2
+ },
+ {
+  "query_id": "img000327_q1",
+  "boxes": [
+   [
+    572.05,
+    555.08,
+    959.7,
+    932.0
+   ]
+  ],
+  "scores": [
+   0.201
+  ],
+  "latency_ms": 16.2
+ },
+ {
+  "query_id": "img000327_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.2
+ },
+ {
+  "query_id": "img000331_q0",
+  "boxes": [
+   [
+    525.17,
+    539.99,
+    640.0,
+    640.0
+   ]
+  ],
+  "scores": [
+   0.3388
+  ],
+  "latency_ms": 18.6
+ },
+ {
+  "query_id": "img000331_q1",
+  "boxes": [
+   [
+    525.17,
+    539.99,
+    640.0,
+    640.0
+   ]
+  ],
+  "scores": [
+   0.3388
+  ],
+  "latency_ms": 18.6
+ },
+ {
+  "query_id": "img000331_q2",
+  "boxes": [
+   [
+    525.17,
+    539.99,
+    640.0,
+    640.0
+   ]
+  ],
+  "scores": [
+   0.3388
+  ],
+  "latency_ms": 18.6
+ },
+ {
+  "query_id": "img000331_q3",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.6
+ },
+ {
+  "query_id": "img000338_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.5
+ },
+ {
+  "query_id": "img000338_q1",
+  "boxes": [
+   [
+    633.56,
+    278.93,
+    702.76,
+    312.15
+   ]
+  ],
+  "scores": [
+   0.2348
+  ],
+  "latency_ms": 18.5
+ },
+ {
+  "query_id": "img000338_q2",
+  "boxes": [
+   [
+    633.56,
+    278.93,
+    702.76,
+    312.15
+   ]
+  ],
+  "scores": [
+   0.2348
+  ],
+  "latency_ms": 18.5
+ },
+ {
+  "query_id": "img000340_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.0
+ },
+ {
+  "query_id": "img000340_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.0
+ },
+ {
+  "query_id": "img000340_q2",
+  "boxes": [
+   [
+    611.82,
+    528.63,
+    960.0,
+    960.0
+   ]
+  ],
+  "scores": [
+   0.2876
+  ],
+  "latency_ms": 16.0
+ },
+ {
+  "query_id": "img000351_q0",
+  "boxes": [
+   [
+    688.48,
+    506.97,
+    959.45,
+    960.0
+   ]
+  ],
+  "scores": [
+   0.3971
+  ],
+  "latency_ms": 16.3
+ },
+ {
+  "query_id": "img000351_q1",
+  "boxes": [
+   [
+    688.48,
+    506.97,
+    959.45,
+    960.0
+   ]
+  ],
+  "scores": [
+   0.3971
+  ],
+  "latency_ms": 16.3
+ },
+ {
+  "query_id": "img000351_q2",
+  "boxes": [
+   [
+    688.48,
+    506.97,
+    959.45,
+    960.0
+   ]
+  ],
+  "scores": [
+   0.3971
+  ],
+  "latency_ms": 16.3
+ },
+ {
+  "query_id": "img000351_q3",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.3
+ },
+ {
+  "query_id": "img000358_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.0
+ },
+ {
+  "query_id": "img000361_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 14.9
+ },
+ {
+  "query_id": "img000361_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 14.9
+ },
+ {
+  "query_id": "img000361_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 14.9
+ },
+ {
+  "query_id": "img000367_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.0
+ },
+ {
+  "query_id": "img000369_q0",
+  "boxes": [
+   [
+    270.22,
+    23.58,
+    339.18,
+    73.58
+   ]
+  ],
+  "scores": [
+   0.3921
+  ],
+  "latency_ms": 14.9
+ },
+ {
+  "query_id": "img000369_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 14.9
+ },
+ {
+  "query_id": "img000374_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.4
+ },
+ {
+  "query_id": "img000374_q1",
+  "boxes": [
+   [
+    261.1,
+    494.36,
+    384.51,
+    960.0
+   ]
+  ],
+  "scores": [
+   0.3272
+  ],
+  "latency_ms": 16.4
+ },
+ {
+  "query_id": "img000374_q2",
+  "boxes": [
+   [
+    261.1,
+    494.36,
+    384.51,
+    960.0
+   ]
+  ],
+  "scores": [
+   0.3272
+  ],
+  "latency_ms": 16.4
+ },
+ {
+  "query_id": "img000391_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 20.3
+ },
+ {
+  "query_id": "img000391_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 20.3
+ },
+ {
+  "query_id": "img000391_q2",
+  "boxes": [
+   [
+    68.98,
+    405.88,
+    107.55,
+    441.06
+   ]
+  ],
+  "scores": [
+   0.2554
+  ],
+  "latency_ms": 20.3
+ },
+ {
+  "query_id": "img000397_q0",
+  "boxes": [
+   [
+    1172.17,
+    122.67,
+    1382.02,
+    437.23
+   ]
+  ],
+  "scores": [
+   0.5532
+  ],
+  "latency_ms": 23.4
+ },
+ {
+  "query_id": "img000397_q1",
+  "boxes": [
+   [
+    1172.17,
+    122.67,
+    1382.02,
+    437.23
+   ]
+  ],
+  "scores": [
+   0.5532
+  ],
+  "latency_ms": 23.4
+ },
+ {
+  "query_id": "img000397_q2",
+  "boxes": [
+   [
+    1172.17,
+    122.67,
+    1382.02,
+    437.23
+   ]
+  ],
+  "scores": [
+   0.5532
+  ],
+  "latency_ms": 23.4
+ },
+ {
+  "query_id": "img000402_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 14.8
+ },
+ {
+  "query_id": "img000407_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.9
+ },
+ {
+  "query_id": "img000407_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.9
+ },
+ {
+  "query_id": "img000407_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.9
+ },
+ {
+  "query_id": "img000408_q0",
+  "boxes": [
+   [
+    441.73,
+    182.58,
+    491.29,
+    231.71
+   ]
+  ],
+  "scores": [
+   0.2526
+  ],
+  "latency_ms": 16.4
+ },
+ {
+  "query_id": "img000408_q1",
+  "boxes": [
+   [
+    441.73,
+    182.58,
+    491.29,
+    231.71
+   ]
+  ],
+  "scores": [
+   0.2526
+  ],
+  "latency_ms": 16.4
+ },
+ {
+  "query_id": "img000408_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.4
+ },
+ {
+  "query_id": "img000409_q0",
+  "boxes": [
+   [
+    646.6,
+    337.87,
+    756.59,
+    385.94
+   ]
+  ],
+  "scores": [
+   0.4845
+  ],
+  "latency_ms": 15.1
+ },
+ {
+  "query_id": "img000409_q1",
+  "boxes": [
+   [
+    414.3,
+    79.97,
+    588.36,
+    153.68
+   ]
+  ],
+  "scores": [
+   0.3449
+  ],
+  "latency_ms": 15.1
+ },
+ {
+  "query_id": "img000409_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.1
+ },
+ {
+  "query_id": "img000419_q0",
+  "boxes": [
+   [
+    0.0,
+    696.98,
+    177.31,
+    843.23
+   ]
+  ],
+  "scores": [
+   0.3318
+  ],
+  "latency_ms": 16.0
+ },
+ {
+  "query_id": "img000430_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.1
+ },
+ {
+  "query_id": "img000430_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.1
+ },
+ {
+  "query_id": "img000443_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.3
+ },
+ {
+  "query_id": "img000449_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.6
+ },
+ {
+  "query_id": "img000449_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.6
+ },
+ {
+  "query_id": "img000449_q2",
+  "boxes": [
+   [
+    461.59,
+    570.89,
+    933.94,
+    960.0
+   ]
+  ],
+  "scores": [
+   0.2537
+  ],
+  "latency_ms": 15.6
+ },
+ {
+  "query_id": "img000455_q0",
+  "boxes": [
+   [
+    498.19,
+    526.38,
+    960.0,
+    916.95
+   ]
+  ],
+  "scores": [
+   0.2416
+  ],
+  "latency_ms": 15.7
+ },
+ {
+  "query_id": "img000455_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.7
+ },
+ {
+  "query_id": "img000459_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 14.9
+ },
+ {
+  "query_id": "img000459_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 14.9
+ },
+ {
+  "query_id": "img000459_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 14.9
+ },
+ {
+  "query_id": "img000466_q0",
+  "boxes": [
+   [
+    707.36,
+    264.2,
+    814.84,
+    316.07
+   ]
+  ],
+  "scores": [
+   0.6387
+  ],
+  "latency_ms": 16.5
+ },
+ {
+  "query_id": "img000466_q1",
+  "boxes": [
+   [
+    346.18,
+    457.11,
+    468.4,
+    960.0
+   ]
+  ],
+  "scores": [
+   0.2517
+  ],
+  "latency_ms": 16.5
+ },
+ {
+  "query_id": "img000466_q2",
+  "boxes": [
+   [
+    369.79,
+    305.3,
+    960.0,
+    883.67
+   ]
+  ],
+  "scores": [
+   0.2123
+  ],
+  "latency_ms": 16.5
+ },
+ {
+  "query_id": "img000472_q0",
+  "boxes": [
+   [
+    515.21,
+    581.87,
+    960.0,
+    960.0
+   ]
+  ],
+  "scores": [
+   0.4528
+  ],
+  "latency_ms": 15.9
+ },
+ {
+  "query_id": "img000481_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.3
+ },
+ {
+  "query_id": "img000481_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.3
+ },
+ {
+  "query_id": "img000481_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.3
+ },
+ {
+  "query_id": "img000490_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.2
+ },
+ {
+  "query_id": "img000493_q0",
+  "boxes": [
+   [
+    406.76,
+    439.9,
+    874.66,
+    504.65
+   ]
+  ],
+  "scores": [
+   0.2689
+  ],
+  "latency_ms": 17.1
+ },
+ {
+  "query_id": "img000493_q1",
+  "boxes": [
+   [
+    431.71,
+    464.12,
+    541.88,
+    507.02
+   ]
+  ],
+  "scores": [
+   0.3708
+  ],
+  "latency_ms": 17.1
+ },
+ {
+  "query_id": "img000495_q0",
+  "boxes": [
+   [
+    304.88,
+    409.72,
+    406.81,
+    489.4
+   ]
+  ],
+  "scores": [
+   0.5508
+  ],
+  "latency_ms": 16.0
+ },
+ {
+  "query_id": "img000495_q1",
+  "boxes": [
+   [
+    304.88,
+    409.72,
+    406.81,
+    489.4
+   ]
+  ],
+  "scores": [
+   0.5508
+  ],
+  "latency_ms": 16.0
+ },
+ {
+  "query_id": "img000495_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.0
+ },
+ {
+  "query_id": "img000502_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 14.5
+ },
+ {
+  "query_id": "img000520_q0",
+  "boxes": [
+   [
+    185.76,
+    541.92,
+    294.32,
+    955.9
+   ],
+   [
+    241.73,
+    197.82,
+    355.22,
+    748.66
+   ],
+   [
+    626.68,
+    309.52,
+    873.06,
+    792.37
+   ]
+  ],
+  "scores": [
+   0.2586,
+   0.2458,
+   0.2166
+  ],
+  "latency_ms": 15.4
+ },
+ {
+  "query_id": "img000520_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 15.4
+ },
+ {
+  "query_id": "img000537_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.1
+ },
+ {
+  "query_id": "img000537_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.1
+ },
+ {
+  "query_id": "img000537_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.1
+ },
+ {
+  "query_id": "img000549_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 22.8
+ },
+ {
+  "query_id": "img000549_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 22.8
+ },
+ {
+  "query_id": "img000549_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 22.8
+ },
+ {
+  "query_id": "img000551_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 22.1
+ },
+ {
+  "query_id": "img000551_q1",
+  "boxes": [
+   [
+    1347.37,
+    0.0,
+    1475.16,
+    111.61
+   ]
+  ],
+  "scores": [
+   0.2361
+  ],
+  "latency_ms": 22.1
+ },
+ {
+  "query_id": "img000552_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.7
+ },
+ {
+  "query_id": "img000552_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.7
+ },
+ {
+  "query_id": "img000552_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 18.7
+ },
+ {
+  "query_id": "img000553_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.5
+ },
+ {
+  "query_id": "img000553_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.5
+ },
+ {
+  "query_id": "img000553_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.5
+ },
+ {
+  "query_id": "img000554_q0",
+  "boxes": [
+   [
+    680.51,
+    417.72,
+    798.44,
+    504.77
+   ]
+  ],
+  "scores": [
+   0.4311
+  ],
+  "latency_ms": 16.9
+ },
+ {
+  "query_id": "img000554_q1",
+  "boxes": [
+   [
+    680.51,
+    417.72,
+    798.44,
+    504.77
+   ]
+  ],
+  "scores": [
+   0.4311
+  ],
+  "latency_ms": 16.9
+ },
+ {
+  "query_id": "img000554_q2",
+  "boxes": [
+   [
+    638.53,
+    428.86,
+    871.71,
+    960.0
+   ]
+  ],
+  "scores": [
+   0.3102
+  ],
+  "latency_ms": 16.9
+ },
+ {
+  "query_id": "img000559_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.4
+ },
+ {
+  "query_id": "img000559_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.4
+ },
+ {
+  "query_id": "img000559_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 17.4
+ },
+ {
+  "query_id": "img000573_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.3
+ },
+ {
+  "query_id": "img000573_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.3
+ },
+ {
+  "query_id": "img000573_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 16.3
+ },
+ {
+  "query_id": "img000576_q0",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.6
+ },
+ {
+  "query_id": "img000576_q1",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.6
+ },
+ {
+  "query_id": "img000576_q2",
+  "boxes": [],
+  "scores": [],
+  "latency_ms": 19.6
+ },
+ {
+  "query_id": "img000581_q0",
+  "boxes": [
+   [
+    489.78,
+    548.05,
+    954.22,
+    960.0
+   ]
+  ],
+  "scores": [
+   0.4582
+  ],
+  "latency_ms": 18.3
+ },
+ {
+  "query_id": "img000581_q1",
+  "boxes": [
+   [
+    760.72,
+    819.54,
+    960.0,
+    867.59
+   ]
+  ],
+  "scores": [
+   0.2564
+  ],
+  "latency_ms": 18.3
+ }
+]
