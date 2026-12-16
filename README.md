@@ -190,6 +190,26 @@ Pencarian pertama memuat model dan lebih lama. Setelah itu satu pencarian butuh 
 detik di GPU dan sekitar 5 detik di CPU (lihat [Hasil evaluasi](#hasil-evaluasi-sementara)).
 Jalankan satu pencarian sebelum demo supaya model sudah termuat.
 
+### Model pilihan: YOLO hibrida (opsional)
+
+Secara bawaan aplikasi memakai Grounding DINO. Pada split test, YOLO11m hasil fine-tune dengan
+aturan posisi/ukuran yang sama (hibrida-fallback) mencapai Acc@0.5 26,7% [20,3-33,5], dibanding
+15,2% untuk Grounding DINO ([docs/hasil_peningkatan.md](docs/hasil_peningkatan.md)). Untuk
+memakainya:
+
+1. `pip install -r requirements-yolo.txt` (setelah PyTorch terpasang).
+2. Letakkan bobot hasil latih di `models/roadspot-yolo.pt`, atau arahkan dengan variabel
+   `ROADSPOT_YOLO_WEIGHTS`. Bobot tidak ada di repositori (`*.pt` diabaikan git).
+3. Jalankan `python app.py`. Dengan `ROADSPOT_BACKEND=auto` (bawaan), aplikasi memakai YOLO
+   kalau bobot dan ultralytics ada, selain itu Grounding DINO. Isi `ROADSPOT_BACKEND=dino` atau
+   `yolo-hybrid` untuk memaksa salah satunya. Nama model yang dipakai tampil di panel analisis.
+
+Catatan: detektor YOLO hanya mengenal empat kelas kerusakan, jadi deskripsi harus menyebut jenis
+kerusakannya (misalnya "lubang paling kiri"); deskripsi tanpa jenis kerusakan menghasilkan
+"Tidak ada temuan". Ambang bawaan 0,07 adalah hasil tuning di val. Skrip evaluasi tetap memanggil
+`src/predict.py` langsung, jadi hasilnya tidak bergantung pada pengaturan ini. Bobot yang
+dievaluasi di laporan adalah `yolo-v2`; cara membagikan bobot antar anggota belum diputuskan.
+
 Foto (`.jpg`, `.jpeg`, `.png`, `.webp`) di folder `examples/` otomatis muncul sebagai
 galeri **Contoh foto**, sehingga demo bisa berjalan tanpa upload. Galeri disembunyikan
 selama folder itu kosong. Foto contoh harus di bawah 500 KB dan lisensinya mengizinkan
@@ -321,7 +341,7 @@ Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 | [Florence-2-large](https://huggingface.co/florence-community/Florence-2-large) (Xiao dkk., 2024) | MIT | Model pembanding |
 | [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Tidak tercantum di halaman resminya; dipakai untuk keperluan akademik nonkomersial dan disitasi | 300 citra India untuk evaluasi; gambar tidak ada di repositori |
 | [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | 300 citra Indonesia untuk evaluasi dan pelatihan detektor pembanding; gambar tidak ada di repositori |
-| [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (YOLO11, bobot awal COCO) | AGPL-3.0 | Detektor terlatih sebagai pembanding tanpa bahasa (`scripts/run_yolo_predictions.py`); bobot hasil latih tidak di-commit |
+| [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (YOLO11, bobot awal COCO) | AGPL-3.0 | Detektor terlatih untuk pembanding (`scripts/run_yolo_predictions.py`) dan backend aplikasi opsional (`src/yolo_backend.py`); bobot hasil latih tidak di-commit |
 | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) | OFL-1.1 | Font, dimuat dari Google Fonts |
 | Foto contoh demo (`examples/rddc_*.jpg`) dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Galeri contoh foto di aplikasi |
 | Foto contoh demo (`examples/India_*.jpg`) dari [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Sama dengan baris RDD2022 di atas | Galeri contoh foto di aplikasi |
