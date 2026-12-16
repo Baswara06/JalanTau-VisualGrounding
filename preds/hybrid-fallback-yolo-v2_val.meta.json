@@ -1,0 +1,15 @@
+{
+ "model": "ultralytics-yolo (best.pt)",
+ "mode": "hybrid-fallback",
+ "split": "val",
+ "lang": "en",
+ "min_score": 0.01,
+ "select_thr": 0.07,
+ "imgsz": 960,
+ "n_queries": 218,
+ "latency_ms_mean": 830.1,
+ "latency_ms_median": 827.5,
+ "device": "cpu",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "created": "2026-12-16T03:25:57+00:00"
+}

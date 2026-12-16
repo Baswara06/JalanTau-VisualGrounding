@@ -1,0 +1,869 @@
+{
+ "root": "data",
+ "queries": [
+  {
+   "query_id": "img000562_m0_8",
+   "image_id": "img000562",
+   "file_name": "indonesia/images/rddc_8595.jpg",
+   "width": 960,
+   "height": 960,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D00",
+   "query_en": "the long crack along the left lane, next to the white car",
+   "query_idn": "retak memanjang di lajur kiri, di samping mobil putih",
+   "target_box_id": 0,
+   "bbox": [
+    104.4,
+    441.0,
+    307.9,
+    935.2
+   ],
+   "other_boxes": [
+    {
+     "label": "D20",
+     "bbox": [
+      274.2,
+      477.1,
+      391.6,
+      499.2
+     ]
+    },
+    {
+     "label": "D00",
+     "bbox": [
+      467.2,
+      571.3,
+      959.0,
+      942.2
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000562_m1_9",
+   "image_id": "img000562",
+   "file_name": "indonesia/images/rddc_8595.jpg",
+   "width": 960,
+   "height": 960,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D20",
+   "query_en": "the small cracked patch far ahead in the middle of the road",
+   "query_idn": "bagian retak kecil jauh di depan, di tengah jalan",
+   "target_box_id": 1,
+   "bbox": [
+    274.2,
+    477.1,
+    391.6,
+    499.2
+   ],
+   "other_boxes": [
+    {
+     "label": "D00",
+     "bbox": [
+      104.4,
+      441.0,
+      307.9,
+      935.2
+     ]
+    },
+    {
+     "label": "D00",
+     "bbox": [
+      467.2,
+      571.3,
+      959.0,
+      942.2
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000562_m2_10",
+   "image_id": "img000562",
+   "file_name": "indonesia/images/rddc_8595.jpg",
+   "width": 960,
+   "height": 960,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D00",
+   "query_en": "the crack at the right edge of the road, below the motorcyclist",
+   "query_idn": "retakan di tepi kanan jalan, di bawah pengendara motor",
+   "target_box_id": 2,
+   "bbox": [
+    467.2,
+    571.3,
+    959.0,
+    942.2
+   ],
+   "other_boxes": [
+    {
+     "label": "D00",
+     "bbox": [
+      104.4,
+      441.0,
+      307.9,
+      935.2
+     ]
+    },
+    {
+     "label": "D20",
+     "bbox": [
+      274.2,
+      477.1,
+      391.6,
+      499.2
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000332_m0_14",
+   "image_id": "img000332",
+   "file_name": "indonesia/images/rddc_222.jpg",
+   "width": 960,
+   "height": 960,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D40",
+   "query_en": "the small pothole in the distance, just left of the white van",
+   "query_idn": "lubang kecil di kejauhan, di kiri mobil van putih",
+   "target_box_id": 0,
+   "bbox": [
+    490.6,
+    418.9,
+    555.0,
+    451.1
+   ],
+   "other_boxes": [
+    {
+     "label": "D10",
+     "bbox": [
+      525.0,
+      410.0,
+      573.9,
+      422.2
+     ]
+    },
+    {
+     "label": "D40",
+     "bbox": [
+      0.0,
+      471.1,
+      513.9,
+      583.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000332_m2_16",
+   "image_id": "img000332",
+   "file_name": "indonesia/images/rddc_222.jpg",
+   "width": 960,
+   "height": 960,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D40",
+   "query_en": "the large water-filled pothole on the left, closest to the camera",
+   "query_idn": "lubang besar berisi air di sisi kiri, paling dekat dengan kamera",
+   "target_box_id": 2,
+   "bbox": [
+    0.0,
+    471.1,
+    513.9,
+    583.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D40",
+     "bbox": [
+      490.6,
+      418.9,
+      555.0,
+      451.1
+     ]
+    },
+    {
+     "label": "D10",
+     "bbox": [
+      525.0,
+      410.0,
+      573.9,
+      422.2
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000281_m0_17",
+   "image_id": "img000281",
+   "file_name": "india/India_009864.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D40",
+   "query_en": "the small pothole on the right side of the road, near the curb",
+   "query_idn": "lubang kecil di sisi kanan jalan, dekat trotoar",
+   "target_box_id": 0,
+   "bbox": [
+    414.0,
+    519.0,
+    456.0,
+    540.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D20",
+     "bbox": [
+      1.0,
+      481.0,
+      602.0,
+      650.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000281_m1_18",
+   "image_id": "img000281",
+   "file_name": "india/India_009864.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D20",
+   "query_en": "the wide cracked patch of asphalt across the road in front of the car",
+   "query_idn": "bagian aspal retak yang lebar di depan mobil",
+   "target_box_id": 1,
+   "bbox": [
+    1.0,
+    481.0,
+    602.0,
+    650.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D40",
+     "bbox": [
+      414.0,
+      519.0,
+      456.0,
+      540.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000267_m0_57",
+   "image_id": "img000267",
+   "file_name": "india/India_009337.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D10",
+   "query_en": "the thin crack running across the road beside the sandy shoulder",
+   "query_idn": "retakan tipis melintang di jalan, di sebelah bahu jalan berpasir",
+   "target_box_id": 0,
+   "bbox": [
+    336.0,
+    361.0,
+    584.0,
+    397.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D40",
+     "bbox": [
+      548.0,
+      308.0,
+      712.0,
+      421.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000267_m1_58",
+   "image_id": "img000267",
+   "file_name": "india/India_009337.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D40",
+   "query_en": "the broken sandy patch on the right, next to the white car",
+   "query_idn": "bagian rusak berpasir di sisi kanan, di samping mobil putih",
+   "target_box_id": 1,
+   "bbox": [
+    548.0,
+    308.0,
+    712.0,
+    421.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D10",
+     "bbox": [
+      336.0,
+      361.0,
+      584.0,
+      397.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000321_m0_64",
+   "image_id": "img000321",
+   "file_name": "indonesia/images/rddc_1891.png",
+   "width": 960,
+   "height": 960,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D10",
+   "query_en": "the long crack across the road at the bottom, in front of the mirror",
+   "query_idn": "retakan panjang melintang di bagian bawah, di depan kaca spion",
+   "target_box_id": 0,
+   "bbox": [
+    2.6,
+    696.9,
+    959.0,
+    919.5
+   ],
+   "other_boxes": [
+    {
+     "label": "D00",
+     "bbox": [
+      655.8,
+      508.2,
+      907.4,
+      630.8
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000321_m1_65",
+   "image_id": "img000321",
+   "file_name": "indonesia/images/rddc_1891.png",
+   "width": 960,
+   "height": 960,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D00",
+   "query_en": "the crack on the right side of the road, behind the motorbike",
+   "query_idn": "retakan di sisi kanan jalan, di belakang motor",
+   "target_box_id": 1,
+   "bbox": [
+    655.8,
+    508.2,
+    907.4,
+    630.8
+   ],
+   "other_boxes": [
+    {
+     "label": "D10",
+     "bbox": [
+      2.6,
+      696.9,
+      959.0,
+      919.5
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000501_m0_74",
+   "image_id": "img000501",
+   "file_name": "indonesia/images/rddc_6935.jpg",
+   "width": 960,
+   "height": 960,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D40",
+   "query_en": "the nearer small pothole at the left edge of the road, close to the grass",
+   "query_idn": "lubang kecil yang lebih dekat di tepi kiri jalan, dekat rumput",
+   "target_box_id": 0,
+   "bbox": [
+    130.6,
+    691.1,
+    166.1,
+    717.8
+   ],
+   "other_boxes": [
+    {
+     "label": "D40",
+     "bbox": [
+      215.0,
+      566.7,
+      249.4,
+      590.0
+     ]
+    },
+    {
+     "label": "D00",
+     "bbox": [
+      341.7,
+      531.1,
+      908.1,
+      959.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000501_m1_75",
+   "image_id": "img000501",
+   "file_name": "indonesia/images/rddc_6935.jpg",
+   "width": 960,
+   "height": 960,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D40",
+   "query_en": "the farther small pothole at the left edge, beside the university billboard",
+   "query_idn": "lubang kecil yang lebih jauh di tepi kiri, di dekat baliho universitas",
+   "target_box_id": 1,
+   "bbox": [
+    215.0,
+    566.7,
+    249.4,
+    590.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D40",
+     "bbox": [
+      130.6,
+      691.1,
+      166.1,
+      717.8
+     ]
+    },
+    {
+     "label": "D00",
+     "bbox": [
+      341.7,
+      531.1,
+      908.1,
+      959.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000501_m2_76",
+   "image_id": "img000501",
+   "file_name": "indonesia/images/rddc_6935.jpg",
+   "width": 960,
+   "height": 960,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D00",
+   "query_en": "the long diagonal crack between concrete slabs in the middle of the road",
+   "query_idn": "retakan diagonal panjang di antara pelat beton di tengah jalan",
+   "target_box_id": 2,
+   "bbox": [
+    341.7,
+    531.1,
+    908.1,
+    959.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D40",
+     "bbox": [
+      130.6,
+      691.1,
+      166.1,
+      717.8
+     ]
+    },
+    {
+     "label": "D40",
+     "bbox": [
+      215.0,
+      566.7,
+      249.4,
+      590.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000076_m0_106",
+   "image_id": "img000076",
+   "file_name": "india/India_002352.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D00",
+   "query_en": "the narrow crack inside the damaged area, near the parked cars on the right",
+   "query_idn": "retakan sempit di dalam area rusak, dekat mobil parkir di kanan",
+   "target_box_id": 0,
+   "bbox": [
+    457.0,
+    586.0,
+    546.0,
+    716.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D20",
+     "bbox": [
+      210.0,
+      525.0,
+      661.0,
+      711.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000076_m1_107",
+   "image_id": "img000076",
+   "file_name": "india/India_002352.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D20",
+   "query_en": "the wide damaged area of asphalt covering the road ahead",
+   "query_idn": "area aspal rusak yang lebar di jalan depan",
+   "target_box_id": 1,
+   "bbox": [
+    210.0,
+    525.0,
+    661.0,
+    711.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D00",
+     "bbox": [
+      457.0,
+      586.0,
+      546.0,
+      716.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000513_m0_109",
+   "image_id": "img000513",
+   "file_name": "indonesia/images/rddc_7175.jpg",
+   "width": 640,
+   "height": 640,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D40",
+   "query_en": "the pothole with dark puddles on the right, below the blue vehicle",
+   "query_idn": "lubang dengan genangan gelap di sisi kanan, di bawah kendaraan biru",
+   "target_box_id": 0,
+   "bbox": [
+    387.0,
+    276.3,
+    639.0,
+    466.9
+   ],
+   "other_boxes": [
+    {
+     "label": "D20",
+     "bbox": [
+      47.0,
+      309.6,
+      317.4,
+      492.6
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000513_m1_110",
+   "image_id": "img000513",
+   "file_name": "indonesia/images/rddc_7175.jpg",
+   "width": 640,
+   "height": 640,
+   "source": "indonesia",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D20",
+   "query_en": "the rough crumbling surface on the left side of the frame",
+   "query_idn": "permukaan jalan retak dan rapuh di sisi kiri gambar",
+   "target_box_id": 1,
+   "bbox": [
+    47.0,
+    309.6,
+    317.4,
+    492.6
+   ],
+   "other_boxes": [
+    {
+     "label": "D40",
+     "bbox": [
+      387.0,
+      276.3,
+      639.0,
+      466.9
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000108_m0_168",
+   "image_id": "img000108",
+   "file_name": "india/India_003686.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D20",
+   "query_en": "the worn damaged asphalt left of the lane marking, in front of the truck",
+   "query_idn": "aspal rusak di kiri marka jalan, di depan truk",
+   "target_box_id": 0,
+   "bbox": [
+    225.0,
+    514.0,
+    313.0,
+    595.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D40",
+     "bbox": [
+      429.0,
+      480.0,
+      509.0,
+      522.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000108_m1_169",
+   "image_id": "img000108",
+   "file_name": "india/India_003686.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D40",
+   "query_en": "the dark pothole on the right side of the lane, near the roadside bushes",
+   "query_idn": "lubang gelap di sisi kanan jalur, dekat semak pinggir jalan",
+   "target_box_id": 1,
+   "bbox": [
+    429.0,
+    480.0,
+    509.0,
+    522.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D20",
+     "bbox": [
+      225.0,
+      514.0,
+      313.0,
+      595.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000080_m0_181",
+   "image_id": "img000080",
+   "file_name": "india/India_002700.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D00",
+   "query_en": "the long crack on the left side of the road, near the grass",
+   "query_idn": "retak memanjang di sisi kiri jalan, dekat rumput",
+   "target_box_id": 0,
+   "bbox": [
+    149.0,
+    292.0,
+    250.0,
+    638.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D20",
+     "bbox": [
+      361.0,
+      341.0,
+      553.0,
+      611.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000080_m1_182",
+   "image_id": "img000080",
+   "file_name": "india/India_002700.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D20",
+   "query_en": "the cracked patch in the middle of the road, right of center",
+   "query_idn": "bagian retak di tengah jalan, agak ke kanan",
+   "target_box_id": 1,
+   "bbox": [
+    361.0,
+    341.0,
+    553.0,
+    611.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D00",
+     "bbox": [
+      149.0,
+      292.0,
+      250.0,
+      638.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000022_m0_183",
+   "image_id": "img000022",
+   "file_name": "india/India_000628.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D20",
+   "query_en": "the large damaged area on the road next to the white edge line",
+   "query_idn": "area jalan rusak yang luas di samping garis putih tepi jalan",
+   "target_box_id": 0,
+   "bbox": [
+    217.0,
+    526.0,
+    571.0,
+    706.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D40",
+     "bbox": [
+      334.0,
+      561.0,
+      387.0,
+      601.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  },
+  {
+   "query_id": "img000022_m1_184",
+   "image_id": "img000022",
+   "file_name": "india/India_000628.jpg",
+   "width": 720,
+   "height": 720,
+   "source": "india",
+   "split": "test",
+   "query_type": "manual",
+   "label": "D40",
+   "query_en": "the small dark pothole just right of the white line",
+   "query_idn": "lubang kecil gelap tepat di kanan garis putih",
+   "target_box_id": 1,
+   "bbox": [
+    334.0,
+    561.0,
+    387.0,
+    601.0
+   ],
+   "other_boxes": [
+    {
+     "label": "D20",
+     "bbox": [
+      217.0,
+      526.0,
+      571.0,
+      706.0
+     ]
+    }
+   ],
+   "origin": "manual",
+   "annotator": "Raffa"
+  }
+ ]
+}
