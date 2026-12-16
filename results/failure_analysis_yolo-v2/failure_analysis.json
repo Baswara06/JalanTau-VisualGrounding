@@ -1,0 +1,131 @@
+{
+  "yolo-v2": {
+    "ALL": {
+      "n": 217,
+      "nopred": 7,
+      "full": 0,
+      "tiny": 17,
+      "wrap": 28,
+      "median_area_pct": 5.769929253472223
+    },
+    "D00": {
+      "n": 48,
+      "nopred": 2,
+      "full": 0,
+      "tiny": 0,
+      "wrap": 7,
+      "median_area_pct": 6.09810381944444
+    },
+    "D10": {
+      "n": 22,
+      "nopred": 0,
+      "full": 0,
+      "tiny": 3,
+      "wrap": 2,
+      "median_area_pct": 1.516196744791665
+    },
+    "D20": {
+      "n": 65,
+      "nopred": 0,
+      "full": 0,
+      "tiny": 0,
+      "wrap": 9,
+      "median_area_pct": 15.774756307870375
+    },
+    "D40": {
+      "n": 82,
+      "nopred": 5,
+      "full": 0,
+      "tiny": 14,
+      "wrap": 10,
+      "median_area_pct": 1.2614494791666662
+    },
+    "absent_false_alarm": 6
+  },
+  "hybrid-yolo-v2": {
+    "ALL": {
+      "n": 217,
+      "nopred": 66,
+      "full": 0,
+      "tiny": 9,
+      "wrap": 23,
+      "median_area_pct": 8.371904600694448
+    },
+    "D00": {
+      "n": 48,
+      "nopred": 16,
+      "full": 0,
+      "tiny": 0,
+      "wrap": 5,
+      "median_area_pct": 8.856845703125
+    },
+    "D10": {
+      "n": 22,
+      "nopred": 5,
+      "full": 0,
+      "tiny": 1,
+      "wrap": 1,
+      "median_area_pct": 1.516196744791665
+    },
+    "D20": {
+      "n": 65,
+      "nopred": 12,
+      "full": 0,
+      "tiny": 0,
+      "wrap": 8,
+      "median_area_pct": 14.35354931640625
+    },
+    "D40": {
+      "n": 82,
+      "nopred": 33,
+      "full": 0,
+      "tiny": 8,
+      "wrap": 9,
+      "median_area_pct": 1.2403989583333341
+    },
+    "absent_false_alarm": 2
+  },
+  "gdino-v2": {
+    "ALL": {
+      "n": 217,
+      "nopred": 0,
+      "full": 16,
+      "tiny": 10,
+      "wrap": 47,
+      "median_area_pct": 12.040598524305556
+    },
+    "D00": {
+      "n": 48,
+      "nopred": 0,
+      "full": 3,
+      "tiny": 2,
+      "wrap": 13,
+      "median_area_pct": 12.040598524305556
+    },
+    "D10": {
+      "n": 22,
+      "nopred": 0,
+      "full": 1,
+      "tiny": 1,
+      "wrap": 7,
+      "median_area_pct": 20.69376711154513
+    },
+    "D20": {
+      "n": 65,
+      "nopred": 0,
+      "full": 9,
+      "tiny": 1,
+      "wrap": 7,
+      "median_area_pct": 11.894347839506175
+    },
+    "D40": {
+      "n": 82,
+      "nopred": 0,
+      "full": 3,
+      "tiny": 6,
+      "wrap": 20,
+      "median_area_pct": 11.988906591796875
+    },
+    "absent_false_alarm": 6
+  }
+}
