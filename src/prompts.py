@@ -16,6 +16,7 @@ TERM_MAP: dict[str, str] = {
     "retak melintang": "transverse crack",
     "retak kulit buaya": "alligator crack",
     "retak buaya": "alligator crack",
+    "retak rambut": "hairline crack",
     "jalan berlubang": "pothole",
     "lubang": "pothole",
     "retak": "crack",
@@ -28,6 +29,14 @@ _TERM_PATTERN = re.compile(
 # Applied after TERM_MAP, so damage names are already English. Indonesian puts the
 # describing words after the noun, so most rules also move them to the English position.
 _NOUN = r"\b((?:(?:longitudinal|transverse|alligator) )?crack|pothole)"
+_MODIFIERS = {
+    "dalam": "deep",
+    "dangkal": "shallow",
+    "lebar": "wide",
+    "sempit": "narrow",
+    "parah": "severe",
+    "ringan": "minor",
+}
 _PHRASE_RULES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(pattern), replacement)
     for pattern, replacement in (
@@ -44,11 +53,19 @@ _PHRASE_RULES: list[tuple[re.Pattern[str], str]] = [
         # Plain size words.
         (_NOUN + r" (?:yang )?besar\b", r"large \1"),
         (_NOUN + r" (?:yang )?kecil\b", r"small \1"),
+        # Other describing words after the noun: "pothole dalam" -> "deep pothole".
+        *(
+            (_NOUN + rf" (?:yang )?{word}\b", rf"{english} \1")
+            for word, english in _MODIFIERS.items()
+        ),
+        (r"\b(?:yang )?(?:tergenang(?: air)?|berair)\b", "filled with water"),
         # Location.
         (r"\bdi (?:sisi|sebelah) kiri gambar\b", "on the left side of the image"),
         (r"\bdi (?:sisi|sebelah) kanan gambar\b", "on the right side of the image"),
         (r"\bdi (?:sisi|sebelah) kiri\b", "on the left side"),
         (r"\bdi (?:sisi|sebelah) kanan\b", "on the right side"),
+        (r"\bdi tengah jalan\b", "in the middle of the road"),
+        (r"\bdi tepi jalan\b", "at the road edge"),
         (r"\bdi (?:bagian )?tengah gambar\b", "in the middle of the image"),
         (r"\bdi (?:bagian )?tengah\b", "in the middle"),
         (r"\bdi lajur kiri\b", "in the left lane"),
