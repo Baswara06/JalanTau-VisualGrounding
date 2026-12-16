@@ -210,8 +210,9 @@ Jalankan ketiganya sebelum membuka pull request.
 Setiap sampel adalah satu pasangan (foto, kalimat) dengan satu kotak ground truth. Split
 dibuat per citra (70/15/15, seed 42), dengan 218 kalimat di val dan 223 kalimat di test.
 Prediksinya adalah kotak dengan skor tertinggi. Model dipakai zero-shot tanpa fine-tuning,
-dan ambang dipilih di val sebelum test dijalankan. Angka di bawah adalah pengecekan dengan
-skrip evaluasi; **angka resmi untuk laporan dijalankan ulang oleh Raffa**.
+dan ambang dipilih di val sebelum test dijalankan. Angka di bawah sudah dijalankan ulang oleh Raffa dan hasilnya sama
+([rincian](docs/report/dataset-dan-evaluasi.md)). Detektor YOLO yang dilatih di split train mencapai
+26,7% sebagai pembanding, tetapi belum dipakai di aplikasi ([rincian](docs/hasil_peningkatan.md)).
 
 | Model | Ambang (val) | Acc@0.5 test [95% CI] | mIoU | AnyHit@0.5 | RejAcc |
 |---|---|---|---|---|---|
@@ -260,8 +261,7 @@ python scripts/run_predictions.py --queries work/queries.json --split test --lan
 
 Setiap run menulis `<out>.meta.json` berisi model, perangkat, ambang, dan ringkasan latensi
 supaya angka di laporan bisa ditelusuri. Fungsi metrik ada di `src/evaluate.py`. Berkas
-anotasi (`annotations.json`, `queries.json`) dan skrip evaluasi lengkap dikelola oleh Raffa dan
-belum ada di repositori ini.
+anotasi ada di `data/annotations/` dan skrip evaluasi lengkap di `dataset_eval/`.
 
 ## Status implementasi
 
@@ -276,8 +276,8 @@ belum ada di repositori ini.
 | Model pembanding Florence-2 dan OWLv2 | Selesai (`src/florence2.py`, `src/owlv2.py`) |
 | Fungsi metrik (IoU, Acc@IoU, mean IoU) | Selesai dan teruji |
 | Prediksi split val dan test | Selesai (`scripts/run_predictions.py`) |
-| Angka evaluasi resmi untuk laporan | Menunggu hasil dari Raffa |
-| Dataset dan anotasi | RDD2022 (300 citra India), split 408/87/88; berkas anotasi belum ada di repositori |
+| Angka evaluasi resmi untuk laporan | Selesai ([docs/report/dataset-dan-evaluasi.md](docs/report/dataset-dan-evaluasi.md)) |
+| Dataset dan anotasi | 583 citra (283 RDD2022 India, 300 RDDC2024-ID), split 408/87/88; anotasi di `data/annotations/` |
 | Hosting online (Hugging Face Spaces) | Tidak dipakai; demo dijalankan lokal, lihat [keputusan 002](docs/decisions.md) |
 | Laporan teknis | Dalam penyusunan; draf Metode ada di [docs/report/metode.md](docs/report/metode.md) |
 
