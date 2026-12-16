@@ -210,7 +210,7 @@ kerusakannya (misalnya "lubang paling kiri"); deskripsi tanpa jenis kerusakan me
 `src/predict.py` langsung, jadi hasilnya tidak bergantung pada pengaturan ini. Bobot yang
 dievaluasi di laporan adalah `yolo-v3` (dilatih pada 5.256 baris data latih, lihat
 [data/README.md](data/README.md)). Bobot dibagikan lewat GitHub Release; SHA256 berkas yang dievaluasi:
-`3a4e75e681106d4049df6c092dd42b6838514f026232cc6e420b5ca4a8546112` (tautan Release menyusul).
+`3a4e75e681106d4049df6c092dd42b6838514f026232cc6e420b5ca4a8546112` ([unduh `roadspot-yolo.pt`](https://github.com/Baswara06/JalanTau-VisualGrounding/releases/download/yolo-v3/roadspot-yolo.pt)).
 Ambang bawaan 0,03 berasal dari tuning di val (`results/eval_val_yolo-v3/`), bukan dari test.
 
 Foto (`.jpg`, `.jpeg`, `.png`, `.webp`) di folder `examples/` otomatis muncul sebagai
