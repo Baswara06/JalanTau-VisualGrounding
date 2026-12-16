@@ -1,133 +1,128 @@
-# Hasil peningkatan akurasi: detektor terlatih sebagai pembanding
+# Hasil peningkatan akurasi: detektor terlatih + aturan posisi
 
-Penanggung jawab: Achmad Raffa Adhiyaksa. Semua angka dari `dataset_eval/scripts/evaluate.py`
-(`results/eval_test_yolo-v2/summary.md`, `results/eval_val_yolo-v*/summary.md`). Pelatihan hanya memakai citra
-split train (408 citra; tidak ada citra val atau test di data latih, dicek lewat daftar nama file). Ambang dan
-pemilihan model dilakukan di val. Test dijalankan **satu kali** untuk konfigurasi yang dipilih di val.
+Penanggung jawab: Achmad Raffa Adhiyaksa. Angka berasal dari `dataset_eval/scripts/evaluate.py`:
+`results/eval_val_hybrid-fallback/`, `results/eval_test_final/`, dan `results/eval_manual/`.
 
 ## Ringkasan
 
-Detektor YOLO yang dilatih di data jalan rusak mencapai Acc@0.5 test **21,7%** (CI 15,7-27,5), dibanding **15,2%**
-(CI 10,2-20,6) untuk Grounding DINO zero-shot. Selisihnya 6,5 poin, dengan interval kepercayaan berpasangan per
-citra 0,0 sampai 12,9: arahnya konsisten, tetapi bukti statistiknya batas, bukan kuat. Peningkatan terbesar ada di
-lubang (D40: 22,0% vs 3,7%) dan kalimat jarak, ukuran, dan posisi relatif. Model ini belum memahami kalimat; ia hanya
-memakai nama kelas dan aturan posisi/ukuran yang sama dengan aplikasi.
+| Model (test, 217 kalimat positif) | Benar | Acc@0.5 [CI 95%] | Selisih dari Grounding DINO [CI 95%] |
+|---|---|---|---|
+| Grounding DINO zero-shot (model aplikasi) | 33 | 15,2 [10,2–20,6] | – |
+| YOLO terlatih, tanpa kata posisi | 47 | 21,7 [15,7–27,5] | +6,5 [0,0–13,1] |
+| **YOLO terlatih + aturan posisi + fallback** | **58** | **26,7 [20,3–33,5]** | **+11,5 [5,0–18,4]** |
+
+Selisih dihitung dengan bootstrap berpasangan per citra (10.000 ulangan, seed 42). Kenaikan model terbaik
+jelas di atas nol. Kenaikan ini datang dari pelatihan pada data jalan dan aturan tulisan tangan, bukan dari
+pemahaman bahasa yang lebih baik. Pada 24 kalimat bebas, keunggulan itu tidak terbukti (lihat di bawah).
 
 ## Yang dicoba
 
-1. **Ekspor dataset ke format YOLO** (`dataset_eval/scripts/export_yolo.py`): 408/87/88 citra, 1.270/261/261 box,
-   total 1.792 box. Tidak ada nama citra yang sama antar split.
-2. **`yolo-v1`**: Ultralytics 8.4.239, YOLO11s, bobot awal COCO, 960 px, batch 8, seed 42, early stopping dengan
-   val. Berhenti di epoch 91 (training sempat dihentikan di epoch 48 lalu dilanjutkan dari `last.pt`).
-3. **`yolo-v2`**: YOLO11m, 960 px, batch otomatis, seed 42, batas waktu 1,5 jam, berjalan 156 epoch (±87 menit).
-4. **Dua cara menyusun jawaban per kalimat** (`scripts/run_yolo_predictions.py`):
-   - *yolo*: semua box YOLO dari kelas yang disebut kalimat, diurutkan menurut skor (tanpa kata posisi/ukuran);
-   - *hybrid*: box yang sama, lalu `_merge_overlaps` dan `_select` dari `src/predict.py` (aturan yang sama dengan
-     Grounding DINO), sehingga satu-satunya beda adalah sumber kandidat box.
-
-Perbandingan dengan model Lutfi memakai file prediksi `gdino-v2_val/test.json` apa adanya.
+1. **Data latih**: ekspor split train ke format YOLO (`dataset_eval/scripts/export_yolo.py`), 408 citra dan 1.270
+   box. Tidak ada nama citra yang sama antara train, val, dan test.
+2. **Detektor** (Ultralytics 8.4.239, bobot awal COCO, 960 piksel, seed 42, RTX 4050 Laptop 6 GB):
+   - `yolo-v1`: YOLO11s, batch 8, berhenti di epoch 91 (early stopping);
+   - `yolo-v2`: YOLO11m, batch otomatis, dibatasi 1,5 jam, 156 epoch.
+3. **Cara menjawab kalimat** (`scripts/run_yolo_predictions.py`). Nama kelas dibaca dengan `src/prompts.py`:
+   - `yolo`: semua box kelas itu, urut skor, kata posisi diabaikan;
+   - `hybrid`: aturan posisi/ukuran yang sama dengan `src/predict.py`, box di bawah ambang dibuang;
+   - `hybrid-fallback`: ambang hanya menyaring kandidat untuk aturan. Kalau tidak ada yang lolos, dipakai box
+     skor tertinggi. Kalimat tanpa kata posisi dijawab seperti mode `yolo`.
 
 ## Pemilihan di val
 
-| Model (val, 218 kalimat) | Acc@0.5 [CI 95%] | AnyHit@0.5 |
+| Konfigurasi (val, 209 kalimat positif) | Acc@0.5 [CI 95%] | Tanpa box |
 |---|---|---|
-| Grounding DINO (gdino-v2) | 17,2 [12,0-22,8] | 20,1 |
-| yolo-v1 | 25,8 [19,3-32,3] | 53,1 |
-| hybrid-yolo-v1, ambang 0,1 | 23,4 [17,2-29,5] | 24,4 |
-| yolo-v2 | 26,8 [20,3-33,2] | 56,5 |
-| hybrid-yolo-v2, ambang 0,1 | 24,9 [18,0-32,2] | 27,3 |
+| Grounding DINO | 17,2 [12,0–22,8] | 0,0 |
+| `yolo`, yolo-v1 | 25,8 [19,3–32,3] | 4,3 |
+| `yolo`, yolo-v2 | 26,8 [20,3–33,2] | 1,0 |
+| `hybrid`, yolo-v2, ambang 0,1 | 24,9 [18,0–32,2] | 30,1 |
+| `hybrid-fallback`, yolo-v2, ambang 0,07 | **30,6 [23,4–37,9]** | 1,0 |
 
-Ambang hibrida yang diuji 0,1 sampai 0,5; Acc@0.5 turun terus bila ambang naik (0,2: 18,2; 0,3: 12,0), karena box
-yang dibuang tidak digantikan apa pun. Yang dipilih: `yolo-v2` dan `hybrid-yolo-v2` ambang 0,1. Selisih v1 dan v2
-di val kecil dan jauh di dalam interval kepercayaan, jadi pemilihan v2 tidak kuat.
+Pada `hybrid`, 30% kalimat tidak terjawab karena semua kandidat di bawah ambang. Itu alasan fallback dibuat.
+Ambang fallback dipilih dari sembilan nilai (0,01 sampai 0,3). Nilai di sekitarnya juga tinggi (0,05: 28,2;
+0,1: 30,1), jadi hasilnya tidak bergantung pada satu ambang.
 
-## Hasil test (satu kali)
+**Berapa kali test dipakai.** Dua kali, masing-masing sekali per konfigurasi: pertama untuk `yolo` dan `hybrid`
+ambang 0,1, lalu untuk `hybrid-fallback` ambang 0,07. Konfigurasi kedua dirancang setelah hasil pertama terlihat,
+tetapi masalah yang diperbaikinya sudah tampak di val dan ambangnya dipilih hanya di val. Semua hasil dilaporkan.
 
-| Model (test, 223 kalimat) | Acc@0.25 | Acc@0.5 [CI 95%] | Acc@0.75 | mIoU | AnyHit@0.5 | RejAcc | Tanpa box |
+## Hasil test
+
+| Model | Acc@0.25 | Acc@0.5 | Acc@0.75 | mIoU | AnyHit@0.5 | RejAcc | Tanpa box |
 |---|---|---|---|---|---|---|---|
-| Grounding DINO (gdino-v2) | 23,0 | 15,2 [10,2-20,6] | 8,3 | 16,9 | 20,3 | 0,0 | 0,0 |
-| yolo-v2 | 39,6 | 21,7 [15,7-27,5] | 4,1 | 23,2 | 59,9 | 0,0 | 3,2 |
-| hybrid-yolo-v2 (ambang 0,1) | 39,6 | 21,7 [15,7-27,6] | 4,1 | 22,4 | 23,5 | 66,7 | 30,4 |
+| Grounding DINO | 23,0 | 15,2 | 8,3 | 16,9 | 20,3 | 0,0 | 0,0 |
+| `yolo` | 39,6 | 21,7 | 4,1 | 23,2 | 59,9 | 0,0 | 3,2 |
+| `hybrid`, ambang 0,1 | 39,6 | 21,7 | 4,1 | 22,4 | 23,5 | 66,7 | 30,4 |
+| `hybrid-fallback` | 47,5 | 26,7 | 4,1 | 27,4 | 39,2 | 0,0 | 3,2 |
 
-Selisih terhadap Grounding DINO pada Acc@0.5 (bootstrap berpasangan per citra, 10.000 ulangan, seed 42):
-yolo-v2 +6,5 poin [0,0 ; 12,9], hybrid-yolo-v2 +6,5 poin [0,9 ; 12,1].
+Acc@0.5 per tipe kalimat dan per kelas:
 
-Per tipe kalimat (Acc@0.5, test):
+| Kelompok | n | Grounding DINO | `yolo` | `hybrid` | `hybrid-fallback` |
+|---|---|---|---|---|---|
+| class | 66 | 24,2 | 21,2 | 15,2 | 21,2 |
+| abs_position | 28 | 28,6 | 25,0 | 32,1 | 39,3 |
+| rel_position | 41 | 14,6 | 29,3 | 31,7 | 36,6 |
+| distance | 45 | 4,4 | 20,0 | 17,8 | 20,0 |
+| size | 37 | 2,7 | 13,5 | 18,9 | 24,3 |
+| D00 retak memanjang | 48 | 20,8 | 16,7 | 20,8 | 22,9 |
+| D10 retak melintang | 22 | 22,7 | 9,1 | 13,6 | 18,2 |
+| D20 retak kulit buaya | 65 | 23,1 | 29,2 | 36,9 | 36,9 |
+| D40 lubang | 82 | 3,7 | 22,0 | 12,2 | 23,2 |
+| target kecil (<1% citra) | 67 | 3,0 | 17,9 | 14,9 | 22,4 |
 
-| Tipe | n | Grounding DINO | yolo-v2 | hybrid-yolo-v2 |
-|---|---|---|---|---|
-| class | 66 | 24,2 | 21,2 | 15,2 |
-| abs_position | 28 | 28,6 | 25,0 | 32,1 |
-| rel_position | 41 | 14,6 | 29,3 | 31,7 |
-| distance | 45 | 4,4 | 20,0 | 17,8 |
-| size | 37 | 2,7 | 13,5 | 18,9 |
-| absent (RejAcc) | 6 | 0,0 | 0,0 | 66,7 |
+### Kalimat bebas (24 kalimat test, ditulis manual)
 
-Per kelas:
+| Model | Benar | Acc@0.5 [CI 95%] |
+|---|---|---|
+| Florence-2 | 6 dari 24 | 25,0 [8,7–41,7] |
+| `hybrid-fallback` | 5 dari 24 | 20,8 [4,5–37,0] |
+| `yolo` | 5 dari 24 | 20,8 [4,5–37,0] |
+| `hybrid`, ambang 0,1 | 4 dari 24 | 16,7 [4,3–28,0] |
+| Grounding DINO | 3 dari 24 | 12,5 [0,0–30,4] |
+| OWLv2 | 1 dari 24 | 4,2 [0,0–12,0] |
 
-| Kelas | n | Grounding DINO | yolo-v2 | hybrid-yolo-v2 |
-|---|---|---|---|---|
-| D00 retak memanjang | 48 | 20,8 | 16,7 | 20,8 |
-| D10 retak melintang | 22 | 22,7 | 9,1 | 13,6 |
-| D20 retak kulit buaya | 65 | 23,1 | 29,2 | 36,9 |
-| D40 lubang | 82 | 3,7 | 22,0 | 12,2 |
+Satu kalimat bernilai 4,2 poin, jadi urutan ini tidak bisa dianggap pasti. Pada 8 dari 24 kalimat, metode berbasis
+YOLO tidak menjawab karena kalimatnya tidak menyebut nama kelas yang dikenal, misalnya "the rough crumbling
+surface". Semua model dijalankan tanpa ambang tambahan.
 
-Per ukuran target: besar (>5%) 32,6 / 27,9 / 39,5; sedang (1-5%) 4,7 / 17,2 / 4,7; kecil (<1%) 3,0 / 17,9 / 14,9
-(urutan: Grounding DINO / yolo-v2 / hybrid-yolo-v2).
+## Yang naik dan yang tidak
 
-## Yang naik, yang tidak
+- **Naik**: lubang (3,7 ke 23,2), target kecil (3,0 ke 22,4), kalimat jarak, ukuran, dan posisi relatif. Box
+  teratas yang menutupi hampir seluruh citra turun dari 16 kalimat menjadi 0
+  (`results/failure_analysis_final/`).
+- **Tidak naik**: kalimat class (24,2 ke 21,2) dan D10 (22,7 ke 18,2; train hanya punya 119 box D10).
+- **Lebih buruk**: Acc@0.75 turun dari 8,3 ke 4,1, artinya box lebih sering kena tetapi kurang pas.
+- **Penolakan**: `hybrid-fallback` selalu menjawab, sehingga RejAcc 0,0. `hybrid` menolak 4 dari 6 kalimat absent,
+  tetapi juga tidak menjawab 30% kalimat yang objeknya ada.
 
-**Naik.** Lubang dan objek kecil, kelemahan terbesar Grounding DINO (D40 3,7% dan objek kecil 3,0%), naik jelas
-karena detektor belajar dari data jalan. Kalimat jarak dan ukuran naik dari 4,4% dan 2,7% ke 17-20% dan 13-19%.
-Box teratas yang meliputi hampir seluruh citra turun dari 7,4% kalimat (16 dari 217) menjadi 0 pada hybrid-yolo-v2
-(`results/failure_analysis_yolo-v2/`).
+## Arti untuk klaim "visual grounding"
 
-**Tidak naik atau lebih buruk.**
-- D10 (retak melintang) turun dari 22,7% ke 9,1% (yolo-v2). Hanya 119 box D10 di train, hampir seluruhnya dari data
-  Indonesia, dan test hanya 22 kalimat, jadi angkanya sangat tidak stabil.
-- Kalimat class sedikit lebih rendah (24,2 menjadi 21,2 untuk yolo-v2, dan 15,2 untuk hibrida karena ambang 0,1
-  membuat 30,4% kalimat tidak dapat box sama sekali).
-- Acc@0.75 turun (8,3 menjadi 4,1): box YOLO lebih sering ditemukan tetapi kurang pas.
-- Hasil di test lebih rendah daripada di val (yolo-v2: 26,8 di val, 21,7 di test).
-
-**Temuan paling penting untuk langkah berikutnya.** AnyHit@0.5 untuk yolo-v2 adalah 59,9%: pada sekitar 60%
-kalimat, ada satu box benar di antara box yang dikembalikan, tetapi box teratas benar hanya pada 21,7%. Jadi
-hambatan utamanya sekarang **memilih** box yang benar dari kandidat, bukan lagi menemukan kandidat. Pada Grounding
-DINO situasinya berbeda: AnyHit-nya sendiri hanya 20,3%. Aturan hibrida menurunkan AnyHit ke 23,5% karena
-membuang box dan memilih satu saja, sehingga tidak menutup selisih itu.
-
-## Apa artinya bagi klaim "visual grounding"
-
-Detektor terlatih ini memakai bahasa hanya untuk membaca nama kelas lalu menerapkan aturan posisi/ukuran yang
-ditulis tangan. Ia tidak memahami kalimat. Perbandingannya juga tidak setara: YOLO dilatih pada data domain yang
-sama dengan test (split train), sedangkan Grounding DINO dipakai zero-shot. Hasil ini menunjukkan bahwa untuk
-kalimat yang sebagian besar tentang kelas dan posisi, detektor terlatih sederhana bisa lebih akurat daripada model
-grounding zero-shot, tetapi belum menunjukkan pemahaman bahasa yang lebih baik. Class oracle (58,5%) menunjukkan
-masih ada jarak besar yang belum tertutup oleh keduanya.
+Metode ini memakai bahasa hanya untuk nama kelas dan sembilan relasi posisi/ukuran. Perbandingannya juga tidak
+setara: YOLO dilatih pada data sedomain, sedangkan Grounding DINO zero-shot. Kesimpulan yang didukung data: untuk
+kalimat kelas dan posisi yang terstruktur, detektor terlatih kecil ditambah aturan lebih akurat daripada model
+grounding zero-shot. Untuk kalimat bebas, buktinya belum cukup.
 
 ## Keterbatasan
 
-- Test hanya 88 citra / 223 kalimat; interval kepercayaan lebar dan tumpang tindih antar model. Kalimat absent hanya 6
-  (satu kalimat = 16,7 poin RejAcc), jadi RejAcc 66,7% tidak boleh ditafsirkan kuat.
-- Satu seed, satu split. `yolo-v2` dihentikan oleh batas waktu, bukan oleh konvergensi; `yolo-v1` tidak dievaluasi
-  di test.
-- Dataset campuran India dan Indonesia; D10 hampir semua dari Indonesia.
-- **Latensi dilaporkan terpisah dan tidak setara.** Pada val, yolo-v2 rata-rata 34 ms per citra; ini hampir pasti GPU laptop RTX 4050 (menurut latensinya; perangkat tidak tercatat andal di metadata) (Grounding DINO: 416 ms di file prediksi Lutfi, mesin lain). Pada test, prediksi dijalankan di CPU
-  laptop yang sama: 582 ms (yolo-v2) dan 820 ms (hibrida). Angka CPU Grounding DINO yang ada (5,2 s) diukur Raihan di
-  mesin berbeda, jadi tidak boleh dibandingkan langsung dengan angka ini. Kolom `device` di `*.meta.json` tidak dapat
-  dipercaya (dibaca sebelum model dipindah ke GPU).
-- Belum dikerjakan: fine-tuning model yang membaca kalimat (Florence-2 atau Grounding DINO), reranker di atas
-  kandidat YOLO, dan integrasi ke aplikasi. Karena itu tidak ada perubahan pada `src/predict.py` atau ambang
-  aplikasi. Fine-tuning Grounding DINO dikerjakan Lutfi.
+- Test hanya 88 citra, satu seed, satu split. Kalimat absent hanya 6.
+- Val dipakai untuk memilih checkpoint, model, dan ambang, jadi angka val cenderung terlalu optimistis.
+- Kalimat template dibuat dengan aturan geometri yang mirip dengan aturan pemilihan box, sehingga kalimat posisi
+  di test menguntungkan metode berbasis aturan (termasuk Grounding DINO versi aplikasi).
+- D10 hampir semua berasal dari data Indonesia.
+- Latensi: `yolo-v2` rata-rata 34 ms per citra saat run val dan 582–893 ms saat run test di CPU. Run val
+  kemungkinan besar memakai GPU, tetapi perangkatnya salah tercatat di `*.meta.json` versi lama. Angka ini belum
+  boleh dibandingkan dengan latensi model lain, yang diukur di mesin berbeda.
+- Belum dipakai di aplikasi. Angka di laporan untuk aplikasi tetap angka Grounding DINO.
 
 ## Mengulang
 
-```powershell
-# latih (data: format YOLO dari export_yolo.py, split train saja)
-python -c "from ultralytics import YOLO; YOLO('yolo11m.pt').train(data='<data.yaml>', imgsz=960, seed=42, time=1.5, patience=30, batch=-1)"
-# val lalu test (sekali), dari folder kerja:
-.\jalankan_evaluasi_yolo.ps1 -Stage val  -Name yolo-v2
-.\jalankan_evaluasi_yolo.ps1 -Stage test -Name yolo-v2 -Thr 0.1
+```bash
+python dataset_eval/scripts/export_yolo.py --ann data/annotations/annotations.json --data <folder gambar> --out yolo_export
+python -c "from ultralytics import YOLO; YOLO('yolo11m.pt').train(data='yolo_export/data.yaml', imgsz=960, epochs=200, time=1.5, patience=30, batch=-1, seed=42)"
+python scripts/run_yolo_predictions.py --weights best.pt --queries data/annotations/queries.json --images-root <folder gambar> \
+    --split val --mode hybrid-fallback --min-score 0.01 --select-thr 0.07 --out preds/hybrid-fallback-yolo-v2_val.json
+python dataset_eval/scripts/evaluate.py --queries data/annotations/queries.json --split val --gallery 0 \
+    --pred hybrid-fallback=preds/hybrid-fallback-yolo-v2_val.json --out results/eval_val_hybrid-fallback
 ```
 
-Bobot hasil latih tidak di-commit. Ultralytics YOLO berlisensi AGPL-3.0 (tercantum di README bagian atribusi).
+Bobot tidak di-commit. Ultralytics YOLO berlisensi AGPL-3.0 (lihat atribusi di README).

@@ -1,7 +1,7 @@
 # Dataset dan Evaluasi
 
 Penanggung jawab: Achmad Raffa Adhiyaksa. Semua angka berasal dari `dataset_eval/scripts/evaluate.py`
-(`results/eval_test_semua/summary.md`) dan `dataset_eval/results/`. Ambang skor dipilih di split val,
+(`results/eval_test_semua/`, `results/eval_test_final/`, `results/eval_manual/`) dan `dataset_eval/results/`. Ambang skor dipilih di split val,
 test dijalankan satu kali per konfigurasi.
 
 ## 1. Dataset
@@ -32,8 +32,8 @@ tepat satu box. Aturan intinya: kalau sebuah kalimat bisa cocok ke lebih dari sa
 | size | "the largest pothole" | rasio luas ke kandidat berikutnya minimal 1,5 kali |
 | absent | "the pothole" pada citra tanpa lubang | target kosong, model seharusnya tidak menjawab |
 
-Tiap kalimat punya versi Inggris (masukan model) dan Indonesia. Total **1.457 kalimat**. Selain kalimat
-template, ada kalimat bebas yang ditulis manusia untuk test set (`data/annotations/manual_queries.csv`).
+Tiap kalimat punya versi Inggris (masukan model) dan Indonesia. Total **1.457 kalimat**. Di luar jumlah itu, ada
+**24 kalimat bebas** untuk citra test yang ditulis Raffa (`data/annotations/queries_manual_only.json`) dan dievaluasi terpisah.
 Aturan lengkap di `data/annotations/ANNOTATION_PROTOCOL.md`.
 
 ### Pembagian data
@@ -79,7 +79,7 @@ Rincian dan angkanya ada di `dataset_eval/docs/data_issues.md`. Ringkasannya:
 
 Acc@0.5: kalimat dianggap benar bila box teratas punya IoU minimal 0,5 dengan target (Acc@0.25 dan Acc@0.75
 juga dilaporkan). mIoU: rata-rata IoU box teratas. AnyHit@0.5: ada tidaknya box benar di antara semua
-kandidat, jadi batas atas untuk metode pemilihan box. RejAcc: pada kalimat absent, proporsi kalimat yang
+box yang dikembalikan. RejAcc: pada kalimat absent, proporsi kalimat yang
 dijawab dengan tidak ada box. Interval kepercayaan 95% memakai bootstrap per citra (1.000 ulangan).
 
 ### Tabel hasil (test, 223 kalimat, ambang dipilih di val)
@@ -90,11 +90,13 @@ dijawab dengan tidak ada box. Interval kepercayaan 95% memakai bootstrap per cit
 | Grounding DINO, kalimat Indonesia | 23,0 | 15,2 [10,2-20,6] | 8,3 | 16,9 | 20,3 | 0,0 | 512 |
 | OWLv2 | 18,0 | 11,1 [6,6-16,0] | 4,1 | 13,5 | 30,4 | 0,0 | 660 |
 | Florence-2 | 16,6 | 8,3 [4,8-12,1] | 3,2 | 12,4 | 10,1 | 0,0 | 768 |
-| Acak | 0,0 | 0,0 | 0,0 | 0,2 | 0,0 | 16,7 | - |
-| Center prior | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 100,0 | - |
-| Class oracle (batas atas tanpa bahasa posisi) | 59,0 | 58,5 [52,0-65,6] | 58,5 | 58,8 | 58,5 | 100,0 | - |
+| YOLO terlatih + aturan posisi + fallback (`docs/hasil_peningkatan.md`) | 47,5 | 26,7 [20,3-33,5] | 4,1 | 27,4 | 39,2 | 0,0 | belum sebanding |
+| Acak | 0,9 | 0,0 | 0,0 | 1,3 | 0,0 | 0,0 | - |
+| Center prior | 5,5 | 0,5 [0,0-1,5] | 0,0 | 7,0 | 0,5 | 0,0 | - |
+| Class oracle (box dan kelas sempurna, tanpa kata posisi) | 59,0 | 58,5 [52,0-65,6] | 58,5 | 58,8 | 58,5 | 100,0 | - |
 
-Latensi GPU dari kolom `latency_ms` file prediksi Lutfi. Latensi CPU belum masuk tabel ini:
+Baris YOLO dilatih pada split train; model lain zero-shot. Baseline dievaluasi tanpa ambang
+(`dataset_eval/results/eval_baselines/`). Latensi GPU dari kolom `latency_ms` file prediksi Lutfi. Latensi CPU belum masuk tabel ini:
 rata-rata 5,2 detik per pencarian di laptop Raihan (i7-13700H, tanpa GPU), lihat `docs/model-notes.md`.
 
 Dua hal yang perlu dibaca bersama tabel:
@@ -103,8 +105,7 @@ Dua hal yang perlu dibaca bersama tabel:
    identik). Ini wajar karena kalimat Indonesia diterjemahkan lebih dulu, lalu hanya nama kelas yang dikirim
    ke model dan aturan posisi/ukuran diterapkan sesudahnya. Bukan berarti model memahami bahasa Indonesia
    secara langsung.
-2. RejAcc 0,0 untuk semua model: model tidak pernah menolak kalimat tentang kerusakan yang tidak ada.
-   Center prior mendapat 100 hanya karena tidak pernah menjawab apa pun.
+2. RejAcc 0,0 untuk semua model dan baseline selain class oracle: tidak ada yang menolak kalimat tentang kerusakan yang tidak ada.
 
 ### Rincian per kelompok (Acc@0.5, test)
 
@@ -137,6 +138,9 @@ Per ukuran box target:
 
 Per sumber: India 9,6% (n=104), Indonesia 20,4% (n=113) untuk Grounding DINO.
 
+Pada 24 kalimat bebas: Florence-2 benar 6, YOLO + aturan 5, Grounding DINO 3, OWLv2 1. Sampelnya terlalu kecil
+untuk menentukan urutan model (satu kalimat = 4,2 poin).
+
 Grafik akurasi terhadap ambang skor per model: `results/eval_test_semua/threshold_<model>.png`.
 
 ### Kategori kegagalan (Grounding DINO, kalimat positif yang gagal pada Acc@0.5)
@@ -162,21 +166,19 @@ merah: box yang dikembalikan model.
 2. `img000003_q0`, "the rightmost longitudinal crack" (India). IoU 0,90, skor 0,29. Citra ini punya dua retak memanjang dan model mengembalikan satu box, tepat di retak yang paling kanan. Ini contoh aturan posisi menghasilkan jawaban benar bila kandidat yang dipilih sudah benar.
 3. `img000566_q1`, "the pothole" (Indonesia). IoU 0,95, skor 0,53, padahal target hanya 0,3% citra. Box
    teratas pas di lubang kecil. Box kedua (skor 0,33) menutupi seluruh citra, tapi tidak dihitung karena
-   evaluasi memakai box teratas. Ini menunjukkan keberhasilan untuk objek kecil bersifat kebetulan, bukan pola.
+   evaluasi memakai box teratas. Keberhasilan seperti ini jarang: Acc@0.5 untuk target di bawah 1% citra hanya 3,0%.
 
 **Gagal**
 
 1. `img000053_q0`, "the biggest pothole" (India), wrong_instance, IoU 0,07. Box teratas (skor 0,41) menutupi
-   seluruh badan jalan, sekitar 68% citra, bukan satu lubang. Aturan "terbesar" lalu memilih box sebesar jalan
-   itu. Penyebabnya adalah kandidat yang terlalu luas, bukan aturan posisinya.
+   seluruh badan jalan, sekitar 68% citra, bukan satu lubang. Aturan "terbesar" mengutamakan box terluas, jadi satu kandidat sebesar jalan sudah cukup untuk menggagalkan kalimat ini.
 2. `img000068_q0`, "the rightmost alligator crack" (India), poor_localization, IoU 0,18. Box yang dikembalikan lebar (sekitar 695 x 325 piksel pada citra 720 x 720) dan menutupi target sekaligus retak kulit buaya lain di citra yang sama. Karena kandidat sudah terlalu luas, aturan "paling kanan" tidak membantu: box yang dikembalikan tidak memisahkan kedua retak.
 3. `img000001_q0`, "the pothole" (India), wrong_region, IoU 0,00. Lubangnya sangat kecil (0,6% citra) dan
    samar. Model mengembalikan empat box di aspal depan dan di bagian bawah citra, termasuk satu strip tipis di
-   tepi bawah. Tidak ada kandidat yang menutupi lubang, dan model tidak punya mekanisme untuk menolak box
-   skor rendah dengan benar.
+   tepi bawah. Tidak ada kandidat yang menutupi lubang, dan box yang salah tetap mendapat skor 0,48.
 
 ## 3. Yang belum dikerjakan
 
 - Cek silang 10 kalimat manual (menunggu pemeriksa).
 - Latensi CPU tiap model; baru ada pengukuran Grounding DINO oleh Raihan.
-- Hasil detektor YOLO terlatih dan hibrida ada di `docs/hasil_peningkatan.md` (test: 21,7% vs 15,2% Grounding DINO, selisih batas secara statistik). Itu pembanding tanpa pemahaman bahasa, bukan pengganti model grounding.
+- Latensi detektor YOLO di mesin yang sama dengan model lain.

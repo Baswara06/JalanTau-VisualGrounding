@@ -5,6 +5,18 @@ Query dengan objek: 217, query absent: 6.
 Definisi: *hampir seluruh gambar* = luas box top-1 >= 80% luas gambar; *sangat kecil* = < 0.2%; *melingkupi target* = box top-1 memuat penuh box target dan luasnya > 1,5x target (IoU rendah karena terlalu besar, bukan salah tempat).
 
 
+## hybrid-fallback
+
+| Kelas | n | tanpa box | hampir seluruh gambar | sangat kecil | box lebih besar dari target (memuat target) | median luas box (% gambar) |
+|---|---|---|---|---|---|---|
+| semua | 217 | 7 (3.2%) | 0 (0.0%) | 18 (8.3%) | 31 (14.3%) | 5.5 |
+| D00 | 48 | 2 (4.2%) | 0 (0.0%) | 0 (0.0%) | 7 (14.6%) | 6.0 |
+| D10 | 22 | 0 (0.0%) | 0 (0.0%) | 5 (22.7%) | 2 (9.1%) | 1.5 |
+| D20 | 65 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 10 (15.4%) | 11.5 |
+| D40 | 82 | 5 (6.1%) | 0 (0.0%) | 13 (15.9%) | 12 (14.6%) | 1.2 |
+
+Query absent yang tetap dijawab dengan box (false alarm): 6 dari 6.
+
 ## yolo-v2
 
 | Kelas | n | tanpa box | hampir seluruh gambar | sangat kecil | box lebih besar dari target (memuat target) | median luas box (% gambar) |
@@ -17,7 +29,7 @@ Definisi: *hampir seluruh gambar* = luas box top-1 >= 80% luas gambar; *sangat k
 
 Query absent yang tetap dijawab dengan box (false alarm): 6 dari 6.
 
-## hybrid-yolo-v2
+## hybrid-t0.1
 
 | Kelas | n | tanpa box | hampir seluruh gambar | sangat kecil | box lebih besar dari target (memuat target) | median luas box (% gambar) |
 |---|---|---|---|---|---|---|
