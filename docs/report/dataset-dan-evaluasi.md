@@ -179,5 +179,4 @@ merah: box yang dikembalikan model.
 
 - Cek silang 10 kalimat manual (menunggu pemeriksa).
 - Latensi CPU tiap model; baru ada pengukuran Grounding DINO oleh Raihan.
-- Hasil YOLO terlatih dan hibrida (`scripts/run_yolo_predictions.py`): training belum selesai. Angkanya
-  akan ditulis di `docs/hasil_peningkatan.md`, termasuk bila tidak lebih baik dari Grounding DINO.
+- Hasil detektor YOLO terlatih dan hibrida ada di `docs/hasil_peningkatan.md` (test: 21,7% vs 15,2% Grounding DINO, selisih batas secara statistik). Itu pembanding tanpa pemahaman bahasa, bukan pengganti model grounding.
