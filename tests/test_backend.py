@@ -36,7 +36,7 @@ def test_with_weights_the_app_uses_the_yolo_hybrid(reload_backend, tmp_path, mon
     loaded = reload_backend("auto", weights)
     assert loaded.BACKEND == "yolo-hybrid"
     assert loaded.predict is yolo_backend.predict
-    assert loaded.DEFAULT_SCORE_THRESHOLD == yolo_backend.DEFAULT_SCORE_THRESHOLD == 0.07
+    assert loaded.DEFAULT_SCORE_THRESHOLD == yolo_backend.DEFAULT_SCORE_THRESHOLD == 0.03
     assert loaded.MODEL_NAME == yolo_backend.MODEL_NAME
 
 

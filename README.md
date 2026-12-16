@@ -193,7 +193,7 @@ Jalankan satu pencarian sebelum demo supaya model sudah termuat.
 ### Model pilihan: YOLO hibrida (opsional)
 
 Secara bawaan aplikasi memakai Grounding DINO. Pada split test, YOLO11m hasil fine-tune dengan
-aturan posisi/ukuran yang sama (hibrida-fallback) mencapai Acc@0.5 26,7% [20,3-33,5], dibanding
+aturan posisi/ukuran yang sama (hibrida-fallback) mencapai Acc@0.5 36,9% [30,6-43,4], dibanding
 15,2% untuk Grounding DINO ([docs/hasil_peningkatan.md](docs/hasil_peningkatan.md)). Untuk
 memakainya:
 
@@ -206,11 +206,12 @@ memakainya:
 
 Catatan: detektor YOLO hanya mengenal empat kelas kerusakan, jadi deskripsi harus menyebut jenis
 kerusakannya (misalnya "lubang paling kiri"); deskripsi tanpa jenis kerusakan menghasilkan
-"Tidak ada temuan". Ambang bawaan 0,07 adalah hasil tuning di val. Skrip evaluasi tetap memanggil
+"Tidak ada temuan". Ambang bawaan 0,03 adalah hasil tuning di val. Skrip evaluasi tetap memanggil
 `src/predict.py` langsung, jadi hasilnya tidak bergantung pada pengaturan ini. Bobot yang
-dievaluasi di laporan adalah `yolo-v2`. Bobot dibagikan lewat GitHub Release beserta SHA256-nya
-(diisi di sini setelah bobot final dipilih: belum ada). Ambang bawaan 0,07 berasal dari tuning di val
-(`results/eval_val_hybrid-fallback/`), bukan dari test.
+dievaluasi di laporan adalah `yolo-v3` (dilatih pada 5.256 baris data latih, lihat
+[data/README.md](data/README.md)). Bobot dibagikan lewat GitHub Release; SHA256 berkas yang dievaluasi:
+`3a4e75e681106d4049df6c092dd42b6838514f026232cc6e420b5ca4a8546112` (tautan Release menyusul).
+Ambang bawaan 0,03 berasal dari tuning di val (`results/eval_val_yolo-v3/`), bukan dari test.
 
 Foto (`.jpg`, `.jpeg`, `.png`, `.webp`) di folder `examples/` otomatis muncul sebagai
 galeri **Contoh foto**, sehingga demo bisa berjalan tanpa upload. Galeri disembunyikan
@@ -238,8 +239,9 @@ hasil lebih baik dan menjadi backend aplikasi bila bobotnya ada ([rincian](docs/
 
 | Model | Ambang (val) | Acc@0.5 test [95% CI] | mIoU | AnyHit@0.5 | RejAcc |
 |---|---|---|---|---|---|
-| YOLO11m fine-tune + aturan posisi/ukuran (hibrida-fallback), kalimat Inggris | 0,07 | 26,7% [20,3–33,5] | 27,4 | 39,2% | 0,0 |
-| YOLO11m fine-tune, kotak kelas yang disebut saja, kalimat Inggris | tidak berlaku | 21,7% [15,7–27,5] | 23,2 | 59,9% | 0,0 |
+| YOLO11m yolo-v3 (data latih diperluas) + aturan posisi/ukuran, kalimat Inggris | 0,03 | 36,9% [30,6–43,4] | 35,1 | 42,4% | 0,0 |
+| YOLO11m yolo-v2 (408 citra latih) + aturan posisi/ukuran, kalimat Inggris | 0,07 | 26,7% [20,3–33,5] | 27,4 | 39,2% | 0,0 |
+| YOLO11m yolo-v2, kotak kelas yang disebut saja, kalimat Inggris | tidak berlaku | 21,7% [15,7–27,5] | 23,2 | 59,9% | 0,0 |
 | Grounding DINO + aturan posisi, kalimat Inggris | 0,20 | 15,2% [10,2–20,6] | 16,9 | 20,3% | 0,0 |
 | Grounding DINO + aturan posisi, kalimat Indonesia | 0,20 | 15,2% [10,2–20,6] | 16,9 | 20,3% | 0,0 |
 | OWLv2 base, kalimat Inggris | 0,05 | 11,1% [6,6–16,0] | 13,5 | 30,4% | 0,0 |

@@ -1,7 +1,7 @@
 """YOLO11 hybrid backend: fine-tuned detector boxes + the position/size rules of src/predict.py.
 
 Why it exists: on the test split the zero-shot Grounding DINO reaches Acc@0.5 15.2%, while YOLO11m
-fine-tuned on road damage with the "hybrid-fallback" rule below reaches 26.7%
+fine-tuned on road damage with the "hybrid-fallback" rule below reaches 36.9%
 (docs/hasil_peningkatan.md). This module lets the app use that pipeline.
 
 The detector only knows the four damage classes, so a query must name one (in English or
@@ -17,8 +17,8 @@ Pipeline for one query ("hybrid-fallback", the configuration evaluated in the re
    (``_select``) to the boxes at or above ``score_threshold``; when none is that confident, use
    the best box.
 
-``DEFAULT_SCORE_THRESHOLD`` (0.07) was tuned on the val split: the best of the grid 0.01-0.3
-(Acc@0.5 val 30.6%), see results/eval_val_hybrid-fallback/ and docs/hasil_peningkatan.md.
+``DEFAULT_SCORE_THRESHOLD`` (0.03) was tuned on the val split for the yolo-v3 weights: the best of
+the grid 0.01-0.3 (Acc@0.5 val 33.5%), see results/eval_val_yolo-v3/ and docs/hasil_peningkatan.md.
 Weights are not versioned (*.pt is git-ignored); see README for where to put them.
 """
 
@@ -46,7 +46,7 @@ DEFAULT_WEIGHTS = ROOT / "models" / "roadspot-yolo.pt"
 IMAGE_SIZE = 960
 # Raw detector threshold; the user-facing threshold is applied afterwards (as in the evaluation).
 MIN_CONFIDENCE = 0.01
-DEFAULT_SCORE_THRESHOLD = 0.07
+DEFAULT_SCORE_THRESHOLD = 0.03
 MODEL_NAME = "yolo11m-hybrid"
 
 YOLO_CLASSES = ["D00", "D10", "D20", "D40"]

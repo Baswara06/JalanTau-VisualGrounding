@@ -42,7 +42,7 @@ IMAGE = Image.new("RGB", (1000, 400))
 
 @pytest.fixture
 def run(monkeypatch):
-    def _run(found, query, threshold=0.07):
+    def _run(found, query, threshold=0.03):
         model = FakeModel(found)
         monkeypatch.setattr(yolo_backend, "_load_model", lambda: (model, threading.Lock()))
         return yolo_backend.predict(IMAGE, query, threshold), model
