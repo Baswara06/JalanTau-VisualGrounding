@@ -210,8 +210,9 @@ Jalankan ketiganya sebelum membuka pull request.
 Setiap sampel adalah satu pasangan (foto, kalimat) dengan satu kotak ground truth. Split
 dibuat per citra (70/15/15, seed 42), dengan 218 kalimat di val dan 223 kalimat di test.
 Prediksinya adalah kotak dengan skor tertinggi. Model dipakai zero-shot tanpa fine-tuning,
-dan ambang dipilih di val sebelum test dijalankan. Angka di bawah adalah pengecekan dengan
-skrip evaluasi; **angka resmi untuk laporan dijalankan ulang oleh Raffa**.
+dan ambang dipilih di val sebelum test dijalankan. Angka di bawah sudah dijalankan ulang oleh Raffa dan hasilnya sama
+([rincian](docs/report/dataset-dan-evaluasi.md)). Detektor YOLO yang dilatih di split train mencapai
+26,7% sebagai pembanding, tetapi belum dipakai di aplikasi ([rincian](docs/hasil_peningkatan.md)).
 
 | Model | Ambang (val) | Acc@0.5 test [95% CI] | mIoU | AnyHit@0.5 | RejAcc |
 |---|---|---|---|---|---|
@@ -260,8 +261,7 @@ python scripts/run_predictions.py --queries work/queries.json --split test --lan
 
 Setiap run menulis `<out>.meta.json` berisi model, perangkat, ambang, dan ringkasan latensi
 supaya angka di laporan bisa ditelusuri. Fungsi metrik ada di `src/evaluate.py`. Berkas
-anotasi (`annotations.json`, `queries.json`) dan skrip evaluasi lengkap dikelola oleh Raffa dan
-belum ada di repositori ini.
+anotasi ada di `data/annotations/` dan skrip evaluasi lengkap di `dataset_eval/`.
 
 ## Status implementasi
 
@@ -276,8 +276,8 @@ belum ada di repositori ini.
 | Model pembanding Florence-2 dan OWLv2 | Selesai (`src/florence2.py`, `src/owlv2.py`) |
 | Fungsi metrik (IoU, Acc@IoU, mean IoU) | Selesai dan teruji |
 | Prediksi split val dan test | Selesai (`scripts/run_predictions.py`) |
-| Angka evaluasi resmi untuk laporan | Menunggu hasil dari Raffa |
-| Dataset dan anotasi | RDD2022 (300 citra India), split 408/87/88; berkas anotasi belum ada di repositori |
+| Angka evaluasi resmi untuk laporan | Selesai ([docs/report/dataset-dan-evaluasi.md](docs/report/dataset-dan-evaluasi.md)) |
+| Dataset dan anotasi | 583 citra (283 RDD2022 India, 300 RDDC2024-ID), split 408/87/88; anotasi di `data/annotations/` |
 | Hosting online (Hugging Face Spaces) | Tidak dipakai; demo dijalankan lokal, lihat [keputusan 002](docs/decisions.md) |
 | Laporan teknis | Dalam penyusunan; draf Metode ada di [docs/report/metode.md](docs/report/metode.md) |
 
@@ -320,6 +320,8 @@ Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 | [Grounding DINO tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny) (Liu dkk., 2024) | Apache-2.0 | Model grounding utama, dipakai apa adanya (zero-shot) |
 | [Florence-2-large](https://huggingface.co/florence-community/Florence-2-large) (Xiao dkk., 2024) | MIT | Model pembanding |
 | [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Tidak tercantum di halaman resminya; dipakai untuk keperluan akademik nonkomersial dan disitasi | 300 citra India untuk evaluasi; gambar tidak ada di repositori |
+| [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | 300 citra Indonesia untuk evaluasi dan pelatihan detektor pembanding; gambar tidak ada di repositori |
+| [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (YOLO11, bobot awal COCO) | AGPL-3.0 | Detektor terlatih sebagai pembanding tanpa bahasa (`scripts/run_yolo_predictions.py`); bobot hasil latih tidak di-commit |
 | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) | OFL-1.1 | Font, dimuat dari Google Fonts |
 | Foto contoh demo (`examples/rddc_*.jpg`) dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Galeri contoh foto di aplikasi |
 | Foto contoh demo (`examples/India_*.jpg`) dari [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Sama dengan baris RDD2022 di atas | Galeri contoh foto di aplikasi |
