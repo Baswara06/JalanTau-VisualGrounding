@@ -33,7 +33,7 @@ def train():
     else:
         extra = dict(epochs=1, imgsz=320, fraction=0.002, device="cpu", batch=2) if SMOKE else dict(
             epochs=100, time=JAM, imgsz=960, device=0, batch=-1)
-        YOLO(str(B / "runs/yolo11m.pt")).train(data=str(B / "yolo_export_v3/data.yaml"), patience=20, seed=42, workers=4,
+        YOLO(str(B / "runs/yolo11m.pt")).train(data=str(B / "yolo_export_v3/data.yaml"), patience=20, seed=42, workers=1,
                                  project=str(B / "runs"), name=NAME, exist_ok=True, plots=False, **extra)
     selesai.write_text(time.ctime())
 
