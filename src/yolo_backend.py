@@ -17,8 +17,9 @@ Pipeline for one query ("hybrid-fallback", the configuration evaluated in the re
    (``_select``) to the boxes at or above ``score_threshold``; when none is that confident, use
    the best box.
 
-``DEFAULT_SCORE_THRESHOLD`` was tuned on the val split (0.07). Weights are not versioned (*.pt is
-git-ignored); see README for where to put them.
+``DEFAULT_SCORE_THRESHOLD`` (0.07) was tuned on the val split: the best of the grid 0.01-0.3
+(Acc@0.5 val 30.6%), see results/eval_val_hybrid-fallback/ and docs/hasil_peningkatan.md.
+Weights are not versioned (*.pt is git-ignored); see README for where to put them.
 """
 
 from __future__ import annotations
