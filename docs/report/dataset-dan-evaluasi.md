@@ -38,7 +38,7 @@ Aturan lengkap di `data/annotations/ANNOTATION_PROTOCOL.md`.
 
 ### Pembagian data
 
-Split per citra (semua kalimat dari satu citra masuk split yang sama, jadi tidak ada kebocoran), proporsi
+Split per citra (semua kalimat dari satu citra masuk split yang sama, jadi tidak ada citra yang sama di dua split), proporsi
 70/15/15, distratifikasi menurut sumber dan kelas dominan, `seed = 42`.
 
 | Split | Citra | Box | Kalimat |
@@ -66,6 +66,7 @@ Rincian dan angkanya ada di `dataset_eval/docs/data_issues.md`. Ringkasannya:
 
 ### Keterbatasan
 
+- Split dipisah per citra, bukan per lokasi. Karena sebagian citra berasal dari rekaman jalan yang sama, beberapa citra val/test Indonesia punya kembaran lokasi di data latih: 6 dari 90 punya kemiripan kosinus fitur ResNet-18 di atas 0,75 dengan citra train (3 di atas 0,80). Skor model yang di-fine-tune bisa sedikit terlalu optimistis.
 - Box berasal dari dataset publik, bukan anotasi kami, jadi IoU antar-anotator untuk box tidak dihitung.
   Yang dicek silang adalah kalimat manual (`dataset_eval/scripts/crosscheck.py`). **Pemeriksaan silang 10
   kalimat belum dilakukan**, jadi belum ada angka kesepakatan.
