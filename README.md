@@ -320,6 +320,8 @@ Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 | [Grounding DINO tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny) (Liu dkk., 2024) | Apache-2.0 | Model grounding utama, dipakai apa adanya (zero-shot) |
 | [Florence-2-large](https://huggingface.co/florence-community/Florence-2-large) (Xiao dkk., 2024) | MIT | Model pembanding |
 | [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Tidak tercantum di halaman resminya; dipakai untuk keperluan akademik nonkomersial dan disitasi | 300 citra India untuk evaluasi; gambar tidak ada di repositori |
+| [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | 300 citra Indonesia untuk evaluasi dan pelatihan detektor pembanding; gambar tidak ada di repositori |
+| [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (YOLO11, bobot awal COCO) | AGPL-3.0 | Detektor terlatih sebagai pembanding tanpa bahasa (`scripts/run_yolo_predictions.py`); bobot hasil latih tidak di-commit |
 | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) | OFL-1.1 | Font, dimuat dari Google Fonts |
 | Foto contoh demo (`examples/rddc_*.jpg`) dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Galeri contoh foto di aplikasi |
 | Foto contoh demo (`examples/India_*.jpg`) dari [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Sama dengan baris RDD2022 di atas | Galeri contoh foto di aplikasi |
