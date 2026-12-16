@@ -1,4 +1,47 @@
 {
+  "hybrid-fallback": {
+    "ALL": {
+      "n": 217,
+      "nopred": 7,
+      "full": 0,
+      "tiny": 18,
+      "wrap": 31,
+      "median_area_pct": 5.455329050925924
+    },
+    "D00": {
+      "n": 48,
+      "nopred": 2,
+      "full": 0,
+      "tiny": 0,
+      "wrap": 7,
+      "median_area_pct": 6.041164322916666
+    },
+    "D10": {
+      "n": 22,
+      "nopred": 0,
+      "full": 0,
+      "tiny": 5,
+      "wrap": 2,
+      "median_area_pct": 1.516196744791665
+    },
+    "D20": {
+      "n": 65,
+      "nopred": 0,
+      "full": 0,
+      "tiny": 0,
+      "wrap": 10,
+      "median_area_pct": 11.515014831961592
+    },
+    "D40": {
+      "n": 82,
+      "nopred": 5,
+      "full": 0,
+      "tiny": 13,
+      "wrap": 12,
+      "median_area_pct": 1.2403989583333341
+    },
+    "absent_false_alarm": 6
+  },
   "yolo-v2": {
     "ALL": {
       "n": 217,
@@ -42,7 +85,7 @@
     },
     "absent_false_alarm": 6
   },
-  "hybrid-yolo-v2": {
+  "hybrid-t0.1": {
     "ALL": {
       "n": 217,
       "nopred": 66,
