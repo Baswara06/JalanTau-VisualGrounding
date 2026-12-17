@@ -356,8 +356,10 @@ Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) | OFL-1.1 | Font, dimuat dari Google Fonts |
 | Foto contoh demo (`examples/rddc_*.jpg`) dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Foto contoh di repositori |
 | Foto contoh demo (`examples/India_*.jpg`) dari [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Sama dengan baris RDD2022 di atas | Foto contoh di repositori |
-| Foto jalan (`assets/hero.jpg`, `assets/pothole.jpg`) | Belum dicatat, dilengkapi tim | Latar dan ilustrasi landing page |
+| Foto jalan (`assets/hero.jpg`) | Belum dicatat, dilengkapi tim | Latar landing page |
+| Foto lubang (`assets/pothole.jpg`): [Schlagloch zwischen Friedrichsfeld und Grenzhof](https://commons.wikimedia.org/wiki/File:Schlagloch_zwischen_Friedrichsfeld_und_Grenzhof.JPG) oleh 4028mdk09 | CC BY-SA 3.0 | Bagian "Kenapa JalanTau" di landing page (diperkecil) |
+| Foto jenis kerusakan (`assets/jenis-*.jpg`), potongan dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Bagian "Yang Bisa Dicari" di landing page |
 
-Kotak kuning pada landing page adalah ilustrasi, bukan hasil model.
+Kotak kuning di bagian atas landing page adalah ilustrasi, dan kotak pada foto jenis kerusakan adalah anotasi dataset. Keduanya bukan hasil model.
 
 Sumber dan lisensi dataset dicatat juga di [data/README.md](data/README.md).
