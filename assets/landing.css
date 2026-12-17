@@ -53,10 +53,7 @@ svg{width:2.125rem;height:2.125rem;fill:none;stroke:var(--yellow);stroke-width:1
 /* Step numbers: large and light, like a figure in a report. */
 .card i{display:block;font-size:3rem;font-style:normal;font-weight:300;line-height:1;letter-spacing:-.02em;color:var(--yellow)}
 
-/* Damage types: photo first, then name, definition and an example description. Not clickable. */
-.types__head{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;margin-bottom:2.75rem}
-.types .types__head h2{margin:0}
-.types__head>p{max-width:24rem;color:#b9c3d6;font-size:1rem}
+/* Damage types: photo first, then name and definition. Not clickable. */
 .types .grid{gap:2.5rem 1.5rem}
 .type{display:flex;flex-direction:column}
 .type__pic{aspect-ratio:4/3;overflow:hidden;border-radius:0.5rem;background:var(--deep);outline:1px solid rgb(255 255 255/.14);outline-offset:-1px;transition:outline-color .25s}
@@ -66,13 +63,7 @@ svg{width:2.125rem;height:2.125rem;fill:none;stroke:var(--yellow);stroke-width:1
 .type__corner{stroke-width:3}
 .type h3{margin:1.125rem 0 0.25rem;font-size:1.25rem;letter-spacing:-.01em;line-height:1.35}
 .type p{font-size:0.9375rem;line-height:1.65;color:#b9c3d6}
-.type .type__q{margin-top:auto;padding-top:1rem;color:#fff;font-weight:500}
-.type__q span{display:block;margin-bottom:0.125rem;padding-top:0.875rem;border-top:1px solid rgb(255 255 255/.14);font-size:0.8125rem;font-weight:400;color:#8f9bb3}
-.types__src{display:block;margin-top:2.5rem;font-size:0.8125rem;color:#8f9bb3}
 @media(hover:hover){.type:hover .type__pic{outline-color:var(--yellow)}.type:hover .type__box{stroke-opacity:1}}
-@media(max-width:900px){
-  .types__head{flex-direction:column;align-items:flex-start;gap:0.875rem}
-}
 
 .why{display:grid;grid-template-columns:1fr 1.5fr;gap:1.75rem}
 .photo{overflow:hidden;border-radius:0.75rem;min-height:15rem}
@@ -90,8 +81,6 @@ svg{width:2.125rem;height:2.125rem;fill:none;stroke:var(--yellow);stroke-width:1
 .cta p{margin:0.625rem 0 1.75rem;color:#dfe5ef}
 footer{padding:1.625rem 0;background:var(--deep);color:#b9c3d6;font-size:0.875rem}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem}
-footer a{padding:0.375rem 0}
-footer a:hover{color:var(--yellow)}
 
 @media(max-width:900px){
   .nav nav{display:none}
@@ -181,4 +170,3 @@ html:not(.js) .box{opacity:1}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
-@media(pointer:coarse){footer a{padding:.7rem 0}}
