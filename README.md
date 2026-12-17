@@ -7,9 +7,9 @@ Mencari kerusakan jalan pada foto berdasarkan deskripsi teks bebas, menggunakan
 (track Visual Grounding), tim **Herman Family**. Nama awal proyek ini RoadGround, yang masih
 dipakai di beberapa dokumen internal.
 
-> **Status:** aplikasi sudah berjalan dengan model Grounding DINO (tiny) dan didemokan secara
-> lokal. Prediksi pada split val dan test sudah dijalankan. Angka evaluasi resmi dan laporan
-> akhir masih dikerjakan, dan akurasi model saat ini masih rendah. Lihat
+> **Status:** aplikasi berjalan secara lokal. Kalau bobot hasil latih tersedia, model yang dipakai
+> adalah YOLO11m hibrida (Acc@0.5 test 36,9%), selain itu Grounding DINO tiny zero-shot (15,2%).
+> Laporan akhir masih dikerjakan. Akurasinya masih terbatas. Lihat
 > [Hasil evaluasi](#hasil-evaluasi-sementara) dan [Status implementasi](#status-implementasi).
 
 ## Masalah dan tujuan
@@ -91,7 +91,8 @@ teks berbahasa Inggris.
 | Server web | FastAPI + Uvicorn (terpasang bersama Gradio) | Menyajikan landing page dan halaman Gradio dalam satu proses |
 | Landing page dan viewer | HTML, CSS, JavaScript tanpa framework | Tidak perlu proses build |
 | Pengolahan gambar | Pillow | Validasi, resize, dan menggambar kotak |
-| Model | Grounding DINO tiny (`IDEA-Research/grounding-dino-tiny`), zero-shot, lewat Hugging Face Transformers dan PyTorch | Menerima kalimat rujukan, berlisensi Apache-2.0, dan cukup ringan untuk CPU. Dibandingkan dengan Florence-2-large; lihat [docs/model-notes.md](docs/model-notes.md) |
+| Model (utama) | YOLO11m hasil fine-tune (Ultralytics, AGPL-3.0) + aturan posisi/ukuran, dipakai kalau bobot ada | Acc@0.5 test tertinggi (36,9%); lihat [docs/hasil_peningkatan.md](docs/hasil_peningkatan.md) |
+| Model (cadangan) | Grounding DINO tiny (`IDEA-Research/grounding-dino-tiny`), zero-shot, lewat Hugging Face Transformers dan PyTorch | Menerima kalimat rujukan, berlisensi Apache-2.0, dan cukup ringan untuk CPU. Dibandingkan dengan Florence-2-large; lihat [docs/model-notes.md](docs/model-notes.md) |
 | Tes dan linting | pytest, Ruff | Ringan dan cukup untuk proyek ini |
 
 Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
@@ -192,7 +193,7 @@ Jalankan satu pencarian sebelum demo supaya model sudah termuat.
 
 ### Model pilihan: YOLO hibrida (opsional)
 
-Secara bawaan aplikasi memakai Grounding DINO. Pada split test, YOLO11m hasil fine-tune dengan
+Aplikasi memakai model ini secara otomatis kalau bobotnya ada. Pada split test, YOLO11m hasil fine-tune dengan
 aturan posisi/ukuran yang sama (hibrida-fallback) mencapai Acc@0.5 36,9% [30,6-43,4], dibanding
 15,2% untuk Grounding DINO ([docs/hasil_peningkatan.md](docs/hasil_peningkatan.md)). Untuk
 memakainya:
@@ -212,6 +213,11 @@ dievaluasi di laporan adalah `yolo-v3` (dilatih pada 5.256 baris data latih, lih
 [data/README.md](data/README.md)). Bobot dibagikan lewat GitHub Release; SHA256 berkas yang dievaluasi:
 `3a4e75e681106d4049df6c092dd42b6838514f026232cc6e420b5ca4a8546112` ([unduh `roadspot-yolo.pt`](https://github.com/Baswara06/JalanTau-VisualGrounding/releases/download/yolo-v3/roadspot-yolo.pt)).
 Ambang bawaan 0,03 berasal dari tuning di val (`results/eval_val_yolo-v3/`), bukan dari test.
+
+Tabel **Contoh siap demo** berisi pasangan foto dan kalimat posisi/ukuran yang hasilnya benar
+pada model yang sedang aktif. Untuk YOLO hibrida, ketiga fotonya dari split val (tidak dipakai
+untuk melatih detektor). Pasangan ini dipilih dari yang berhasil, jadi bukan gambaran akurasi
+rata-rata.
 
 Foto (`.jpg`, `.jpeg`, `.png`, `.webp`) di folder `examples/` otomatis muncul sebagai
 galeri **Contoh foto**, sehingga demo bisa berjalan tanpa upload. Galeri disembunyikan
@@ -270,6 +276,7 @@ Waktu inferensi satu pencarian (hanya `predict()`):
 |---|---|---|---|
 | GPU NVIDIA RTX 3050 Laptop | 572 ms | 582 ms | 48 pengukuran, setelah pemanasan |
 | CPU i7-13700H (14 thread) | 5,20 s | 5,13 s | 15 pengukuran; muat model sekitar 18 s |
+| CPU i7-13700H, YOLO11m hibrida | 1,60 s | 1,57 s | 15 pengukuran; pencarian pertama sekitar 10 s |
 
 Analisis lengkap, termasuk contoh sukses dan gagal, ada di
 [docs/model-notes.md](docs/model-notes.md).
@@ -296,7 +303,7 @@ anotasi ada di `data/annotations/` dan skrip evaluasi lengkap di `dataset_eval/`
 | Landing page | Selesai, responsif dari HP sampai monitor besar |
 | Halaman analisis (upload, query, ambang, viewer, panel analisis) | Selesai |
 | Validasi gambar dan query, pesan error untuk pengguna | Selesai dan teruji |
-| Galeri contoh foto dari `examples/` | Selesai (10 foto split train: 8 RDDC2024-ID dan 2 RDD2022 India, termasuk 5 foto untuk kalimat posisi dan ukuran) |
+| Galeri contoh foto dari `examples/` | Selesai (13 foto: 10 split train dan 3 split val untuk pasangan demo; 11 RDDC2024-ID dan 2 RDD2022 India) |
 | Terjemahan istilah kerusakan Indonesia → Inggris | Istilah kerusakan dan frasa posisi/ukuran dari kalimat dataset; kalimat bebas bisa hanya diterjemahkan sebagian |
 | Antarmuka `predict()` dengan Grounding DINO | Selesai, jalan di GPU maupun CPU |
 | Model pembanding Florence-2 dan OWLv2 | Selesai (`src/florence2.py`, `src/owlv2.py`) |
