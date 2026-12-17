@@ -214,10 +214,10 @@ dievaluasi di laporan adalah `yolo-v3` (dilatih pada 5.256 baris data latih, lih
 `3a4e75e681106d4049df6c092dd42b6838514f026232cc6e420b5ca4a8546112` ([unduh `roadspot-yolo.pt`](https://github.com/Baswara06/JalanTau-VisualGrounding/releases/download/yolo-v3/roadspot-yolo.pt)).
 Ambang bawaan 0,03 berasal dari tuning di val (`results/eval_val_yolo-v3/`), bukan dari test.
 
-Tabel **Contoh siap demo** berisi pasangan foto dan kalimat posisi/ukuran yang hasilnya benar
-pada model yang sedang aktif. Untuk YOLO hibrida, ketiga fotonya dari split val (tidak dipakai
-untuk melatih detektor). Pasangan ini dipilih dari yang berhasil, jadi bukan gambaran akurasi
-rata-rata.
+Tabel **Contoh berhasil** berisi pasangan foto dan kalimat yang hasilnya benar pada model yang
+sedang aktif. Untuk YOLO hibrida, tabel **Contoh batasan** sengaja memperlihatkan hasil yang salah:
+genangan air di lubang tidak dikenali, dan box tetap digambar walau jenis kerusakan yang diminta
+tidak ada. Keduanya pasangan pilihan, jadi bukan gambaran akurasi rata-rata.
 
 Foto (`.jpg`, `.jpeg`, `.png`, `.webp`) di folder `examples/` otomatis muncul sebagai
 galeri **Contoh foto**, sehingga demo bisa berjalan tanpa upload. Galeri disembunyikan

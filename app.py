@@ -50,15 +50,14 @@ EXAMPLE_QUERIES = [
     "retak buaya",
 ]
 
-# Photo + sentence pairs that the active backend localises correctly (IoU >= 0.5). Position and
+# Photo + sentence pairs that the active backend answers correctly, checked by eye. Position and
 # size sentences are only reliable on some photos, so they are offered as pairs instead of
-# free-standing sentence chips. The YOLO pairs use val photos, which the detector was not trained
-# on; the Grounding DINO pairs come from the gallery test in docs/model-notes.md.
+# free-standing sentence chips. The YOLO photos are from Wikimedia Commons (see data/README.md);
+# the Grounding DINO pairs come from the gallery test in docs/model-notes.md.
 DEMO_PAIRS_BY_BACKEND = {
     "yolo-hybrid": [
-        ("rddc_277.jpg", "retak memanjang yang paling kanan"),
-        ("rddc_2367.jpg", "retak melintang di sisi kanan gambar"),
-        ("rddc_6787.jpg", "lubang yang paling kecil"),
+        ("kebumen_rambu.jpg", "lubang terbesar"),
+        ("surabaya_retak.jpg", "retak memanjang yang paling kanan"),
     ],
     "dino": [
         ("rddc_2956.jpg", "lubang terbesar"),
@@ -69,6 +68,18 @@ DEMO_PAIRS_BY_BACKEND = {
 }
 DEMO_PAIRS = DEMO_PAIRS_BY_BACKEND[BACKEND]
 
+# Pairs the YOLO backend gets wrong, shown on purpose to explain the limits. Paths are relative to
+# the project root; photos under samples_local/ are not versioned, so the row is skipped when the
+# file is absent.
+LIMIT_PAIRS = (
+    [
+        ("samples_local/genangan.png", "lubang terbesar"),  # water-filled potholes are missed
+        ("examples/surabaya_retak.jpg", "lubang terbesar"),  # no pothole, a box is still drawn
+    ]
+    if BACKEND == "yolo-hybrid"
+    else []
+)
+
 
 def find_demo_pairs(directory: Path = EXAMPLES_DIR) -> list[list[str]]:
     """[photo path, sentence] rows of DEMO_PAIRS whose photo is present in the folder."""
@@ -76,6 +87,13 @@ def find_demo_pairs(directory: Path = EXAMPLES_DIR) -> list[list[str]]:
         [str(directory / name), sentence]
         for name, sentence in DEMO_PAIRS
         if (directory / name).is_file()
+    ]
+
+
+def find_limit_pairs(root: Path = EXAMPLES_DIR.parent) -> list[list[str]]:
+    """[photo path, sentence] rows of LIMIT_PAIRS whose photo is present."""
+    return [
+        [str(root / name), sentence] for name, sentence in LIMIT_PAIRS if (root / name).is_file()
     ]
 
 
@@ -277,7 +295,14 @@ def build_app() -> gr.Blocks:
                     gr.Examples(
                         examples=demo_pairs,
                         inputs=[image_input, query_input],
-                        label="Contoh siap demo (foto + kalimat posisi/ukuran)",
+                        label="Contoh berhasil",
+                    )
+                limit_pairs = find_limit_pairs()
+                if limit_pairs:
+                    gr.Examples(
+                        examples=limit_pairs,
+                        inputs=[image_input, query_input],
+                        label="Contoh batasan (hasilnya salah)",
                     )
                 threshold_input = gr.Slider(
                     minimum=0.0,
