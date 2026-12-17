@@ -521,7 +521,7 @@
 .rg-search-btn {
   position: sticky !important;
   bottom: 14px;
-  z-index: 5;
+  z-index: 45; /* above the slider label, which Gradio puts at 40 */
   flex: none;
   min-height: 44px;
   margin-top: 4px !important;
