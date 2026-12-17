@@ -12,6 +12,7 @@ from app import (
     build_server,
     find_demo_pairs,
     find_example_images,
+    find_limit_pairs,
     query_from_url,
     report_undecodable_uploads,
     search,
@@ -105,6 +106,12 @@ def test_find_demo_pairs_handles_missing_folder(tmp_path):
 def test_every_demo_pair_has_its_photo_in_examples(backend, monkeypatch):
     monkeypatch.setattr("app.DEMO_PAIRS", DEMO_PAIRS_BY_BACKEND[backend])
     assert len(find_demo_pairs()) == len(DEMO_PAIRS_BY_BACKEND[backend])
+
+
+def test_find_limit_pairs_skips_missing_photos(tmp_path, monkeypatch):
+    monkeypatch.setattr("app.LIMIT_PAIRS", [("a.jpg", "lubang"), ("missing.jpg", "lubang")])
+    (tmp_path / "a.jpg").write_bytes(b"")
+    assert find_limit_pairs(tmp_path) == [[str(tmp_path / "a.jpg"), "lubang"]]
 
 
 def test_yolo_backend_asks_for_a_damage_type_when_none_is_named(road_photo, monkeypatch):
