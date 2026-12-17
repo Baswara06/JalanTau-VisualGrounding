@@ -327,3 +327,19 @@ kalimat yang benar (IoU ≥ 0,5):
 
 Kalimat posisi dan ukuran pada 8 foto lain menunjuk kerusakan yang salah. Untuk demo, pakai
 pasangan di atas; kegagalan pada foto lain bisa dipakai sebagai contoh batasan.
+
+## Uji aplikasi dengan YOLO hibrida (18 Des)
+
+Bobot `yolo-v3` (SHA256 cocok dengan Release). Dijalankan lewat `src/backend.py`, Acc@0.5 val
+kalimat Inggris dan Indonesia 33,5% (209 kalimat yang objeknya ada), sama dengan hasil evaluasi.
+
+Latensi CPU (i7-13700H, RAM 16 GB, PyTorch 2.15 CPU, 5 foto `examples/` × 3 ulangan, query
+"lubang"): rata-rata 1,60 s, median 1,57 s, rentang 1,52–1,87 s. Pemanggilan pertama 10,3 s.
+
+Pasangan demo (foto split val, IoU terhadap anotasi, sudah dicoba di browser):
+
+| Foto | Kalimat | IoU |
+|---|---|---|
+| `rddc_277.jpg` | retak memanjang yang paling kanan | 0,83 |
+| `rddc_2367.jpg` | retak melintang di sisi kanan gambar | 0,92 |
+| `rddc_6787.jpg` | lubang yang paling kecil | 0,84 |
