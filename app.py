@@ -41,7 +41,6 @@ MAX_UPLOAD_SIZE = "10mb"
 
 ASSETS_DIR = Path(__file__).parent / "assets"
 EXAMPLES_DIR = Path(__file__).parent / "examples"
-EXAMPLE_IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 
 EXAMPLE_QUERIES = [
     "lubang",
@@ -94,17 +93,6 @@ def find_limit_pairs(root: Path = EXAMPLES_DIR.parent) -> list[list[str]]:
     """[photo path, sentence] rows of LIMIT_PAIRS whose photo is present."""
     return [
         [str(root / name), sentence] for name, sentence in LIMIT_PAIRS if (root / name).is_file()
-    ]
-
-
-def find_example_images(directory: Path = EXAMPLES_DIR) -> list[str]:
-    """Paths of the demo photos in examples/, sorted by name; empty until photos are added."""
-    if not directory.is_dir():
-        return []
-    return [
-        str(path)
-        for path in sorted(directory.iterdir())
-        if path.is_file() and path.suffix.lower() in EXAMPLE_IMAGE_SUFFIXES
     ]
 
 
@@ -274,13 +262,6 @@ def build_app() -> gr.Blocks:
                     height=150,
                 )
                 report_undecodable_uploads(image_input)
-                example_images = find_example_images()
-                if example_images:
-                    gr.Examples(
-                        examples=[[path] for path in example_images],
-                        inputs=image_input,
-                        label="Contoh foto",
-                    )
                 gr.HTML(step_html(2, "Apa yang dicari?"), elem_classes="rg-html")
                 query_input = gr.Textbox(
                     label="Deskripsi kerusakan",
