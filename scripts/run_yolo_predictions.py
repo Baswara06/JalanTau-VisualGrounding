@@ -34,46 +34,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.predict import Detection, _merge_overlaps, _select  # noqa: E402
-from src.prompts import damage_class, prepare_query, spatial_relation  # noqa: E402
-
-YOLO_CLASSES = ["D00", "D10", "D20", "D40"]
-# Nama kelas di src/prompts.py -> kode dataset (crack tanpa jenis = semua jenis retak).
-NAME_TO_CODES = {
-    "longitudinal crack": {"D00"},
-    "transverse crack": {"D10"},
-    "alligator crack": {"D20"},
-    "pothole": {"D40"},
-    "crack": {"D00", "D10", "D20"},
-}
-
-
-def answer(
-    raw: list[tuple[str, tuple, float]],
-    prepared: str,
-    width: int,
-    mode: str,
-    select_thr: float = 0.0,
-) -> list[Detection]:
-    """Detections for one prepared query, given every YOLO box (class, box, score) of the image."""
-    name = damage_class(prepared)
-    if name is None:
-        return []
-    dets = sorted(
-        (Detection(box=b, score=s, label=c) for c, b, s in raw if c in NAME_TO_CODES[name]),
-        key=lambda det: det.score,
-        reverse=True,
-    )
-    if mode == "yolo":
-        return dets
-    relation = spatial_relation(prepared)
-    if mode == "hybrid-fallback":
-        if not relation:
-            return dets
-        confident = _merge_overlaps([det for det in dets if det.score >= select_thr])
-        return [_select(confident, relation, width)] if confident else dets[:1]
-    dets = _merge_overlaps(dets)
-    return [_select(dets, relation, width)] if relation and dets else dets
+from src.prompts import prepare_query  # noqa: E402
+from src.yolo_backend import YOLO_CLASSES, answer  # noqa: E402,F401  (answer: dipakai tes)
 
 
 def main() -> None:

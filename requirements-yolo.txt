@@ -1,0 +1,3 @@
+# Optional: YOLO11 hybrid backend (src/yolo_backend.py). Ultralytics is AGPL-3.0; see README.
+# Install torch first (see requirements.txt), then this file.
+ultralytics~=8.4

@@ -190,6 +190,29 @@ Pencarian pertama memuat model dan lebih lama. Setelah itu satu pencarian butuh 
 detik di GPU dan sekitar 5 detik di CPU (lihat [Hasil evaluasi](#hasil-evaluasi-sementara)).
 Jalankan satu pencarian sebelum demo supaya model sudah termuat.
 
+### Model pilihan: YOLO hibrida (opsional)
+
+Secara bawaan aplikasi memakai Grounding DINO. Pada split test, YOLO11m hasil fine-tune dengan
+aturan posisi/ukuran yang sama (hibrida-fallback) mencapai Acc@0.5 36,9% [30,6-43,4], dibanding
+15,2% untuk Grounding DINO ([docs/hasil_peningkatan.md](docs/hasil_peningkatan.md)). Untuk
+memakainya:
+
+1. `pip install -r requirements-yolo.txt` (setelah PyTorch terpasang).
+2. Letakkan bobot hasil latih di `models/roadspot-yolo.pt`, atau arahkan dengan variabel
+   `ROADSPOT_YOLO_WEIGHTS`. Bobot tidak ada di repositori (`*.pt` diabaikan git).
+3. Jalankan `python app.py`. Dengan `ROADSPOT_BACKEND=auto` (bawaan), aplikasi memakai YOLO
+   kalau bobot dan ultralytics ada, selain itu Grounding DINO. Isi `ROADSPOT_BACKEND=dino` atau
+   `yolo-hybrid` untuk memaksa salah satunya. Nama model yang dipakai tampil di panel analisis.
+
+Catatan: detektor YOLO hanya mengenal empat kelas kerusakan, jadi deskripsi harus menyebut jenis
+kerusakannya (misalnya "lubang paling kiri"); deskripsi tanpa jenis kerusakan menghasilkan
+"Tidak ada temuan". Ambang bawaan 0,03 adalah hasil tuning di val. Skrip evaluasi tetap memanggil
+`src/predict.py` langsung, jadi hasilnya tidak bergantung pada pengaturan ini. Bobot yang
+dievaluasi di laporan adalah `yolo-v3` (dilatih pada 5.256 baris data latih, lihat
+[data/README.md](data/README.md)). Bobot dibagikan lewat GitHub Release; SHA256 berkas yang dievaluasi:
+`3a4e75e681106d4049df6c092dd42b6838514f026232cc6e420b5ca4a8546112` ([unduh `roadspot-yolo.pt`](https://github.com/Baswara06/JalanTau-VisualGrounding/releases/download/yolo-v3/roadspot-yolo.pt)).
+Ambang bawaan 0,03 berasal dari tuning di val (`results/eval_val_yolo-v3/`), bukan dari test.
+
 Foto (`.jpg`, `.jpeg`, `.png`, `.webp`) di folder `examples/` otomatis muncul sebagai
 galeri **Contoh foto**, sehingga demo bisa berjalan tanpa upload. Galeri disembunyikan
 selama folder itu kosong. Foto contoh harus di bawah 500 KB dan lisensinya mengizinkan
@@ -209,13 +232,16 @@ Jalankan ketiganya sebelum membuka pull request.
 
 Setiap sampel adalah satu pasangan (foto, kalimat) dengan satu kotak ground truth. Split
 dibuat per citra (70/15/15, seed 42), dengan 218 kalimat di val dan 223 kalimat di test.
-Prediksinya adalah kotak dengan skor tertinggi. Model dipakai zero-shot tanpa fine-tuning,
-dan ambang dipilih di val sebelum test dijalankan. Angka di bawah sudah dijalankan ulang oleh Raffa dan hasilnya sama
-([rincian](docs/report/dataset-dan-evaluasi.md)). Detektor YOLO yang dilatih di split train mencapai
-26,7% sebagai pembanding, tetapi belum dipakai di aplikasi ([rincian](docs/hasil_peningkatan.md)).
+Prediksinya adalah kotak dengan skor tertinggi. Grounding DINO, OWLv2, dan Florence-2 dipakai zero-shot tanpa fine-tuning; YOLO11m dilatih di split train.
+Ambang dipilih di val sebelum test dijalankan. Angka di bawah sudah dijalankan ulang oleh Raffa dan hasilnya sama
+([rincian](docs/report/dataset-dan-evaluasi.md)). YOLO11m yang di-fine-tune pada split train memberi
+hasil lebih baik dan menjadi backend aplikasi bila bobotnya ada ([rincian](docs/hasil_peningkatan.md)).
 
 | Model | Ambang (val) | Acc@0.5 test [95% CI] | mIoU | AnyHit@0.5 | RejAcc |
 |---|---|---|---|---|---|
+| YOLO11m yolo-v3 (data latih diperluas) + aturan posisi/ukuran, kalimat Inggris | 0,03 | 36,9% [30,6–43,4] | 35,1 | 42,4% | 0,0 |
+| YOLO11m yolo-v2 (408 citra latih) + aturan posisi/ukuran, kalimat Inggris | 0,07 | 26,7% [20,3–33,5] | 27,4 | 39,2% | 0,0 |
+| YOLO11m yolo-v2, kotak kelas yang disebut saja, kalimat Inggris | tidak berlaku | 21,7% [15,7–27,5] | 23,2 | 59,9% | 0,0 |
 | Grounding DINO + aturan posisi, kalimat Inggris | 0,20 | 15,2% [10,2–20,6] | 16,9 | 20,3% | 0,0 |
 | Grounding DINO + aturan posisi, kalimat Indonesia | 0,20 | 15,2% [10,2–20,6] | 16,9 | 20,3% | 0,0 |
 | OWLv2 base, kalimat Inggris | 0,05 | 11,1% [6,6–16,0] | 13,5 | 30,4% | 0,0 |
@@ -321,7 +347,7 @@ Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 | [Florence-2-large](https://huggingface.co/florence-community/Florence-2-large) (Xiao dkk., 2024) | MIT | Model pembanding |
 | [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Tidak tercantum di halaman resminya; dipakai untuk keperluan akademik nonkomersial dan disitasi | 300 citra India untuk evaluasi; gambar tidak ada di repositori |
 | [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | 300 citra Indonesia untuk evaluasi dan pelatihan detektor pembanding; gambar tidak ada di repositori |
-| [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (YOLO11, bobot awal COCO) | AGPL-3.0 | Detektor terlatih sebagai pembanding tanpa bahasa (`scripts/run_yolo_predictions.py`); bobot hasil latih tidak di-commit |
+| [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (YOLO11, bobot awal COCO) | AGPL-3.0 | Detektor terlatih untuk pembanding (`scripts/run_yolo_predictions.py`) dan backend aplikasi (`src/yolo_backend.py`). Bobot hasil latih (`best.pt`) juga kami lisensikan AGPL-3.0; kode proyek ini tetap MIT. Bobot tidak di-commit |
 | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) | OFL-1.1 | Font, dimuat dari Google Fonts |
 | Foto contoh demo (`examples/rddc_*.jpg`) dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Galeri contoh foto di aplikasi |
 | Foto contoh demo (`examples/India_*.jpg`) dari [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Sama dengan baris RDD2022 di atas | Galeri contoh foto di aplikasi |
