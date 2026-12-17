@@ -11,7 +11,6 @@ from app import (
     build_app,
     build_server,
     find_demo_pairs,
-    find_example_images,
     find_limit_pairs,
     query_from_url,
     report_undecodable_uploads,
@@ -78,18 +77,6 @@ def test_search_shows_input_and_explains_missing_model(road_photo, monkeypatch):
     assert "belum tersedia" in message
 
 
-def test_find_example_images_lists_only_images_sorted(tmp_path):
-    for name in ["b.png", "a.JPG", "notes.txt", "c.webp"]:
-        (tmp_path / name).write_bytes(b"")
-    (tmp_path / "nested.jpg").mkdir()
-    found = find_example_images(tmp_path)
-    assert [Path(path).name for path in found] == ["a.JPG", "b.png", "c.webp"]
-
-
-def test_find_example_images_handles_missing_folder(tmp_path):
-    assert find_example_images(tmp_path / "missing") == []
-
-
 def test_find_demo_pairs_keeps_only_pairs_whose_photo_exists(tmp_path, monkeypatch):
     monkeypatch.setattr("app.DEMO_PAIRS", DEMO_PAIRS_BY_BACKEND["dino"])
     (tmp_path / "rddc_4709.jpg").write_bytes(b"")
@@ -123,10 +110,7 @@ def test_yolo_backend_asks_for_a_damage_type_when_none_is_named(road_photo, monk
     assert "Tidak ada temuan" in message
 
 
-def test_app_builds_with_and_without_example_images(monkeypatch, road_photo):
-    monkeypatch.setattr("app.find_example_images", lambda: [])
-    build_app()
-    monkeypatch.setattr("app.find_example_images", lambda: [road_photo])
+def test_app_builds():
     build_app()
 
 

@@ -60,7 +60,7 @@ dataset.
 ## Alur penggunaan
 
 1. Buka landing page, lalu tekan **Masuk** atau **Pantau Sekarang**. Tidak perlu login.
-2. Unggah foto jalan atau pilih salah satu contoh foto.
+2. Unggah foto jalan atau pilih salah satu pasangan contoh.
 3. Tulis deskripsi kerusakan atau pilih contoh deskripsi.
 4. Atur ambang skor bila perlu, lalu klik **Cari kerusakan**.
 5. Aplikasi menampilkan foto dengan kotak di area yang cocok, lalu ringkasan di bawahnya:
@@ -120,7 +120,7 @@ Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
 │   └── try_grounding.py    # Uji cepat model pada beberapa foto
 ├── tests/              # Tes pytest untuk modul di atas
 ├── data/               # Dokumentasi dataset dan anotasi (gambar tidak di-commit)
-├── examples/           # Foto kecil untuk galeri contoh
+├── examples/           # Foto kecil untuk tombol contoh demo
 ├── notebooks/          # Eksperimen dan eksplorasi model
 ├── docs/
 │   ├── decisions.md    # Keputusan teknis beserta alasannya
@@ -219,10 +219,8 @@ sedang aktif. Untuk YOLO hibrida, tabel **Contoh batasan** sengaja memperlihatka
 genangan air di lubang tidak dikenali, dan box tetap digambar walau jenis kerusakan yang diminta
 tidak ada. Keduanya pasangan pilihan, jadi bukan gambaran akurasi rata-rata.
 
-Foto (`.jpg`, `.jpeg`, `.png`, `.webp`) di folder `examples/` otomatis muncul sebagai
-galeri **Contoh foto**, sehingga demo bisa berjalan tanpa upload. Galeri disembunyikan
-selama folder itu kosong. Foto contoh harus di bawah 500 KB dan lisensinya mengizinkan
-(lihat [CONTRIBUTING.md](CONTRIBUTING.md)).
+Foto untuk tombol contoh ada di folder `examples/`. Foto contoh harus di bawah 500 KB dan
+lisensinya mengizinkan dipakai ulang.
 
 ## Tes dan linting
 
@@ -303,7 +301,7 @@ anotasi ada di `data/annotations/` dan skrip evaluasi lengkap di `dataset_eval/`
 | Landing page | Selesai, responsif dari HP sampai monitor besar |
 | Halaman analisis (upload, query, ambang, viewer, panel analisis) | Selesai |
 | Validasi gambar dan query, pesan error untuk pengguna | Selesai dan teruji |
-| Galeri contoh foto dari `examples/` | Selesai (13 foto: 10 split train dan 3 split val untuk pasangan demo; 11 RDDC2024-ID dan 2 RDD2022 India) |
+| Tombol contoh demo (foto + kalimat) dari `examples/` | Selesai: contoh berhasil dan contoh batasan |
 | Terjemahan istilah kerusakan Indonesia → Inggris | Istilah kerusakan dan frasa posisi/ukuran dari kalimat dataset; kalimat bebas bisa hanya diterjemahkan sebagian |
 | Antarmuka `predict()` dengan Grounding DINO | Selesai, jalan di GPU maupun CPU |
 | Model pembanding Florence-2 dan OWLv2 | Selesai (`src/florence2.py`, `src/owlv2.py`) |
@@ -356,8 +354,8 @@ Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 | [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | 300 citra Indonesia untuk evaluasi dan pelatihan detektor pembanding; gambar tidak ada di repositori |
 | [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (YOLO11, bobot awal COCO) | AGPL-3.0 | Detektor terlatih untuk pembanding (`scripts/run_yolo_predictions.py`) dan backend aplikasi (`src/yolo_backend.py`). Bobot hasil latih (`best.pt`) juga kami lisensikan AGPL-3.0; kode proyek ini tetap MIT. Bobot tidak di-commit |
 | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) | OFL-1.1 | Font, dimuat dari Google Fonts |
-| Foto contoh demo (`examples/rddc_*.jpg`) dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Galeri contoh foto di aplikasi |
-| Foto contoh demo (`examples/India_*.jpg`) dari [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Sama dengan baris RDD2022 di atas | Galeri contoh foto di aplikasi |
+| Foto contoh demo (`examples/rddc_*.jpg`) dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Foto contoh di repositori |
+| Foto contoh demo (`examples/India_*.jpg`) dari [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Sama dengan baris RDD2022 di atas | Foto contoh di repositori |
 | Foto jalan (`assets/hero.jpg`, `assets/pothole.jpg`) | Belum dicatat, dilengkapi tim | Latar dan ilustrasi landing page |
 
 Kotak kuning pada landing page adalah ilustrasi, bukan hasil model.
