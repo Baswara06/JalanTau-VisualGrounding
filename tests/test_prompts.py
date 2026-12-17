@@ -139,4 +139,3 @@ def test_translate_terms_handles_attributes_and_road_locations(query, expected):
 
 def test_road_middle_phrase_still_selects_middle_relation():
     assert spatial_relation(prepare_query("lubang di tengah jalan")) == "middle"
-

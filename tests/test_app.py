@@ -7,6 +7,7 @@ from gradio.data_classes import ImageData
 from PIL import Image
 
 from app import (
+    DEMO_PAIRS_BY_BACKEND,
     build_app,
     build_server,
     find_demo_pairs,
@@ -88,7 +89,8 @@ def test_find_example_images_handles_missing_folder(tmp_path):
     assert find_example_images(tmp_path / "missing") == []
 
 
-def test_find_demo_pairs_keeps_only_pairs_whose_photo_exists(tmp_path):
+def test_find_demo_pairs_keeps_only_pairs_whose_photo_exists(tmp_path, monkeypatch):
+    monkeypatch.setattr("app.DEMO_PAIRS", DEMO_PAIRS_BY_BACKEND["dino"])
     (tmp_path / "rddc_4709.jpg").write_bytes(b"")
     pairs = find_demo_pairs(tmp_path)
     assert [sentence for _, sentence in pairs] == ["lubang yang paling kanan", "lubang terbesar"]
@@ -97,6 +99,21 @@ def test_find_demo_pairs_keeps_only_pairs_whose_photo_exists(tmp_path):
 
 def test_find_demo_pairs_handles_missing_folder(tmp_path):
     assert find_demo_pairs(tmp_path / "missing") == []
+
+
+@pytest.mark.parametrize("backend", sorted(DEMO_PAIRS_BY_BACKEND))
+def test_every_demo_pair_has_its_photo_in_examples(backend, monkeypatch):
+    monkeypatch.setattr("app.DEMO_PAIRS", DEMO_PAIRS_BY_BACKEND[backend])
+    assert len(find_demo_pairs()) == len(DEMO_PAIRS_BY_BACKEND[backend])
+
+
+def test_yolo_backend_asks_for_a_damage_type_when_none_is_named(road_photo, monkeypatch):
+    monkeypatch.setattr("app.BACKEND", "yolo-hybrid")
+    monkeypatch.setattr("app.predict", lambda image, query, threshold: [])
+    _, message, _ = search(road_photo, "kerusakan jalan", 0.03)
+    assert "Sebutkan jenis kerusakannya" in message
+    _, message, _ = search(road_photo, "lubang", 0.03)
+    assert "Tidak ada temuan" in message
 
 
 def test_app_builds_with_and_without_example_images(monkeypatch, road_photo):

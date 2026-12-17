@@ -14,8 +14,14 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import UnidentifiedImageError
 
-from src.backend import DEFAULT_SCORE_THRESHOLD, MODEL_NAME, InferenceNotAvailableError, predict
-from src.prompts import mentions_road_damage
+from src.backend import (
+    BACKEND,
+    DEFAULT_SCORE_THRESHOLD,
+    MODEL_NAME,
+    InferenceNotAvailableError,
+    predict,
+)
+from src.prompts import damage_class, mentions_road_damage, prepare_query
 from src.utils import NOT_AN_IMAGE_MESSAGE, downscale, load_image
 from ui import (
     ANALYSIS_EMPTY,
@@ -44,15 +50,24 @@ EXAMPLE_QUERIES = [
     "retak buaya",
 ]
 
-# Photo + sentence pairs that the final predict() localises correctly (IoU >= 0.5), from the
-# gallery test in docs/model-notes.md. Position and size sentences are only reliable on these
-# photos, so they are offered as pairs instead of free-standing sentence chips.
-DEMO_PAIRS = [
-    ("rddc_2956.jpg", "lubang terbesar"),
-    ("rddc_2956.jpg", "lubang yang paling dekat"),
-    ("rddc_4709.jpg", "lubang yang paling kanan"),
-    ("rddc_4709.jpg", "lubang terbesar"),
-]
+# Photo + sentence pairs that the active backend localises correctly (IoU >= 0.5). Position and
+# size sentences are only reliable on some photos, so they are offered as pairs instead of
+# free-standing sentence chips. The YOLO pairs use val photos, which the detector was not trained
+# on; the Grounding DINO pairs come from the gallery test in docs/model-notes.md.
+DEMO_PAIRS_BY_BACKEND = {
+    "yolo-hybrid": [
+        ("rddc_277.jpg", "retak memanjang yang paling kanan"),
+        ("rddc_2367.jpg", "retak melintang di sisi kanan gambar"),
+        ("rddc_6787.jpg", "lubang yang paling kecil"),
+    ],
+    "dino": [
+        ("rddc_2956.jpg", "lubang terbesar"),
+        ("rddc_2956.jpg", "lubang yang paling dekat"),
+        ("rddc_4709.jpg", "lubang yang paling kanan"),
+        ("rddc_4709.jpg", "lubang terbesar"),
+    ],
+}
+DEMO_PAIRS = DEMO_PAIRS_BY_BACKEND[BACKEND]
 
 
 def find_demo_pairs(directory: Path = EXAMPLES_DIR) -> list[list[str]]:
@@ -154,6 +169,18 @@ def search(
         timing=timing,
         model=MODEL_NAME,
     )
+    if not detections and BACKEND == "yolo-hybrid" and damage_class(prepare_query(query)) is None:
+        # The fine-tuned detector only knows the four classes; lowering the threshold cannot help.
+        return (
+            viewer(image),
+            status_card(
+                "warning",
+                "Sebutkan jenis kerusakannya",
+                "Model ini mengenali lubang, retak memanjang, retak melintang, dan retak buaya. "
+                "Contoh: lubang paling kiri.",
+            ),
+            analysis_card("error"),
+        )
     if not detections:
         return (
             viewer(image),
@@ -256,7 +283,7 @@ def build_app() -> gr.Blocks:
                     minimum=0.0,
                     maximum=1.0,
                     value=DEFAULT_SCORE_THRESHOLD,
-                    step=0.05,
+                    step=0.01,
                     label="Ambang skor",
                     info="Temuan dengan skor di bawah nilai ini disembunyikan.",
                 )
