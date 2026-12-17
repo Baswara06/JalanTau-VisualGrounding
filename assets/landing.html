@@ -8,7 +8,7 @@
 <link rel="icon" href="/static/favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/static/landing.css?v=16">
+<link rel="stylesheet" href="/static/landing.css?v=17">
 <script>document.documentElement.classList.add("js")</script>
 <script src="/static/landing.js?v=12" defer></script>
 </head>
@@ -46,16 +46,42 @@
   <a class="scroll" href="#layanan" aria-label="Gulir ke bawah"><span>Scroll</span></a>
 </section>
 
-<section class="dark" id="layanan">
+<section class="dark types" id="layanan">
   <div class="wrap">
-    <span class="eyebrow">Jenis kerusakan</span>
-    <h2>Yang Bisa Dicari</h2>
-    <div class="grid grid--4">
-      <article class="card"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="9" ry="5"/><path d="M6 13c2-2 10-2 12 0"/></svg><h3>Lubang</h3><p>Misalnya “lubang besar di lajur kiri”.</p></article>
-      <article class="card"><svg viewBox="0 0 24 24"><path d="M5 21 9 3M19 21 15 3M12 3l-1 5 2 4-2 4 1 5"/></svg><h3>Retak Memanjang</h3><p>Misalnya “retak memanjang dekat marka”.</p></article>
-      <article class="card"><svg viewBox="0 0 24 24"><path d="M5 21 9 3M19 21 15 3M5 13l4-2 3 3 4-3 3 2"/></svg><h3>Retak Melintang</h3><p>Retakan yang memotong arah jalan.</p></article>
-      <article class="card"><svg viewBox="0 0 24 24"><path d="m8 3-4 7 4 4 7-2 1-6zM8 14l-2 6M15 12l5 4M16 6l4-2M4 10H2M15 12l-2 9"/></svg><h3>Retak Buaya</h3><p>Retakan saling terhubung seperti jaring.</p></article>
+    <div class="types__head">
+      <div>
+        <span class="eyebrow">Jenis kerusakan</span>
+        <h2>Yang Bisa Dicari</h2>
+      </div>
+      <p>Empat jenis kerusakan yang dikenali. Sebutkan jenisnya, boleh ditambah posisi atau ukuran.</p>
     </div>
+    <ul class="grid grid--4">
+      <li class="type">
+        <div class="type__pic"><svg viewBox="0 0 960 720" role="img" aria-label="Lubang pada jalan berwarna terang"><g><image href="/static/jenis-lubang.jpg" width="960" height="720"/><path class="type__box" d="M397 229H755V709H397z"/><path class="type__corner" d="M397 273v-44h44M711 229h44v44M755 665v44h-44M441 709h-44v-44"/></g></svg></div>
+        <h3>Lubang</h3>
+        <p>Bagian permukaan yang ambles atau terkelupas.</p>
+        <p class="type__q"><span>Contoh deskripsi</span>“lubang besar di lajur kiri”</p>
+      </li>
+      <li class="type">
+        <div class="type__pic"><svg viewBox="0 0 960 720" role="img" aria-label="Retakan panjang searah jalan"><g><image href="/static/jenis-memanjang.jpg" width="960" height="720"/><path class="type__box" d="M743 206H894V717H743z"/><path class="type__corner" d="M743 250v-44h44M850 206h44v44M894 673v44h-44M787 717h-44v-44"/></g></svg></div>
+        <h3>Retak Memanjang</h3>
+        <p>Retakan yang mengikuti arah jalan.</p>
+        <p class="type__q"><span>Contoh deskripsi</span>“retak memanjang dekat marka”</p>
+      </li>
+      <li class="type">
+        <div class="type__pic"><svg viewBox="0 0 960 720" role="img" aria-label="Satu retakan melintang selebar lajur"><g><image href="/static/jenis-melintang.jpg" width="960" height="720"/><path class="type__box" d="M3 334H957V386H3z"/><path class="type__corner" d="M3 351v-17h17M940 334h17v17M957 369v17h-17M20 386h-17v-17"/></g></svg></div>
+        <h3>Retak Melintang</h3>
+        <p>Retakan yang memotong arah jalan.</p>
+        <p class="type__q"><span>Contoh deskripsi</span>“retak melintang paling dekat”</p>
+      </li>
+      <li class="type">
+        <div class="type__pic"><svg viewBox="0 0 960 720" role="img" aria-label="Retakan berpola jaring di permukaan aspal"><g><image href="/static/jenis-buaya.jpg" width="960" height="720"/><path class="type__box" d="M160 128H801V487H160z"/><path class="type__corner" d="M160 172v-44h44M757 128h44v44M801 443v44h-44M204 487h-44v-44"/></g></svg></div>
+        <h3>Retak Buaya</h3>
+        <p>Retakan saling terhubung seperti jaring.</p>
+        <p class="type__q"><span>Contoh deskripsi</span>“retak buaya terbesar”</p>
+      </li>
+    </ul>
+    <small class="types__src">Foto dari dataset RDDC2024-ID (lisensi MIT). Kotak adalah anotasi dataset, bukan hasil model.</small>
   </div>
 </section>
 

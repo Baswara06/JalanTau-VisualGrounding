@@ -53,6 +53,27 @@ svg{width:2.125rem;height:2.125rem;fill:none;stroke:var(--yellow);stroke-width:1
 /* Step numbers: large and light, like a figure in a report. */
 .card i{display:block;font-size:3rem;font-style:normal;font-weight:300;line-height:1;letter-spacing:-.02em;color:var(--yellow)}
 
+/* Damage types: photo first, then name, definition and an example description. Not clickable. */
+.types__head{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;margin-bottom:2.75rem}
+.types .types__head h2{margin:0}
+.types__head>p{max-width:24rem;color:#b9c3d6;font-size:1rem}
+.types .grid{gap:2.5rem 1.5rem}
+.type{display:flex;flex-direction:column}
+.type__pic{aspect-ratio:4/3;overflow:hidden;border-radius:0.5rem;background:var(--deep);outline:1px solid rgb(255 255 255/.14);outline-offset:-1px;transition:outline-color .25s}
+.type__pic svg{display:block;width:100%;height:100%;stroke:none}
+.type__box,.type__corner{fill:none;stroke:var(--yellow);vector-effect:non-scaling-stroke;stroke-linecap:square;stroke-linejoin:miter}
+.type__box{stroke-width:1;stroke-opacity:.65;transition:stroke-opacity .25s}
+.type__corner{stroke-width:3}
+.type h3{margin:1.125rem 0 0.25rem;font-size:1.25rem;letter-spacing:-.01em;line-height:1.35}
+.type p{font-size:0.9375rem;line-height:1.65;color:#b9c3d6}
+.type .type__q{margin-top:auto;padding-top:1rem;color:#fff;font-weight:500}
+.type__q span{display:block;margin-bottom:0.125rem;padding-top:0.875rem;border-top:1px solid rgb(255 255 255/.14);font-size:0.8125rem;font-weight:400;color:#8f9bb3}
+.types__src{display:block;margin-top:2.5rem;font-size:0.8125rem;color:#8f9bb3}
+@media(hover:hover){.type:hover .type__pic{outline-color:var(--yellow)}.type:hover .type__box{stroke-opacity:1}}
+@media(max-width:900px){
+  .types__head{flex-direction:column;align-items:flex-start;gap:0.875rem}
+}
+
 .why{display:grid;grid-template-columns:1fr 1.5fr;gap:1.75rem}
 .photo{overflow:hidden;border-radius:0.75rem;min-height:15rem}
 .photo img{display:block;width:100%;height:100%;object-fit:cover}
