@@ -91,7 +91,8 @@ dijawab dengan tidak ada box. Interval kepercayaan 95% memakai bootstrap per cit
 | Grounding DINO, kalimat Indonesia | 23,0 | 15,2 [10,2-20,6] | 8,3 | 16,9 | 20,3 | 0,0 | 512 |
 | OWLv2 | 18,0 | 11,1 [6,6-16,0] | 4,1 | 13,5 | 30,4 | 0,0 | 660 |
 | Florence-2 | 16,6 | 8,3 [4,8-12,1] | 3,2 | 12,4 | 10,1 | 0,0 | 768 |
-| YOLO terlatih + aturan posisi + fallback (`docs/hasil_peningkatan.md`) | 47,5 | 26,7 [20,3-33,5] | 4,1 | 27,4 | 39,2 | 0,0 | belum sebanding |
+| YOLO terlatih yolo-v3 + aturan posisi + fallback (`docs/hasil_peningkatan.md`) | 56,7 | 36,9 [30,6-43,4] | 11,5 | 35,1 | 42,4 | 0,0 | 48 (GPU, lihat catatan) |
+| YOLO terlatih yolo-v2 (408 citra) + aturan posisi + fallback | 47,5 | 26,7 [20,3-33,5] | 4,1 | 27,4 | 39,2 | 0,0 | belum sebanding |
 | Acak | 0,9 | 0,0 | 0,0 | 1,3 | 0,0 | 0,0 | - |
 | Center prior | 5,5 | 0,5 [0,0-1,5] | 0,0 | 7,0 | 0,5 | 0,0 | - |
 | Class oracle (box dan kelas sempurna, tanpa kata posisi) | 59,0 | 58,5 [52,0-65,6] | 58,5 | 58,8 | 58,5 | 100,0 | - |
@@ -139,7 +140,7 @@ Per ukuran box target:
 
 Per sumber: India 9,6% (n=104), Indonesia 20,4% (n=113) untuk Grounding DINO.
 
-Pada 24 kalimat bebas: Florence-2 benar 6, YOLO + aturan 5, Grounding DINO 3, OWLv2 1. Sampelnya terlalu kecil
+Pada 24 kalimat bebas: Florence-2 benar 6, yolo-v3 + aturan 6, yolo-v2 + aturan 5, Grounding DINO 3, OWLv2 1. Sampelnya terlalu kecil
 untuk menentukan urutan model (satu kalimat = 4,2 poin).
 
 Grafik akurasi terhadap ambang skor per model: `results/eval_test_semua/threshold_<model>.png`.
