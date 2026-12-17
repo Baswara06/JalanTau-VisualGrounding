@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import UnidentifiedImageError
 
-from src.predict import DEFAULT_SCORE_THRESHOLD, MODEL_ID, InferenceNotAvailableError, predict
+from src.backend import DEFAULT_SCORE_THRESHOLD, MODEL_NAME, InferenceNotAvailableError, predict
 from src.prompts import mentions_road_damage
 from src.utils import NOT_AN_IMAGE_MESSAGE, downscale, load_image
 from ui import (
@@ -152,7 +152,7 @@ def search(
         query=" ".join(query.split()),
         threshold=score_threshold,
         timing=timing,
-        model=MODEL_ID.split("/")[-1],
+        model=MODEL_NAME,
     )
     if not detections:
         return (
