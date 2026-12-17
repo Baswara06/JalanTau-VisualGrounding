@@ -1,7 +1,9 @@
 # Hasil peningkatan akurasi: detektor terlatih + aturan posisi
 
 Penanggung jawab: Achmad Raffa Adhiyaksa. Angka berasal dari `dataset_eval/scripts/evaluate.py`:
-`results/eval_val_hybrid-fallback/`, `results/eval_test_final/`, dan `results/eval_manual/`.
+`results/eval_val_hybrid-fallback/`, `results/eval_test_final/`, `results/eval_manual/` (yolo-v2) serta
+`results/eval_val_yolo-v3/`, `results/eval_test_yolo-v3/`, `results/eval_manual_yolo-v3/`, dan
+`results/failure_analysis_yolo-v3/` (yolo-v3).
 
 ## Ringkasan
 
@@ -9,10 +11,11 @@ Penanggung jawab: Achmad Raffa Adhiyaksa. Angka berasal dari `dataset_eval/scrip
 |---|---|---|---|
 | Grounding DINO zero-shot (model aplikasi) | 33 | 15,2 [10,2–20,6] | – |
 | YOLO terlatih, tanpa kata posisi | 47 | 21,7 [15,7–27,5] | +6,5 [0,0–13,1] |
-| **YOLO terlatih + aturan posisi + fallback** | **58** | **26,7 [20,3–33,5]** | **+11,5 [5,0–18,4]** |
+| YOLO terlatih (yolo-v2, 408 citra) + aturan posisi + fallback | 58 | 26,7 [20,3–33,5] | +11,5 [5,0–18,4] |
+| **yolo-v3 (data latih diperluas) + aturan posisi + fallback** | **80** | **36,9 [30,6–43,4]** | **+21,7 [14,4–28,9]** |
 
-Selisih dihitung dengan bootstrap berpasangan per citra (10.000 ulangan, seed 42). Kenaikan model terbaik
-jelas di atas nol. Kenaikan ini datang dari pelatihan pada data jalan dan aturan tulisan tangan, bukan dari
+Selisih dihitung dengan bootstrap berpasangan per citra (10.000 ulangan, seed 42). Selisih yolo-v3 dari yolo-v2
+adalah +10,1 [3,1–17,2]. Kenaikan model terbaik jelas di atas nol. Kenaikan ini datang dari pelatihan pada data jalan dan aturan tulisan tangan, bukan dari
 pemahaman bahasa yang lebih baik. Pada 24 kalimat bebas, keunggulan itu tidak terbukti (lihat di bawah).
 
 ## Yang dicoba
@@ -42,8 +45,8 @@ Pada `hybrid`, 30% kalimat tidak terjawab karena semua kandidat di bawah ambang.
 Ambang fallback dipilih dari sembilan nilai (0,01 sampai 0,3). Nilai di sekitarnya juga tinggi (0,05: 28,2;
 0,1: 30,1), jadi hasilnya tidak bergantung pada satu ambang.
 
-**Berapa kali test dipakai.** Dua kali, masing-masing sekali per konfigurasi: pertama untuk `yolo` dan `hybrid`
-ambang 0,1, lalu untuk `hybrid-fallback` ambang 0,07. Konfigurasi kedua dirancang setelah hasil pertama terlihat,
+**Berapa kali test dipakai.** Tiga kali, masing-masing sekali per konfigurasi: pertama untuk `yolo` dan `hybrid`
+ambang 0,1, lalu untuk `hybrid-fallback` ambang 0,07 (yolo-v2), lalu untuk yolo-v3 ambang 0,03. Konfigurasi kedua dirancang setelah hasil pertama terlihat,
 tetapi masalah yang diperbaikinya sudah tampak di val dan ambangnya dipilih hanya di val. Semua hasil dilaporkan.
 
 ## Hasil test
@@ -85,6 +88,62 @@ Satu kalimat bernilai 4,2 poin, jadi urutan ini tidak bisa dianggap pasti. Pada 
 YOLO tidak menjawab karena kalimatnya tidak menyebut nama kelas yang dikenal, misalnya "the rough crumbling
 surface". Semua model dijalankan tanpa ambang tambahan.
 
+## yolo-v3: data latih diperluas
+
+**Data.** yolo-v2 dilatih pada 408 citra. Untuk yolo-v3 ditambahkan citra berlabel dari RDDC2024-ID (lisensi MIT,
+sumber sama dengan 300 citra Indonesia yang sudah dipakai), hanya ke data latih; val (87 citra) dan test (88 citra)
+tidak berubah. Dari 7.101 citra berlabel di RDDC2024-ID, 300 dibuang karena sudah dipakai, 2.006 karena mirip
+citra val atau test Indonesia (kosinus fitur ResNet-18 grid 3x3 di atas 0,60 atau jarak dHash di bawah ambang),
+153 karena nyaris kembar dengan citra lain yang dipertahankan, dan 388 karena tidak punya box sah (sisi pendek
+< 8 piksel atau luas < 0,05% citra). Sisanya **4.254 citra baru**, digabung dengan 408 citra latih lama (citra India
+diulang 4 kali): 5.256 baris per epoch. Skripnya `dataset_eval/scripts/extend_train_rddc.py`; daftar id yang
+dipakai tersimpan di `selection.json` hasil skrip.
+
+**Pemeriksaan kebocoran.** Tidak ada nama berkas data latih yang sama dengan citra val atau test (diperiksa dari
+`train.txt`). Pasangan citra dengan skor kemiripan di atas sekitar 0,75 diperiksa mata dan memang jalan yang sama,
+sehingga ambang 0,60 dipilih konservatif. Penyaringan hanya membandingkan dengan val dan test Indonesia, jadi ia
+**tidak menjamin** tidak ada lokasi yang sama, dan tidak memeriksa citra India.
+
+**Pelatihan.** YOLO11m, bobot awal COCO, 960 piksel, seed 42, AdamW otomatis, batas waktu 6 jam, berhenti sendiri
+di epoch 58 (target epoch menyusut dari 100 karena batas waktu; early stopping tidak aktif), batch otomatis 2
+(memori GPU), satu proses pembaca data (laptop 11,7 GB RAM). mAP50 val `best.pt` 0,287 (yolo-v2 terbaik 0,180,
+yolo-v1 0,197). Skripnya `dataset_eval/scripts/train_yolo_v3.py`. Bobot yang dievaluasi
+punya SHA256 `3a4e75e681106d4049df6c092dd42b6838514f026232cc6e420b5ca4a8546112`.
+
+**Pemilihan di val** (hibrida-fallback, Acc@0.5 val, 209 kalimat positif; aturan: test hanya dijalankan bila
+terbaik di val melampaui yolo-v2, 30,6):
+
+| Ambang | 0,01 | 0,02 | 0,03 | 0,05 | 0,07 | 0,1 | 0,15 | 0,2 | 0,3 |
+|---|---|---|---|---|---|---|---|---|---|
+| Acc@0.5 val | 30,1 | 33,0 | **33,5** | 31,1 | 32,5 | 32,5 | 31,6 | 30,6 | 29,2 |
+
+Terbaik 0,03 (33,5 [26,3–41,1]). Semua ambang berada dalam rentang 4,3 poin, jadi pemilihan ambang tidak
+menentukan hasil; ambang 0,07 yang dipakai yolo-v2 akan memberi 32,5. Test dijalankan satu kali dengan ambang 0,03.
+
+**Hasil test** (217 kalimat positif, 6 absent; lihat `results/eval_test_yolo-v3/summary.md`):
+
+| Model | Acc@0.25 | Acc@0.5 [CI 95%] | Acc@0.75 | mIoU | AnyHit@0.5 | RejAcc | Tanpa box |
+|---|---|---|---|---|---|---|---|
+| yolo-v3, hibrida-fallback, ambang 0,03 | 56,7 | **36,9 [30,6–43,4]** | 11,5 | 35,1 | 42,4 | 0,0 | 2,3 |
+
+Per tipe kalimat (yolo-v3 vs yolo-v2): class 50,0 vs 21,2; abs_position 53,6 vs 39,3; distance 20,0 vs 20,0;
+size 32,4 vs 24,3; **rel_position 26,8 vs 36,6 (turun)**. Per kelas: D00 41,7 vs 22,9; D10 40,9 vs 18,2; D20 47,7
+vs 36,9; D40 (lubang) 24,4 vs 23,2. Per sumber: India 36,5 vs 22,1; Indonesia 37,2 vs 31,0.
+Kegagalan (dari 137 gagal): menunjuk area tanpa kerusakan 56, box meleset 64, menunjuk kerusakan lain 12, tanpa
+box 5 (yolo-v2: 69, 67, 16, 7). Box top-1 yang menutupi hampir seluruh citra: 2 (0,9%); box sangat kecil
+(< 0,2% citra): 23 (10,6%), terutama lubang. Pada 24 kalimat bebas: 6 benar (25,0 [12,5–36,4]), setara dengan
+Florence-2, dan 10 dari 24 tidak dijawab karena tidak menyebut nama kelas (41,7%).
+
+**Yang belum dijelaskan.** Citra India naik dari 22,1 ke 36,5 padahal data baru seluruhnya Indonesia. Kami tidak
+menyelidikinya. Kemungkinannya detektor secara umum lebih baik karena data 11 kali lebih banyak, tetapi
+kemiripan lokasi antar citra India (yang tidak kami periksa) belum bisa dikesampingkan. Turunnya rel_position
+juga belum diselidiki. Latensi yolo-v3 (48 ms test, GPU) tidak boleh dibandingkan dengan 582–893 ms milik
+yolo-v2 yang tercatat di CPU atau dengan perangkat yang salah tercatat.
+
+**Varian "objek tidak ditemukan"** (box dibuang bila skor teratas < ambang), diukur di val saja: Acc@0.5 32,5
+(asli 33,5), RejAcc 44,4 (asli 33,3), kalimat tanpa jawaban 12,4% (asli 3,3%). Varian ini belum diuji di test dan
+belum dipakai.
+
 ## Yang naik dan yang tidak
 
 - **Naik**: lubang (3,7 ke 23,2), target kecil (3,0 ke 22,4), kalimat jarak, ukuran, dan posisi relatif. Box
@@ -113,13 +172,17 @@ grounding zero-shot. Untuk kalimat bebas, buktinya belum cukup.
 - Latensi: `yolo-v2` rata-rata 34 ms per citra saat run val dan 582–893 ms saat run test di CPU. Run val
   kemungkinan besar memakai GPU, tetapi perangkatnya salah tercatat di `*.meta.json` versi lama. Angka ini belum
   boleh dibandingkan dengan latensi model lain, yang diukur di mesin berbeda.
-- Belum dipakai di aplikasi. Angka di laporan untuk aplikasi tetap angka Grounding DINO.
+- Aplikasi memakai yolo-v3 bila bobotnya ada (`src/yolo_backend.py`), selain itu Grounding DINO. Angka aplikasi
+  adalah angka konfigurasi yang dipakai.
 
 ## Mengulang
 
 ```bash
 python dataset_eval/scripts/export_yolo.py --ann data/annotations/annotations.json --data <folder gambar> --out yolo_export
 python -c "from ultralytics import YOLO; YOLO('yolo11m.pt').train(data='yolo_export/data.yaml', imgsz=960, epochs=200, time=1.5, patience=30, batch=-1, seed=42)"
+# yolo-v3: perluas data latih dan latih (path di dua skrip ini khusus laptop Raffa; lihat --help dan konstanta di atas file)
+python dataset_eval/scripts/extend_train_rddc.py --help
+python dataset_eval/scripts/train_yolo_v3.py
 python scripts/run_yolo_predictions.py --weights best.pt --queries data/annotations/queries.json --images-root <folder gambar> \
     --split val --mode hybrid-fallback --min-score 0.01 --select-thr 0.07 --out preds/hybrid-fallback-yolo-v2_val.json
 python dataset_eval/scripts/evaluate.py --queries data/annotations/queries.json --split val --gallery 0 \
