@@ -232,7 +232,7 @@ ruff format .       # merapikan format kode
 
 Jalankan ketiganya sebelum membuka pull request.
 
-## Hasil evaluasi (sementara)
+## Hasil evaluasi
 
 Setiap sampel adalah satu pasangan (foto, kalimat) dengan satu kotak ground truth. Split
 dibuat per citra (70/15/15, seed 42), dengan 218 kalimat di val dan 223 kalimat di test.
@@ -257,7 +257,7 @@ Grounding DINO diberi nama kelas saja ("pothole."), lalu kata posisi dan ukuran 
 dipakai untuk memilih kotak. Cara ini dipilih di val dan menaikkan Acc@0.5 test dari 11,5%
 (kalimat utuh) ke 15,2%.
 
-Yang terlihat dari hasil ini:
+Yang terlihat dari hasil Grounding DINO:
 
 - **Kalimat posisi terbantu aturan**: "paling kiri/kanan" naik dari 2,4% ke 14,6%, dan "di sisi
   kiri/kanan gambar" dari 10,7% ke 28,6%.
@@ -310,7 +310,7 @@ anotasi ada di `data/annotations/` dan skrip evaluasi lengkap di `dataset_eval/`
 | Angka evaluasi resmi untuk laporan | Selesai ([docs/report/dataset-dan-evaluasi.md](docs/report/dataset-dan-evaluasi.md)) |
 | Dataset dan anotasi | 583 citra (283 RDD2022 India, 300 RDDC2024-ID), split 408/87/88; anotasi di `data/annotations/` |
 | Hosting online (Hugging Face Spaces) | Tidak dipakai; demo dijalankan lokal, lihat [keputusan 002](docs/decisions.md) |
-| Laporan teknis | Dalam penyusunan; draf Metode ada di [docs/report/metode.md](docs/report/metode.md) |
+| Laporan teknis | Dikumpulkan terpisah sebagai PDF; bahan per bagian ada di [docs/report/](docs/report/) |
 
 ## Tim
 
@@ -328,6 +328,7 @@ Asisten dosen: Rifqi Azhad. Arahan kerja dan target per kriteria rubrik ada di
 - Xiao dkk. (2024) — [Towards Visual Grounding: A Survey](https://arxiv.org/abs/2412.20206)
 - Liu dkk. (2024) — [Grounding DINO](https://mlanthology.org/eccv/2024/liu2024eccv-grounding)
 - Xiao dkk. (2024) — [Florence-2](https://openaccess.thecvf.com/content/CVPR2024/papers/Xiao_Florence-2_Advancing_a_Unified_Representation_for_a_Variety_of_Vision_CVPR_2024_paper.pdf)
+- Minderer dkk. (2023) — [Scaling Open-Vocabulary Object Detection (OWLv2)](https://arxiv.org/abs/2306.09683)
 - Arya dkk. — [RDD2022 Dataset](https://doi.org/10.1002/gdj3.260)
 - Xiao dkk. (2025) — [RoadBench](https://arxiv.org/abs/2507.17353)
 - [PaveCap](https://arxiv.org/abs/2408.04110)
@@ -350,12 +351,15 @@ Kode proyek ini berlisensi MIT ([LICENSE](LICENSE)). Komponen pihak ketiga:
 | [Hugging Face Transformers](https://github.com/huggingface/transformers) | Apache-2.0 | Memuat dan menjalankan model |
 | [Grounding DINO tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny) (Liu dkk., 2024) | Apache-2.0 | Model grounding utama, dipakai apa adanya (zero-shot) |
 | [Florence-2-large](https://huggingface.co/florence-community/Florence-2-large) (Xiao dkk., 2024) | MIT | Model pembanding |
+| [OWLv2 base ensemble](https://huggingface.co/google/owlv2-base-patch16-ensemble) (Minderer dkk., 2023) | Apache-2.0 | Model pembanding |
 | [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Tidak tercantum di halaman resminya; dipakai untuk keperluan akademik nonkomersial dan disitasi | 300 citra India untuk evaluasi; gambar tidak ada di repositori |
 | [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | 300 citra Indonesia untuk evaluasi dan pelatihan detektor pembanding; gambar tidak ada di repositori |
 | [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (YOLO11, bobot awal COCO) | AGPL-3.0 | Detektor terlatih untuk pembanding (`scripts/run_yolo_predictions.py`) dan backend aplikasi (`src/yolo_backend.py`). Bobot hasil latih (`best.pt`) juga kami lisensikan AGPL-3.0; kode proyek ini tetap MIT. Bobot tidak di-commit |
 | [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) | OFL-1.1 | Font, dimuat dari Google Fonts |
 | Foto contoh demo (`examples/rddc_*.jpg`) dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Foto contoh di repositori |
 | Foto contoh demo (`examples/India_*.jpg`) dari [RDD2022](https://doi.org/10.1002/gdj3.260) (Arya dkk., 2024) | Sama dengan baris RDD2022 di atas | Foto contoh di repositori |
+| Foto contoh demo (`examples/kebumen_rambu.jpg`): [Rambu Hati Hati Banyak Jalan Berlubang di Ambal Kebumen](https://commons.wikimedia.org/wiki/File:Rambu_Hati_Hati_Banyak_Jalan_Berlubang_Di_Ambal_Kebumen.jpg) oleh SATELIT BM9 | CC0 | Foto contoh di repositori (diperkecil) |
+| Foto contoh demo (`examples/surabaya_retak.jpg`): [Foto Jalan Rusak di Suatu Daerah Kota Surabaya](https://commons.wikimedia.org/wiki/File:Foto_Jalan_Rusak_di_Suatu_Daerah_Kota_Surabaya.jpg) oleh MR Bang Jago | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Foto contoh di repositori (diperkecil) |
 | Foto jalan (`assets/hero.jpg`) | Belum dicatat, dilengkapi tim | Latar landing page |
 | Foto lubang (`assets/pothole.jpg`): [Schlagloch zwischen Friedrichsfeld und Grenzhof](https://commons.wikimedia.org/wiki/File:Schlagloch_zwischen_Friedrichsfeld_und_Grenzhof.JPG) oleh 4028mdk09 | CC BY-SA 3.0 | Bagian "Kenapa JalanTau" di landing page (diperkecil) |
 | Foto jenis kerusakan (`assets/jenis-*.jpg`), potongan dari [RDDC2024-ID](https://github.com/endurancechallengeindonesia/RDDC2024-ID) | MIT | Bagian "Yang Bisa Dicari" di landing page |
