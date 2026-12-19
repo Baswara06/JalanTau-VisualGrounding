@@ -367,10 +367,6 @@ def build_server() -> FastAPI:
     def agency() -> FileResponse:
         return FileResponse(ASSETS_DIR / "dinas.html", headers={"Cache-Control": "no-cache"})
 
-    @server.get("/lapor", include_in_schema=False)
-    def citizen() -> FileResponse:
-        return FileResponse(ASSETS_DIR / "lapor.html", headers={"Cache-Control": "no-cache"})
-
     @server.get("/", include_in_schema=False)
     def landing() -> FileResponse:
         # Revalidate on every visit so an updated page is never hidden by an old copy.

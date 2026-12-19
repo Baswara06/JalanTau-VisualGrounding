@@ -2,72 +2,236 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JalanTau — Rekap Dinas PU</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JalanTau — Dinas PU</title>
 <link rel="icon" href="/static/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap">
-<link rel="stylesheet" href="/static/dinas.css">
-<script src="/static/dinas.js" defer></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+<link rel="stylesheet" href="/static/landing.css?v=20">
+<link rel="stylesheet" href="/static/dinas.css?v=3">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
+<script src="/static/dinas.js?v=3" defer></script>
 </head>
 <body>
-<header><a href="/"><img src="/static/logo-dark.svg" alt="JalanTau"></a><span>Rekap Dinas PU</span><a href="/lapor">Halaman warga</a><a href="/app/">Cari dengan kalimat</a><button id="keluar" hidden>Keluar</button></header>
-<main class="sempit" id="masuk" hidden>
-<section class="panel">
-  <h2>Masuk petugas Dinas PU</h2>
-  <form id="form-masuk">
-    <label>Nama pengguna<input name="nama" required autocomplete="username"></label>
-    <label>Kata sandi<input name="sandi" type="password" required autocomplete="current-password"></label>
-    <button>Masuk</button>
-  </form>
-  <p id="pesan-masuk" role="alert"></p>
-  <p class="catatan">Akun dibuat oleh admin. Warga memakai <a href="/lapor">halaman warga</a>.</p>
+<header class="nav">
+  <div class="wrap nav__in">
+    <a href="/" class="nav__logo"><img src="/static/logo-dark.svg" alt="JalanTau, ke beranda"></a>
+    <nav aria-label="Navigasi utama" id="menu" hidden>
+      <a href="#/">Dashboard</a>
+      <a href="/app/">Cari dengan kalimat</a>
+    </nav>
+    <button class="btn btn--sm" id="keluar" hidden>Keluar</button>
+  </div>
+</header>
+
+<main id="masuk" hidden>
+<section class="hero">
+  <svg class="hero__pic" viewBox="0 0 1672 941" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <image href="/static/hero.jpg?v=3" width="1672" height="941"/>
+    <g class="box"><rect class="box__fill" x="893" y="517" width="392" height="55"/><path class="box__line" pathLength="1" d="M893 517h392v55h-392z"/><path class="box__corner" d="M893 533v-16h16M1269 517h16v16M1285 556v16h-16M909 572h-16v-16"/></g>
+    <g class="box"><rect class="box__fill" x="1118" y="604" width="436" height="84"/><path class="box__line" pathLength="1" d="M1118 604h436v84h-436z"/><path class="box__corner" d="M1118 634v-30h30M1524 604h30v30M1554 658v30h-30M1148 688h-30v-30"/></g>
+  </svg>
+  <div class="wrap gerbang">
+    <div>
+      <span class="eyebrow">Untuk Dinas PU</span>
+      <h1>Kumpulan Foto Jadi<br><em>Prioritas Perbaikan</em></h1>
+      <p>Unggah dokumentasi jalan tiap wilayah. JalanTau menandai kerusakannya, memperkirakan ukuran lubang, dan memetakan sebarannya.</p>
+    </div>
+    <form id="form-masuk" class="panel">
+      <h2>Masuk petugas</h2>
+      <label>Nama pengguna<input name="nama" required autocomplete="username" autocapitalize="none"></label>
+      <label>Kata sandi<input name="sandi" type="password" required autocomplete="current-password"></label>
+      <button class="btn">Masuk</button>
+      <p id="pesan-masuk" role="alert"></p>
+      <p class="ket">Belum punya akun atau lupa kata sandi? Hubungi admin.</p>
+    </form>
+  </div>
 </section>
 </main>
+
+<main id="dasbor" hidden>
+<section class="kepala">
+  <div class="wrap">
+    <span class="eyebrow">Monitoring kondisi jalan</span>
+    <h1>Proyek per Daerah</h1>
+    <dl id="angka-semua" aria-live="polite"></dl>
+  </div>
+</section>
+
+<section class="wrap bagian">
+  <div class="baris"><h2>Semua Proyek</h2><button class="btn" id="buka-proyek">Buat proyek</button></div>
+  <form id="form-proyek" class="panel kisi" hidden>
+    <label>Nama proyek<input name="nama" required maxlength="100" placeholder="contoh: Survei semester 2 2026"></label>
+    <label>Daerah<input name="daerah" required maxlength="100" placeholder="contoh: Kabupaten Bandung"></label>
+    <button class="btn">Simpan proyek</button>
+  </form>
+  <p id="pesan-proyek" role="status"></p>
+  <div id="proyek" class="kartu"></div>
+  <p class="ket">Diurutkan dari rata-rata skor kerusakan yang belum selesai. Proyek dengan sedikit foto belum bisa dibandingkan secara adil.</p>
+</section>
+
+<section class="wrap bagian">
+  <span class="eyebrow">Sebaran kerusakan</span>
+  <h2>Peta Semua Proyek</h2>
+  <div id="peta-semua" class="peta" role="region" aria-label="Peta foto kerusakan semua proyek"></div>
+  <p class="ket legenda"><i class="Tinggi"></i>Prioritas tinggi <i class="Sedang"></i>Sedang <i class="Rendah"></i>Rendah atau tanpa temuan</p>
+</section>
+
+<section class="wrap bagian" id="eksperimen">
+  <span class="eyebrow">Kinerja model</span>
+  <h2>Tiga Eksperimen</h2>
+  <div id="hasil-eksperimen"></div>
+  <p class="ket">Diukur pada split test, 223 kalimat. FPS = 1000 / latensi per kalimat. Latensi tiap model diukur di perangkat yang berbeda, jadi jangan dibandingkan langsung.</p>
+</section>
+
+<section class="wrap bagian" id="akun">
+  <span class="eyebrow">Pengaturan</span>
+  <h2>Akun</h2>
+  <form id="form-sandi" class="panel kisi">
+    <label>Kata sandi lama<input name="lama" type="password" required autocomplete="current-password"></label>
+    <label>Kata sandi baru, min. 10 karakter<input name="baru" type="password" required minlength="10" autocomplete="new-password"></label>
+    <button class="btn btn--garis">Ganti kata sandi</button>
+  </form>
+  <p id="pesan-sandi" role="status"></p>
+  <div id="kelola" hidden>
+    <h3>Tambah petugas</h3>
+    <form id="form-akun" class="panel kisi">
+      <label>Nama pengguna<input name="nama" required maxlength="40" autocomplete="off" autocapitalize="none"></label>
+      <label>Kata sandi awal, min. 10 karakter<input name="sandi" type="password" required minlength="10" autocomplete="new-password"></label>
+      <label>Peran<select name="peran"><option>petugas</option><option>admin</option></select></label>
+      <button class="btn">Tambah akun</button>
+    </form>
+    <p id="pesan-akun" role="status"></p>
+    <div class="tabel"><table id="pengguna"></table></div>
+    <h3>Jejak aktivitas</h3>
+    <div class="tabel tabel--pendek"><table id="audit"></table></div>
+  </div>
+</section>
+</main>
+
 <main id="isi" hidden>
-<section class="angka" id="angka" aria-live="polite"></section>
-
-<section>
-  <h2>Tambah foto survei</h2>
-  <form id="form">
-    <label>Ruas jalan<input name="ruas" required maxlength="100" placeholder="contoh: Jl. Raya Bojongsoang km 2"></label>
-    <label>Catatan<input name="catatan" maxlength="300"></label>
-    <label>Ambang skor<input name="ambang" type="number" min="0" max="1" step="0.01" value="0.20"></label>
-    <label>Foto (boleh lebih dari satu)<input name="foto" type="file" accept="image/*" multiple required></label>
-    <button>Deteksi dan simpan</button>
-  </form>
-  <p id="status" role="status"></p>
+<section class="kepala">
+  <div class="wrap">
+    <div class="kepala__atas">
+      <div>
+        <a class="kembali" href="#/">← Semua proyek</a>
+        <h1 id="judul"></h1>
+        <p id="daerah"></p>
+      </div>
+      <label>Wilayah<select id="pilih-wilayah"></select></label>
+    </div>
+    <dl id="angka" aria-live="polite"></dl>
+    <nav class="loncat" aria-label="Bagian proyek">
+      <button data-ke="sebaran">Wilayah</button><button data-ke="prioritas">Prioritas</button><button data-ke="unggah">Unggah foto</button><button data-ke="foto">Daftar foto</button><button data-ke="atur">Pengaturan</button>
+    </nav>
+  </div>
 </section>
 
-<section>
-  <h2>Rekomendasi: ruas yang diperiksa lebih dulu</h2>
-  <p class="catatan">Skor 0–100 = 40% jenis kerusakan + 35% luas kotak di foto + 25% keyakinan model. Tinggi ≥ 70, Sedang ≥ 45. Ini aturan bantu untuk menyusun antrean periksa, bukan penilaian tingkat kerusakan resmi. Keputusan tetap pada petugas.</p>
+<section class="wrap bagian" id="sebaran">
+  <span class="eyebrow">Sebaran kerusakan</span>
+  <h2>Kondisi per Wilayah</h2>
+  <div class="dua">
+    <div>
+      <div id="peta" class="peta" role="region" aria-label="Peta foto kerusakan"></div>
+      <p class="ket legenda"><i class="Tinggi"></i>Prioritas tinggi <i class="Sedang"></i>Sedang <i class="Rendah"></i>Rendah atau tanpa temuan</p>
+      <p class="ket" id="tanpa-lokasi"></p>
+    </div>
+    <div>
+      <div class="tabel"><table id="wilayah"></table></div>
+      <p class="ket">Diurutkan dari rata-rata skor per foto, supaya wilayah tidak naik hanya karena mengirim lebih banyak foto. Wilayah dengan sedikit foto belum bisa dibandingkan secara adil.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap bagian" id="prioritas">
+  <span class="eyebrow">Bahan pertimbangan</span>
+  <h2>Ruas yang Diperiksa Lebih Dulu</h2>
   <div class="tabel"><table id="ruas"></table></div>
-  <p><a class="tombol" href="/api/rekap.csv">Unduh rekap (CSV)</a></p>
+  <details class="ket">
+    <summary>Cara skor dan keparahan dihitung</summary>
+    <p>Skor 0–100 = 40% jenis kerusakan + 35% luas kotak di foto + 25% keyakinan model. Tinggi mulai 70, Sedang mulai 45.</p>
+    <p>Keparahan lubang diperkirakan dari luasnya di foto: Ringan di bawah 0,4%, Sedang 0,4–1,4%, Berat mulai 1,4%. Batas ini membagi 525 lubang di data latih menjadi tiga kelompok sama besar. Kedalaman tidak terukur dan jarak kamera memengaruhi hasilnya, jadi petugas tetap perlu memeriksa di lapangan.</p>
+  </details>
+  <p><a class="btn" id="unduh" href="/api/rekap.csv">Unduh rekap (CSV)</a></p>
 </section>
 
-<section>
-  <h2>Daftar foto</h2>
-  <div id="daftar" class="kartu"></div>
-</section>
-
-<section>
-  <h2>Tiga eksperimen (split test, 223 kalimat)</h2>
-  <div id="eksperimen"></div>
-  <p class="catatan">FPS = 1000 / latensi per kalimat. Latensi tiap model diukur di perangkat yang berbeda, jadi jangan dibandingkan langsung.</p>
-</section>
-
-<section id="kelola" hidden>
-  <h2>Kelola akun (admin)</h2>
-  <form id="form-akun">
-    <label>Nama pengguna<input name="nama" required maxlength="40" autocomplete="off"></label>
-    <label>Kata sandi (min. 10)<input name="sandi" type="password" required minlength="10" autocomplete="new-password"></label>
-    <label>Peran<select name="peran"><option>petugas</option><option>admin</option></select></label>
-    <button>Tambah akun</button>
+<section class="wrap bagian" id="unggah">
+  <span class="eyebrow">Data baru</span>
+  <h2>Unggah Kumpulan Foto</h2>
+  <form id="form" class="panel kisi">
+    <label>Wilayah<input name="wilayah" required maxlength="100" list="daftar-wilayah" placeholder="contoh: Kec. Bojongsoang"></label>
+    <label>Ruas jalan<input name="ruas" required maxlength="100" placeholder="contoh: Jl. Raya Bojongsoang km 2"></label>
+    <label>Sumber foto<select name="sumber"></select></label>
+    <label>Catatan<input name="catatan" maxlength="300"></label>
+    <label>Ambang skor<input name="ambang" type="number" min="0" max="1" step="0.01" value="0.20" inputmode="decimal"></label>
+    <label>Foto, boleh banyak sekaligus<input name="foto" type="file" accept="image/*" multiple required></label>
+    <button class="btn">Analisis dan simpan</button>
   </form>
-  <p id="pesan-akun" role="status"></p>
-  <div class="tabel"><table id="akun"></table></div>
+  <progress id="maju" hidden></progress>
+  <p id="status" role="status"></p>
+  <ul id="gagal" class="ket"></ul>
+  <p class="ket">Lokasi diambil otomatis dari data GPS di foto. Kalau tidak ada, lokasi bisa diisi lewat tombol Kelola. Foto yang sama tidak tersimpan dua kali.</p>
+  <datalist id="daftar-wilayah"></datalist>
+</section>
+
+<section class="wrap bagian" id="foto">
+  <span class="eyebrow">Hasil analisis</span>
+  <h2>Daftar Foto</h2>
+  <form id="saring" class="kisi">
+    <label>Cari<input name="cari" type="search" maxlength="100" placeholder="ruas, wilayah, catatan"></label>
+    <label>Prioritas<select name="tingkat"><option value="">Semua</option><option>Tinggi</option><option>Sedang</option><option>Rendah</option><option>Tanpa temuan</option></select></label>
+    <label>Status<select name="status"><option value="">Semua</option></select></label>
+    <label>Sumber<select name="sumber"><option value="">Semua</option></select></label>
+    <label>Tampilkan<select name="khusus"><option value="">Semua foto</option><option value="tugas-saya">Tugas saya</option><option value="terlambat">Lewat tenggat</option></select></label>
+  </form>
+  <div id="daftar" class="kartu"></div>
+  <div class="halaman"><button class="btn btn--garis" id="mundur">Sebelumnya</button><span id="posisi"></span><button class="btn btn--garis" id="lanjut">Berikutnya</button></div>
+</section>
+
+
+<section class="wrap bagian" id="atur">
+  <span class="eyebrow">Pengaturan</span>
+  <h2>Data Proyek</h2>
+  <form id="ubah-proyek" class="panel kisi">
+    <label>Nama proyek<input name="nama" required maxlength="100"></label>
+    <label>Daerah<input name="daerah" required maxlength="100"></label>
+    <button class="btn btn--garis">Simpan perubahan</button>
+  </form>
+  <p id="pesan-ubah" role="status"></p>
+  <p><button class="btn btn--garis bahaya" id="hapus-proyek" hidden>Hapus proyek</button></p>
 </section>
 </main>
+
+<dialog id="dialog" aria-labelledby="dialog-judul">
+  <div class="dialog__atas"><h2 id="dialog-judul"></h2><button class="btn btn--garis btn--sm" id="tutup">Tutup</button></div>
+  <p id="dialog-pesan" role="status"></p>
+  <form id="d-status" class="kisi">
+    <label>Status<select name="status"></select></label>
+    <label>Keterangan<input name="keterangan" maxlength="300"></label>
+    <button class="btn">Simpan status</button>
+  </form>
+  <form id="d-tugas" class="kisi">
+    <label>Petugas<select name="petugas_id" required></select></label>
+    <label>Tenggat<input name="tenggat" type="date" required></label>
+    <button class="btn">Tugaskan</button>
+  </form>
+  <form id="d-data" class="kisi">
+    <label>Wilayah<input name="wilayah" required maxlength="100" list="daftar-wilayah"></label>
+    <label>Ruas jalan<input name="ruas" required maxlength="100"></label>
+    <div id="peta-pilih" role="region" aria-label="Ketuk peta untuk memilih lokasi"></div>
+    <label>Lintang<input name="lintang" inputmode="text" placeholder="-6.9733"></label>
+    <label>Bujur<input name="bujur" inputmode="text" placeholder="107.6303"></label>
+    <button class="btn">Simpan data foto</button>
+  </form>
+  <h3>Riwayat</h3>
+  <ul id="riwayat" class="riwayat"></ul>
+  <button class="btn btn--garis bahaya" id="hapus" hidden>Hapus foto ini</button>
+</dialog>
+
+<footer><div class="wrap">
+  <span>© 2026 Herman Family · Prototipe tugas besar Computer Vision</span>
+  <a href="/app/">Cari satu foto dengan kalimat</a>
+</div></footer>
 </body>
 </html>

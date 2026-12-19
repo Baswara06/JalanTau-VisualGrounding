@@ -229,42 +229,65 @@ tidak ada. Keduanya pasangan pilihan, jadi bukan gambaran akurasi rata-rata.
 Foto untuk tombol contoh ada di folder `examples/`. Foto contoh harus di bawah 500 KB dan
 lisensinya mengizinkan dipakai ulang.
 
-## Rekap Dinas PU
+## Aplikasi Dinas PU
 
-Halaman http://127.0.0.1:7860/dinas menyimpan foto survei per ruas jalan ke database SQLite
-(`outputs/rekap/`, tidak di-commit), merekap temuan, mengurutkan ruas yang diperiksa lebih dulu,
-mengunduh CSV, dan menampilkan hasil tiga eksperimen. Skor prioritas adalah aturan bantu
-(`src/rekap.py`), belum divalidasi oleh dinas. REST API-nya (`/api/...`) bisa diuji dengan Postman
-memakai [koleksi ini](docs/postman/JalanTau.postman_collection.json).
+Pengguna aplikasi ini adalah Dinas PU, yang sudah punya kumpulan foto jalan dari survei,
+dokumentasi internal, atau laporan warga. Alurnya: beranda (`/`) → masuk → dashboard semua
+proyek/daerah → halaman proyek, semuanya di http://127.0.0.1:7860/dinas.
 
-Warga mendaftar atau masuk di http://127.0.0.1:7860/lapor, lalu mengirim laporan dan mendapat kode
-tiket. Semua laporannya tampil di "Laporan saya", dan di tiap tiket warga bisa mengirim pengaduan
-yang dibalas petugas dari `/dinas`. Status bisa dilacak siapa saja yang memegang kode tiket, jadi
-jangan menulis data pribadi. Belum ada pemulihan kata sandi.
+| Halaman | Isi |
+|---|---|
+| Dashboard | Kartu tiap proyek, peta semua proyek, tiga eksperimen, akun, jejak aktivitas |
+| Proyek | Kondisi per wilayah, peta, urutan ruas, unggah banyak foto, daftar foto, rekap CSV |
 
-### Akun petugas
+Setiap foto dianalisis untuk empat jenis kerusakan. Lokasi dibaca dari GPS di foto atau dipilih di
+peta. Petugas lalu memeriksa hasilnya, mengubah status, dan admin memberi tugas dengan tenggat. Foto
+yang ditandai `Selesai` atau `Ditolak` (salah deteksi) tidak lagi masuk antrean.
+
+**Batasan.** Skor prioritas dan tingkat keparahan (`src/rekap.py`) adalah aturan bantu yang belum
+divalidasi oleh dinas. Keparahan lubang memakai luas kotak dibanding luas foto: Ringan < 0,4%,
+Sedang 0,4–1,4%, Berat ≥ 1,4%, yaitu tertil dari 525 lubang beranotasi di split train. Kedalaman
+tidak terukur dan jarak kamera memengaruhi hasilnya.
+
+### Akun
 
 ```bash
 python scripts/buat_admin.py   # sekali, membuat admin pertama
 ```
 
-Admin menambah dan menonaktifkan akun dari halaman `/dinas`. Peran `petugas` melihat, menambah, dan
-mengubah status laporan; hanya `admin` yang menghapus laporan dan mengelola akun. Peran `warga`
-(dibuat lewat pendaftaran) tidak bisa membuka data petugas.
+Peran `petugas` mengelola proyek dan foto. Hanya `admin` yang mengelola akun, memberi tugas,
+menghapus data, melihat jejak aktivitas, dan mengganti kata sandi yang lupa.
+
+### Database
+
+SQLite di `outputs/rekap/` (tidak di-commit), atau folder lain lewat `JALANTAU_DATA_DIR`. Skema
+bernomor versi dan dimutakhirkan otomatis saat aplikasi dibuka. Untuk mengubah skema, tambahkan satu
+entri di akhir `MIGRATIONS` (`src/db.py`) dan jangan ubah entri lama.
+
+```bash
+python scripts/cadangkan.py    # zip database dan foto ke outputs/cadangan/
+```
+
+File cadangan berisi foto dan akun, jadi jangan dibagikan ke publik.
+
+### Akses bersama
 
 Agar bisa dibuka anggota lain di Wi-Fi yang sama, jalankan `GRADIO_SERVER_NAME=0.0.0.0 python app.py`
 lalu buka `http://<IP-laptop>:7860/dinas`. Koneksinya HTTP tanpa enkripsi, jadi pakai hanya di
-jaringan tepercaya dan jangan dibuka ke internet.
+jaringan tepercaya. Untuk internet, letakkan di belakang HTTPS.
 
 ### Mengubah aplikasi
 
 | Yang diubah | File |
 |---|---|
-| Halaman warga | `assets/lapor.html`, `assets/lapor.js` |
-| Halaman Dinas | `assets/dinas.html`, `assets/dinas.js`, `assets/dinas.css` |
-| Endpoint | `src/api.py` |
-| Database, skor prioritas, tiket | `src/rekap.py` |
+| Tampilan Dinas | `assets/dinas.html`, `assets/dinas.js`, `assets/dinas.css` (memakai gaya `landing.css`) |
+| Endpoint `/api/...` | `src/api.py` |
+| Proyek, skor, keparahan, rekap | `src/rekap.py` |
+| Skema database, cadangan | `src/db.py` |
 | Akun dan sesi | `src/akun.py` |
+
+REST API bisa diuji dengan Postman memakai
+[koleksi ini](docs/postman/JalanTau.postman_collection.json). Jalankan request "Masuk" lebih dulu.
 
 ## Tes dan linting
 

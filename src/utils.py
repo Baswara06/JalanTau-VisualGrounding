@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, UnidentifiedImageError
+from PIL import ExifTags, Image, ImageDraw, UnidentifiedImageError
 
 # (x_min, y_min, x_max, y_max) in pixel coordinates of the image it belongs to.
 Box = tuple[float, float, float, float]
@@ -29,6 +29,24 @@ def load_image(path: str | Path | None) -> Image.Image:
         raise InvalidImageError("Resolusi gambar terlalu besar untuk diproses.") from error
     except (UnidentifiedImageError, OSError) as error:
         raise InvalidImageError(NOT_AN_IMAGE_MESSAGE) from error
+
+
+def photo_location(path: str | Path) -> tuple[float, float] | None:
+    """Latitude and longitude from the GPS data a phone or camera saved in the photo, if any."""
+    try:
+        with Image.open(path) as image:
+            gps = image.getexif().get_ifd(ExifTags.IFD.GPSInfo)
+        degrees = []
+        for value, ref, negative in ((2, 1, "S"), (4, 3, "W")):
+            d, m, s = (float(part) for part in gps[value])
+            degrees.append((d + m / 60 + s / 3600) * (-1 if gps[ref] == negative else 1))
+    except (KeyError, TypeError, ValueError, ZeroDivisionError, OSError, SyntaxError):
+        return None
+    latitude, longitude = degrees
+    # Cameras without a fix often write zeros or NaN; those fail this check too.
+    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180) or latitude == longitude == 0:
+        return None
+    return latitude, longitude
 
 
 def validate_image(image: object) -> Image.Image:

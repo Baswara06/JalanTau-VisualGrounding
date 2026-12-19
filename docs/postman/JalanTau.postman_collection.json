@@ -11,274 +11,394 @@
   ],
   "item": [
     {
-      "name": "Warga: daftar akun",
-      "request": {
-        "method": "POST",
-        "url": "{{base}}/api/daftar",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "nama",
-              "value": "",
-              "type": "text"
-            },
-            {
-              "key": "sandi",
-              "value": "",
-              "type": "text"
+      "name": "Akun",
+      "item": [
+        {
+          "name": "Masuk",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/masuk",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "sandi",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
             }
-          ]
-        }
-      }
-    },
-    {
-      "name": "Masuk (simpan cookie sesi)",
-      "request": {
-        "method": "POST",
-        "url": "{{base}}/api/masuk",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "nama",
-              "value": "",
-              "type": "text"
-            },
-            {
-              "key": "sandi",
-              "value": "",
-              "type": "text"
+          }
+        },
+        {
+          "name": "Siapa saya",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/saya"
+          }
+        },
+        {
+          "name": "Ganti kata sandi sendiri",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/sandi",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "lama",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "baru",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
             }
-          ]
+          }
+        },
+        {
+          "name": "Keluar",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/keluar"
+          }
         }
-      }
+      ]
     },
     {
-      "name": "Siapa saya",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/saya"
-      }
-    },
-    {
-      "name": "Keluar",
-      "request": {
-        "method": "POST",
-        "url": "{{base}}/api/keluar"
-      }
-    },
-    {
-      "name": "Tambah laporan",
-      "request": {
-        "method": "POST",
-        "url": "{{base}}/api/laporan",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "foto",
-              "type": "file",
-              "src": ""
-            },
-            {
-              "key": "ruas",
-              "value": "Jalan contoh",
-              "type": "text"
-            },
-            {
-              "key": "ambang",
-              "value": "0.20",
-              "type": "text"
+      "name": "Proyek",
+      "item": [
+        {
+          "name": "Daftar proyek",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/proyek"
+          }
+        },
+        {
+          "name": "Buat proyek",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/proyek",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama",
+                  "value": "Survei 2026",
+                  "type": "text"
+                },
+                {
+                  "key": "daerah",
+                  "value": "Kabupaten Bandung",
+                  "type": "text"
+                }
+              ]
             }
-          ]
-        }
-      }
-    },
-    {
-      "name": "Daftar laporan",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/laporan"
-      }
-    },
-    {
-      "name": "Rekap dan rekomendasi",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/rekap"
-      }
-    },
-    {
-      "name": "Unduh CSV",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/rekap.csv"
-      }
-    },
-    {
-      "name": "Foto laporan 1",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/foto/1"
-      }
-    },
-    {
-      "name": "Tiga eksperimen",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/eksperimen"
-      }
-    },
-    {
-      "name": "Hapus laporan 1",
-      "request": {
-        "method": "DELETE",
-        "url": "{{base}}/api/laporan/1"
-      }
-    },
-    {
-      "name": "Warga: kirim laporan",
-      "request": {
-        "method": "POST",
-        "url": "{{base}}/api/lapor",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "foto",
-              "type": "file",
-              "src": ""
-            },
-            {
-              "key": "ruas",
-              "value": "Jalan contoh",
-              "type": "text"
+          }
+        },
+        {
+          "name": "Ubah proyek 1",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/proyek/1",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama",
+                  "value": "Survei 2026",
+                  "type": "text"
+                },
+                {
+                  "key": "daerah",
+                  "value": "Kabupaten Bandung",
+                  "type": "text"
+                }
+              ]
             }
-          ]
+          }
+        },
+        {
+          "name": "Hapus proyek 1 (admin, harus kosong)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/api/proyek/1"
+          }
         }
-      }
+      ]
     },
     {
-      "name": "Warga: cek tiket",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/tiket/JT-XXXXXXXX"
-      }
-    },
-    {
-      "name": "Dinas: ubah status",
-      "request": {
-        "method": "POST",
-        "url": "{{base}}/api/laporan/1/status",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "status",
-              "value": "Diverifikasi",
-              "type": "text"
-            },
-            {
-              "key": "keterangan",
-              "value": "",
-              "type": "text"
+      "name": "Foto",
+      "item": [
+        {
+          "name": "Unggah dan analisis foto",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/laporan",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "proyek",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "wilayah",
+                  "value": "Kec. Bojongsoang",
+                  "type": "text"
+                },
+                {
+                  "key": "ruas",
+                  "value": "Jl. Raya Bojongsoang",
+                  "type": "text"
+                },
+                {
+                  "key": "sumber",
+                  "value": "Survei",
+                  "type": "text"
+                },
+                {
+                  "key": "ambang",
+                  "value": "0.20",
+                  "type": "text"
+                }
+              ]
             }
-          ]
-        }
-      }
-    },
-    {
-      "name": "Warga: laporan saya",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/laporan-saya"
-      }
-    },
-    {
-      "name": "Warga: kirim pengaduan",
-      "request": {
-        "method": "POST",
-        "url": "{{base}}/api/tiket/JT-XXXXXXXX/pesan",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "isi",
-              "value": "Kapan diperbaiki?",
-              "type": "text"
+          }
+        },
+        {
+          "name": "Daftar foto dengan saringan",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/laporan?proyek=1&tingkat=Tinggi&halaman=1&per=12"
+          }
+        },
+        {
+          "name": "Gambar foto 1",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/foto/1"
+          }
+        },
+        {
+          "name": "Ubah data dan lokasi foto 1",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/laporan/1/data",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "wilayah",
+                  "value": "Kec. Bojongsoang",
+                  "type": "text"
+                },
+                {
+                  "key": "ruas",
+                  "value": "Jl. Raya Bojongsoang",
+                  "type": "text"
+                },
+                {
+                  "key": "lintang",
+                  "value": "-6.9733",
+                  "type": "text"
+                },
+                {
+                  "key": "bujur",
+                  "value": "107.6303",
+                  "type": "text"
+                }
+              ]
             }
-          ]
-        }
-      }
-    },
-    {
-      "name": "Dinas: balas pelapor",
-      "request": {
-        "method": "POST",
-        "url": "{{base}}/api/laporan/1/pesan",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "isi",
-              "value": "Sudah dijadwalkan.",
-              "type": "text"
+          }
+        },
+        {
+          "name": "Ubah status foto 1",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/laporan/1/status",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "status",
+                  "value": "Diverifikasi",
+                  "type": "text"
+                },
+                {
+                  "key": "keterangan",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
             }
-          ]
-        }
-      }
-    },
-    {
-      "name": "Admin: daftar akun",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/pengguna"
-      }
-    },
-    {
-      "name": "Admin: tambah akun",
-      "request": {
-        "method": "POST",
-        "url": "{{base}}/api/pengguna",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "nama",
-              "value": "",
-              "type": "text"
-            },
-            {
-              "key": "sandi",
-              "value": "",
-              "type": "text"
-            },
-            {
-              "key": "peran",
-              "value": "petugas",
-              "type": "text"
+          }
+        },
+        {
+          "name": "Tugaskan foto 1 (admin)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/laporan/1/tugas",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "petugas_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "tenggat",
+                  "value": "2027-01-31",
+                  "type": "text"
+                }
+              ]
             }
-          ]
+          }
+        },
+        {
+          "name": "Hapus foto 1 (admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/api/laporan/1"
+          }
         }
-      }
+      ]
     },
     {
-      "name": "Admin: nonaktifkan akun 2",
-      "request": {
-        "method": "POST",
-        "url": "{{base}}/api/pengguna/2/aktif",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "aktif",
-              "value": "false",
-              "type": "text"
-            }
-          ]
+      "name": "Rekap",
+      "item": [
+        {
+          "name": "Rekap proyek 1",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/rekap?proyek=1"
+          }
+        },
+        {
+          "name": "Titik peta",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/peta?proyek=1"
+          }
+        },
+        {
+          "name": "Unduh CSV",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/rekap.csv?proyek=1"
+          }
+        },
+        {
+          "name": "Tiga eksperimen",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/eksperimen"
+          }
+        },
+        {
+          "name": "Kesehatan server",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/sehat"
+          }
         }
-      }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Daftar akun",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/pengguna"
+          }
+        },
+        {
+          "name": "Tambah akun",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/pengguna",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "sandi",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "peran",
+                  "value": "petugas",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Nonaktifkan akun 2",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/pengguna/2/aktif",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "aktif",
+                  "value": "false",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ganti sandi akun 2",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/pengguna/2/sandi",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "baru",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Jejak aktivitas",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/audit"
+          }
+        }
+      ]
     }
   ]
 }
