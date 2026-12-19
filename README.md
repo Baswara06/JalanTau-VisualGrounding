@@ -105,11 +105,12 @@ Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
 ├── ui.py               # Tema Gradio, navbar, footer, dan HTML viewer hasil
 ├── assets/
 │   ├── landing.*       # Landing page (HTML, CSS, JavaScript)
-│   ├── workspace.*     # Tata letak responsif dan viewer halaman analisis
-│   ├── workspace.css   # Gaya halaman analisis (panel input + kanvas)
+│   ├── workspace.*     # Gaya, tata letak responsif, dan viewer halaman analisis
 │   └── *.jpg, *.svg    # Foto latar, logo, dan favicon
 ├── src/
+│   ├── backend.py      # Memilih model aplikasi: YOLO hibrida atau Grounding DINO
 │   ├── predict.py      # Antarmuka inferensi predict() (Grounding DINO) — dipakai app dan evaluasi
+│   ├── yolo_backend.py # Detektor YOLO11m + aturan posisi/ukuran
 │   ├── florence2.py    # Model pembanding Florence-2
 │   ├── owlv2.py        # Model pembanding OWLv2
 │   ├── prompts.py      # Validasi, normalisasi, dan terjemahan istilah query
@@ -117,19 +118,25 @@ Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
 │   └── utils.py        # Validasi gambar, resize, IoU, menggambar kotak
 ├── scripts/
 │   ├── run_predictions.py  # Prediksi satu split ke format evaluasi
+│   ├── run_yolo_predictions.py  # Prediksi satu split dengan detektor YOLO
 │   └── try_grounding.py    # Uji cepat model pada beberapa foto
 ├── tests/              # Tes pytest untuk modul di atas
 ├── data/               # Dokumentasi dataset dan anotasi (gambar tidak di-commit)
+├── dataset_eval/       # Pipeline dataset dan skrip evaluasi (punya README sendiri)
+├── preds/              # File prediksi YOLO dan hibrida
+├── results/            # Hasil evaluasi: tabel, grafik, dan analisis kegagalan
 ├── examples/           # Foto kecil untuk tombol contoh demo
 ├── notebooks/          # Eksperimen dan eksplorasi model
 ├── docs/
 │   ├── decisions.md    # Keputusan teknis beserta alasannya
 │   ├── model-notes.md  # Catatan model: uji cepat, latensi, hasil val/test
+│   ├── hasil_peningkatan.md  # Hasil detektor YOLO + aturan posisi
 │   ├── papers/         # Ringkasan paper
 │   └── report/         # Draf bagian laporan
 ├── PANDUAN.md          # Arahan kerja tim per kriteria rubrik
 ├── requirements.txt    # Dependensi aplikasi
 ├── requirements-dev.txt# Dependensi pengembangan (pytest, Ruff)
+├── requirements-yolo.txt    # Dependensi opsional backend YOLO
 └── pyproject.toml      # Konfigurasi pytest dan Ruff
 ```
 
