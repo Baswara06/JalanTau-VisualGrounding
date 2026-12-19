@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JalanTau — Lapor jalan rusak</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="/static/dinas.css">
+<script src="/static/lapor.js" defer></script>
+</head>
+<body>
+<header><a href="/">JalanTau</a><span>Lapor jalan rusak</span></header>
+<main class="sempit">
+<section>
+  <h2>Kirim laporan</h2>
+  <form id="lapor">
+    <label>Foto jalan<input name="foto" type="file" accept="image/*" required></label>
+    <label>Nama jalan dan patokan<input name="ruas" required maxlength="100" placeholder="contoh: Jl. Sukabirus, depan minimarket"></label>
+    <label>Keterangan (opsional)<input name="catatan" maxlength="300"></label>
+    <button>Kirim laporan</button>
+  </form>
+  <p id="hasil" role="status"></p>
+  <p class="catatan">Jangan menulis nama, nomor telepon, atau data pribadi di keterangan.</p>
+</section>
+<section>
+  <h2>Cek status laporan</h2>
+  <form id="cek">
+    <label>Kode tiket<input name="kode" required maxlength="20" placeholder="JT-XXXXXXXX" autocapitalize="characters"></label>
+    <button>Cek status</button>
+  </form>
+  <div id="status" aria-live="polite"></div>
+</section>
+</main>
+</body>
+</html>

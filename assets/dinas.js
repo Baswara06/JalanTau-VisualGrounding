@@ -56,6 +56,22 @@ function card(report) {
   info.append(el("strong", report.ruas), el("div", `${report.tingkat} · skor ${report.prioritas}`, report.tingkat));
   info.append(el("div", report.temuan.map((f) => `${f.nama} (${f.skor.toFixed(2)})`).join(", ") || "Tidak ada temuan"));
   if (report.catatan) info.append(el("div", report.catatan, "catatan"));
+  if (report.kode) info.append(el("div", `Tiket ${report.kode}`, "catatan"));
+  const select = el("select");
+  select.setAttribute("aria-label", "Status penanganan");
+  ["Diterima", "Diverifikasi", "Dijadwalkan", "Dikerjakan", "Selesai", "Ditolak"].forEach((s) => {
+    select.append(new Option(s, s, false, s === report.status));
+  });
+  select.onchange = async () => {
+    const note = prompt("Keterangan untuk pelapor (boleh kosong):", "");
+    if (note === null) return refresh();
+    const body = new FormData();
+    body.append("status", select.value);
+    body.append("keterangan", note);
+    await fetch(`/api/laporan/${report.id}/status`, { method: "POST", body });
+    refresh();
+  };
+  info.append(select);
   const remove = el("button", "Hapus");
   remove.onclick = async () => {
     if (!confirm("Hapus laporan ini?")) return;

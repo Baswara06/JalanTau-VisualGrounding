@@ -62,6 +62,40 @@ def create_report(
     return {"id": report_id, "jumlah_temuan": len(findings), "latensi_ms": round(latency, 1)}
 
 
+@router.post("/lapor", status_code=201)
+def citizen_report(
+    foto: Annotated[UploadFile, File()],
+    ruas: Annotated[str, Form(min_length=1, max_length=100)],
+    catatan: Annotated[str, Form(max_length=300)] = "",
+) -> dict:
+    """A report from the public. Returns only the ticket code used to check its status."""
+    created = create_report(foto, ruas, catatan, DEFAULT_THRESHOLD)
+    return {"kode": rekap.open_ticket(created["id"])}
+
+
+@router.get("/tiket/{kode}")
+def ticket(kode: str) -> dict:
+    found = rekap.ticket_status(kode)
+    if found is None:
+        raise HTTPException(404, "Kode tiket tidak ditemukan.")
+    return found
+
+
+@router.post("/laporan/{report_id}/status")
+def update_status(
+    report_id: int,
+    status: Annotated[str, Form()],
+    keterangan: Annotated[str, Form(max_length=300)] = "",
+) -> dict:
+    try:
+        found = rekap.set_status(report_id, status, keterangan.strip())
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    if not found:
+        raise HTTPException(404, "Laporan tidak ditemukan.")
+    return {"status": status}
+
+
 @router.get("/laporan")
 def reports() -> list[dict]:
     return rekap.list_reports()

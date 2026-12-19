@@ -8,6 +8,7 @@ photo, so it depends on how close the camera was.
 from __future__ import annotations
 
 import os
+import secrets
 import sqlite3
 from contextlib import closing
 from datetime import datetime
@@ -26,6 +27,8 @@ CLASSES = {
 WEIGHTS = {"jenis": 0.40, "luas": 0.35, "skor": 0.25}
 FULL_AREA = 0.05  # A box covering 5 % of the photo or more counts as the largest size.
 HIGH, MEDIUM = 70, 45
+STATUSES = ("Diterima", "Diverifikasi", "Dijadwalkan", "Dikerjakan", "Selesai", "Ditolak")
+TICKET_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I, easy to read aloud
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS laporan (
@@ -45,6 +48,17 @@ CREATE TABLE IF NOT EXISTS temuan (
     x1 REAL NOT NULL, y1 REAL NOT NULL, x2 REAL NOT NULL, y2 REAL NOT NULL,
     luas REAL NOT NULL,
     prioritas REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tiket (
+    laporan_id INTEGER PRIMARY KEY REFERENCES laporan(id) ON DELETE CASCADE,
+    kode TEXT NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS riwayat (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    laporan_id INTEGER NOT NULL REFERENCES laporan(id) ON DELETE CASCADE,
+    status TEXT NOT NULL,
+    keterangan TEXT NOT NULL,
+    waktu TEXT NOT NULL
 );
 """
 
@@ -101,11 +115,75 @@ def save_report(ruas, catatan, photo_name, model, latency_ms, size, findings) ->
     return report_id
 
 
+def _now() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def open_ticket(report_id: int) -> str:
+    """Give a citizen report a random ticket code and its first status."""
+    code = "JT-" + "".join(secrets.choice(TICKET_ALPHABET) for _ in range(8))
+    with closing(connect()) as db, db:
+        db.execute("INSERT INTO tiket (laporan_id, kode) VALUES (?, ?)", (report_id, code))
+        db.execute(
+            "INSERT INTO riwayat (laporan_id, status, keterangan, waktu) VALUES (?, ?, ?, ?)",
+            (report_id, STATUSES[0], "Laporan masuk.", _now()),
+        )
+    return code
+
+
+def set_status(report_id: int, status: str, note: str) -> bool:
+    if status not in STATUSES:
+        raise ValueError(f"Status harus salah satu dari: {', '.join(STATUSES)}.")
+    with closing(connect()) as db, db:
+        if db.execute("SELECT 1 FROM laporan WHERE id = ?", (report_id,)).fetchone() is None:
+            return False
+        db.execute(
+            "INSERT INTO riwayat (laporan_id, status, keterangan, waktu) VALUES (?, ?, ?, ?)",
+            (report_id, status, note, _now()),
+        )
+    return True
+
+
+def ticket_status(code: str) -> dict | None:
+    """What a citizen may see for a ticket: no photo, detections, or internal notes."""
+    with closing(connect()) as db:
+        row = db.execute(
+            "SELECT t.kode, l.id, l.ruas, l.dibuat FROM tiket t "
+            "JOIN laporan l ON l.id = t.laporan_id WHERE t.kode = ?",
+            (code.strip().upper(),),
+        ).fetchone()
+        if row is None:
+            return None
+        history = [
+            dict(h)
+            for h in db.execute(
+                "SELECT status, keterangan, waktu FROM riwayat WHERE laporan_id = ? ORDER BY id",
+                (row["id"],),
+            )
+        ]
+    return {
+        "kode": row["kode"],
+        "ruas": row["ruas"],
+        "dibuat": row["dibuat"],
+        "status": history[-1]["status"],
+        "riwayat": history,
+    }
+
+
 def list_reports() -> list[dict]:
     """Every report with its findings, highest priority first."""
     with closing(connect()) as db:
         reports = [dict(row) for row in db.execute("SELECT * FROM laporan")]
         for report in reports:
+            ticket = db.execute(
+                "SELECT kode FROM tiket WHERE laporan_id = ?", (report["id"],)
+            ).fetchone()
+            latest = db.execute(
+                "SELECT status FROM riwayat WHERE laporan_id = ? ORDER BY id DESC",
+                (report["id"],),
+            ).fetchone()
+            report["kode"] = ticket["kode"] if ticket else None
+            report["status"] = latest["status"] if latest else STATUSES[0]
             report["temuan"] = [
                 dict(row) | {"nama": CLASSES[row["jenis"]][1]}
                 for row in db.execute(
