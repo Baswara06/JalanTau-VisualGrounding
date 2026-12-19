@@ -34,8 +34,9 @@ pelatihan tambahan dapat dipakai, dan apa yang perlu ditambahkan di sekitarnya.
 
 ### 1.3 Pembagian kerja
 
-Raihan mengerjakan aplikasi web, Raffa mengerjakan dataset, anotasi, evaluasi, dan model YOLO
-pembanding, dan Lutfi mengerjakan bagian model grounding (Grounding DINO, Florence-2, OWLv2).
+Raihan mengerjakan aplikasi web. Raffa mengerjakan dataset, anotasi, evaluasi, dan detektor YOLO11m
+yang menjadi model utama aplikasi bila bobotnya tersedia. Lutfi mengerjakan bagian model grounding
+(Grounding DINO, Florence-2, OWLv2).
 
 ## Bab 3 (bagian model). 3.1–3.5
 
@@ -96,7 +97,10 @@ skor, sehingga setiap box diberi skor 1,0. **OWLv2** (Minderer dkk., 2023), dete
 open-vocabulary, membaca 16 token pertama kalimat; ambangnya dipilih di val. Di test, Acc@0.5
 Grounding DINO 15,2%, OWLv2 11,1%, dan Florence-2 8,3%. Selain itu Raffa melatih YOLO11m sebagai
 detektor tanpa bahasa (Bab 4); dengan aturan posisi yang sama ia mencapai 36,9% (CI 30,6–43,4)
-pada versi yolo-v3, sehingga fine-tuning terbukti lebih unggul daripada zero-shot.
+pada versi yolo-v3 dan menjadi model utama aplikasi bila bobotnya tersedia. Kenaikan ini datang dari
+pelatihan pada data jalan dan aturan posisi, bukan dari pemahaman bahasa yang lebih baik. Karena
+arsitektur kedua model berbeda dan Grounding DINO tidak di-fine-tune, hasil ini tidak mengukur
+pengaruh fine-tuning pada Grounding DINO.
 
 ## Referensi
 

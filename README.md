@@ -10,7 +10,7 @@ dipakai di beberapa dokumen internal.
 > **Status:** aplikasi berjalan secara lokal. Kalau bobot hasil latih tersedia, model yang dipakai
 > adalah YOLO11m hibrida (Acc@0.5 test 36,9%), selain itu Grounding DINO tiny zero-shot (15,2%).
 > Laporan akhir masih dikerjakan. Akurasinya masih terbatas. Lihat
-> [Hasil evaluasi](#hasil-evaluasi-sementara) dan [Status implementasi](#status-implementasi).
+> [Hasil evaluasi](#hasil-evaluasi) dan [Status implementasi](#status-implementasi).
 
 ## Masalah dan tujuan
 
@@ -53,9 +53,9 @@ lain:
 | retak di bahu jalan | posisi relatif terhadap badan jalan | tidak membedakan bahu dan lajur |
 
 Kemampuan model grounding untuk menjawab query seperti ini sudah diuji, dan hasilnya belum
-memuaskan: lihat [Hasil evaluasi](#hasil-evaluasi-sementara). Rincian awal per kelompok query
-ada di [docs/model-notes.md](docs/model-notes.md), dan rincian lengkap menyusul dari evaluasi
-dataset.
+memuaskan: lihat [Hasil evaluasi](#hasil-evaluasi). Rincian awal per kelompok query
+ada di [docs/model-notes.md](docs/model-notes.md), dan rincian lengkap dari evaluasi dataset ada di
+[docs/report/dataset-dan-evaluasi.md](docs/report/dataset-dan-evaluasi.md).
 
 ## Alur penggunaan
 
@@ -188,7 +188,7 @@ sebelum diproses. Input yang tidak valid (bukan gambar, deskripsi kosong) dan ke
 memuat model ditampilkan sebagai pesan yang jelas.
 
 Pencarian pertama memuat model dan lebih lama. Setelah itu satu pencarian butuh sekitar 0,6
-detik di GPU dan sekitar 5 detik di CPU (lihat [Hasil evaluasi](#hasil-evaluasi-sementara)).
+detik di GPU dan sekitar 5 detik di CPU (lihat [Hasil evaluasi](#hasil-evaluasi)).
 Jalankan satu pencarian sebelum demo supaya model sudah termuat.
 
 ### Model pilihan: YOLO hibrida (opsional)
