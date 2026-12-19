@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from src import api, eksperimen, rekap
+from src import akun, api, eksperimen, rekap
 from src.predict import Detection
 
 
@@ -19,7 +19,12 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(api, "predict", fake_predict)
     server = FastAPI()
     server.include_router(api.router)
-    return TestClient(server)
+    api._attempts.clear()
+    akun.create_user("admin", "sandi-untuk-tes", "admin")
+    test_client = TestClient(server)
+    login = test_client.post("/api/masuk", data={"nama": "admin", "sandi": "sandi-untuk-tes"})
+    assert login.status_code == 200
+    return test_client
 
 
 def upload(client, tmp_path, ruas="Jalan A"):
@@ -91,3 +96,30 @@ def test_citizen_ticket_follows_status(client, tmp_path):
     bad = client.post(f"/api/laporan/{report_id}/status", data={"status": "Apa saja"})
     assert bad.status_code == 422
     assert client.get("/api/tiket/JT-TIDAKADA").status_code == 404
+
+
+def test_staff_pages_need_login_and_roles(client, tmp_path):
+    upload(client, tmp_path)
+    new = {"nama": "Budi", "sandi": "sandi-petugas-1", "peran": "petugas"}
+    assert client.post("/api/pengguna", data=new).status_code == 201
+    short = {"nama": "x", "sandi": "pendek", "peran": "petugas"}
+    assert client.post("/api/pengguna", data=short).status_code == 422
+
+    client.post("/api/keluar")
+    for url in ["/api/laporan", "/api/rekap", "/api/rekap.csv", "/api/foto/1", "/api/pengguna"]:
+        assert client.get(url).status_code == 401, url
+    assert client.delete("/api/laporan/1").status_code == 401
+
+    client.post("/api/masuk", data={"nama": "budi", "sandi": "sandi-petugas-1"})
+    assert client.get("/api/laporan").status_code == 200
+    assert client.get("/api/pengguna").status_code == 403
+    assert client.delete("/api/laporan/1").status_code == 403
+
+
+def test_disabled_account_and_repeated_guesses_are_refused(client):
+    akun.create_user("sari", "sandi-petugas-2", "petugas")
+    assert client.post("/api/pengguna/2/aktif", data={"aktif": "false"}).status_code == 200
+    wrong = {"nama": "sari", "sandi": "sandi-petugas-2"}
+    assert client.post("/api/masuk", data=wrong).status_code == 401
+    codes = [client.post("/api/masuk", data=wrong).status_code for _ in range(10)]
+    assert codes[-1] == 429
