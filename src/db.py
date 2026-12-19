@@ -12,6 +12,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR_ENV = "JALANTAU_DATA_DIR"
 
+
+def load_env(path: Path) -> None:
+    """Read NAME=value lines from a .env file. Real environment variables and blanks win."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        name, found, value = line.partition("=")
+        name, value = name.strip(), value.strip()
+        if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if found and value and not name.startswith("#"):
+            os.environ.setdefault(name, value)
+
+
 # One entry per schema version. Never edit an entry that has been used: add a new one at the end.
 MIGRATIONS = (
     """

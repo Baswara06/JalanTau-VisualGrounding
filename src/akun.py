@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import secrets
 import sqlite3
 import time
@@ -49,6 +50,21 @@ def create_user(name: str, password: str, role: str) -> None:
             )
     except sqlite3.IntegrityError as error:
         raise ValueError("Nama pengguna sudah dipakai.") from error
+
+
+def admin_from_env() -> str | None:
+    """Create the admin named in .env if that name is new. Returns a message to print, if any."""
+    name = os.environ.get("JALANTAU_ADMIN_NAMA", "").strip().lower()
+    password = os.environ.get("JALANTAU_ADMIN_SANDI", "")
+    if not name and not password:
+        return None
+    if any(user["nama"] == name for user in list_users()):
+        return None
+    try:
+        create_user(name, password, "admin")
+    except ValueError as error:
+        return f"Akun admin dari .env tidak dibuat: {error}"
+    return f"Akun admin '{name}' dibuat dari .env."
 
 
 def login(name: str, password: str) -> str | None:

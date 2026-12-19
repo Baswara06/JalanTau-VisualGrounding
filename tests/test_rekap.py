@@ -282,3 +282,21 @@ def test_projects_keep_their_photos_apart(client):
     renamed = {"nama": "Survei 2", "daerah": "Kota Cimahi"}
     assert client.post("/api/proyek/2", data=renamed).json()["daerah"] == "Kota Cimahi"
     assert client.post("/api/proyek/1", data=two | {"nama": "x"}).status_code == 404
+
+
+def test_env_file_sets_folder_and_creates_admin_once(tmp_path, monkeypatch):
+    names = (db.DATA_DIR_ENV, "JALANTAU_ADMIN_NAMA", "JALANTAU_ADMIN_SANDI")
+    for name in names:
+        monkeypatch.setenv(name, "x")  # so monkeypatch restores it after the test
+        monkeypatch.delenv(name)
+    env = tmp_path / ".env"
+    lines = [f"{db.DATA_DIR_ENV}={tmp_path / 'data'}", "# catatan=1", "JALANTAU_ADMIN_NAMA=Raihan"]
+    env.write_text("\n".join([*lines, 'JALANTAU_ADMIN_SANDI="sandi#panjang=1"']), "utf-8-sig")
+    db.load_env(env)
+    assert "dibuat" in akun.admin_from_env()
+    assert akun.login("raihan", "sandi#panjang=1")
+    assert akun.admin_from_env() is None
+    monkeypatch.setenv("JALANTAU_ADMIN_NAMA", "lain")
+    monkeypatch.setenv("JALANTAU_ADMIN_SANDI", "pendek")
+    assert "minimal 10" in akun.admin_from_env()
+    assert len(akun.list_users()) == 1

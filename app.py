@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import UnidentifiedImageError
 
+from src.akun import admin_from_env
 from src.api import router as api_router
 from src.backend import (
     BACKEND,
@@ -22,6 +23,7 @@ from src.backend import (
     InferenceNotAvailableError,
     predict,
 )
+from src.db import load_env
 from src.prompts import damage_class, mentions_road_damage, prepare_query
 from src.utils import NOT_AN_IMAGE_MESSAGE, downscale, load_image
 from ui import (
@@ -386,6 +388,9 @@ def build_server() -> FastAPI:
 
 
 if __name__ == "__main__":
+    load_env(Path(__file__).parent / ".env")
+    if message := admin_from_env():
+        print(message)
     # Hugging Face Spaces sets GRADIO_SERVER_NAME=0.0.0.0.
     uvicorn.run(
         build_server(),

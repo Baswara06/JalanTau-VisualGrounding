@@ -9,5 +9,7 @@ sys.path.insert(0, str(ROOT))
 
 from src import db  # noqa: E402
 
+db.load_env(ROOT / ".env")
+
 name = f"jalantau-{datetime.now():%Y%m%d-%H%M%S}.zip"
 print("Cadangan dibuat:", db.backup(ROOT / "outputs" / "cadangan" / name))
