@@ -132,7 +132,7 @@ Alasan pemilihan dicatat di [docs/decisions.md](docs/decisions.md).
 │   ├── model-notes.md  # Catatan model: uji cepat, latensi, hasil val/test
 │   ├── hasil_peningkatan.md  # Hasil detektor YOLO + aturan posisi
 │   ├── papers/         # Ringkasan paper
-│   └── report/         # Draf bagian laporan
+│   └── report/         # Bagian-bagian laporan
 ├── PANDUAN.md          # Arahan kerja tim per kriteria rubrik
 ├── requirements.txt    # Dependensi aplikasi
 ├── requirements-dev.txt# Dependensi pengembangan (pytest, Ruff)

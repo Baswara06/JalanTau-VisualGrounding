@@ -1,8 +1,8 @@
-# Background (Lutfi): draf bagian model
+# Background (Lutfi): bagian model
 
-> Draf untuk digabung ke laporan. Semua angka paper berasal dari `docs/papers/grounding-dino.md`
-> (arXiv 2303.05499 v5). Angka hasil proyek berasal dari `docs/model-notes.md` dan akan diganti
-> dengan Tabel 3 resmi (Raffa) setelah dicek silang.
+> Semua angka paper berasal dari `docs/papers/grounding-dino.md`
+> (arXiv 2303.05499 v5). Angka hasil proyek berasal dari `docs/model-notes.md`;
+> angka resmi ada di `docs/report/dataset-dan-evaluasi.md`.
 
 ## 1. Masalah
 

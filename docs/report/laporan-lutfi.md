@@ -1,8 +1,5 @@
 # Bagian laporan Lutfi: Bab 1, Bab 3.1–3.5, referensi, kontribusi
 
-> Teks siap tempel ke Docs laporan (batas laporan 4–8 halaman, jadi ini versi ringkas dari
-> `background.md` dan `metode.md`).
-
 **Nama:** Muhammad Lutfi Fitriansyah · **NIM:** 103012400237
 
 ## Bab 1. Pendahuluan
@@ -111,8 +108,6 @@ pengaruh fine-tuning pada Grounding DINO.
    arXiv:2306.09683, 2023 (OWLv2).
 3. B. Xiao, H. Wu, W. Xu, X. Dai, H. Hu, Y. Lu, M. Zeng, C. Liu, L. Yuan, "Florence-2: Advancing a
    Unified Representation for a Variety of Vision Tasks," arXiv:2311.06242, 2023.
-
-(Referensi dataset RDD2022, RDDC2024-ID, dan Ultralytics YOLO ditambahkan oleh Raffa di Bab 2 dan 4.)
 
 ## Paragraf kontribusi individu
 

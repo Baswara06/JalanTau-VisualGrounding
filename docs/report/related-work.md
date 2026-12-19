@@ -1,6 +1,6 @@
 # Related Work: model grounding (Lutfi)
 
-> Draf untuk dirangkum Raihan. Angka paper berasal dari `docs/papers/grounding-dino.md`
+> Angka paper berasal dari `docs/papers/grounding-dino.md`
 > (arXiv 2303.05499 v5).
 
 Liu dkk. (2024) memperkenalkan **Grounding DINO**, detektor *open-set* yang menerima citra dan teks,

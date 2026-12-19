@@ -62,18 +62,18 @@ skor tertinggi. "Terlalu luas" berarti box menutupi ≥ 70% gambar.
 
 | Foto | Isi foto | Kalimat | terj. | mentah | Penilaian (box skor tertinggi) |
 |---|---|---|---|---|---|
-| pothole_01 | Tambalan bekas manhole, malam | pothole | 1 / 0,753 | | Area tambalan. Apakah ini "lubang"? (perlu dicek Lutfi) |
+| pothole_01 | Tambalan bekas manhole, malam | pothole | 1 / 0,753 | | Area tambalan. Apakah ini "lubang"? (penilaian belum pasti) |
 | | | crack on the road | 1 / 0,704 | | Salah: terlalu luas (71%, seluruh jalan) |
 | | | lubang di jalan | 1 / 0,658 | 2 / 0,307 | terj.: sama dengan "pothole". mentah: salah (tembok/tanaman) |
-| | | retak di jalan | 1 / 0,491 | 2 / 0,360 | terj.: area tambalan (perlu dicek Lutfi). mentah: salah (mobil parkir) |
+| | | retak di jalan | 1 / 0,491 | 2 / 0,360 | terj.: area tambalan (penilaian belum pasti). mentah: salah (mobil parkir) |
 | pothole_02 | Aspal rusak di sekitar tutup pipa | pothole | 1 / 0,844 | | Benar: lubang/tutup pipa; area rusak di sekitarnya tidak tercakup |
 | | | crack on the road | 2 / 0,666 | | Salah: terlalu luas (81%) |
 | | | lubang di jalan | 1 / 0,760 | 1 / 0,380 | terj.: benar. mentah: salah (tiang kecil di latar) |
-| | | retak di jalan | 2 / 0,388 | 1 / 0,400 | terj.: area rusak sekitar tutup pipa (benar). mentah: tutup pipa (perlu dicek Lutfi) |
+| | | retak di jalan | 2 / 0,388 | 1 / 0,400 | terj.: area rusak sekitar tutup pipa (benar). mentah: tutup pipa (penilaian belum pasti) |
 | pothole_03 | Lubang jelas, siang, ada motor | pothole | 1 / 0,627 | | Benar |
 | | | crack on the road | 1 / 0,633 | | Salah: terlalu luas (98%) |
 | | | lubang di jalan | 2 / 0,560 | 1 / 0,594 | terj.: benar, box ke-2 (0,37) di motor = FP. mentah: salah (motor) |
-| | | retak di jalan | 2 / 0,432 | 1 / 0,578 | terj.: box di lubang (perlu dicek Lutfi). mentah: salah (motor) |
+| | | retak di jalan | 2 / 0,432 | 1 / 0,578 | terj.: box di lubang (penilaian belum pasti). mentah: salah (motor) |
 | pothole_04 | Close-up lubang + retak | semua kalimat | 1 / 0,30–0,67 | 1 / 0,40–0,41 | Salah: semua box menutupi 98–99% gambar, lubang tidak terlokalisasi |
 | pothole_05 | Lubang berbayang, ada bus | pothole | 2 / 0,490 | | Benar (box 2 lebih luas, 36%) |
 | | | crack on the road | 2 / 0,406 | | Salah: terlalu luas (96%) |
@@ -87,7 +87,7 @@ skor tertinggi. "Terlalu luas" berarti box menutupi ≥ 70% gambar.
 | | | crack on the road | 2 / 0,532 | | Box 1 terlalu luas (badan jalan, 53%). Box 2 (0,37) tepat di area retak |
 | | | lubang di jalan | 2 / 0,309 | 3 / 0,327 | terj.: FP kecil di gerobak. mentah: salah (kerucut, papan reklame, spanduk) |
 | | | retak di jalan | 2 / 0,402 | 1 / 0,304 | terj.: benar (area retak). mentah: salah (spanduk) |
-| crack_03 | Retak buaya + genangan, biru | pothole | 1 / 0,682 | | Genangan air, bukan lubang (perlu dicek Lutfi) |
+| crack_03 | Retak buaya + genangan, biru | pothole | 1 / 0,682 | | Genangan air, bukan lubang (penilaian belum pasti) |
 | | | crack on the road | 2 / 0,752 | | Seluruh gambar; retak memang tersebar di seluruh foto |
 | | | lubang di jalan | 1 / 0,643 | 1 / 0,591 | Genangan, keduanya |
 | | | retak di jalan | 2 / 0,534 | 1 / 0,602 | Box teratas di genangan, salah (box ke-2 terj. 0,35 = seluruh gambar) |
