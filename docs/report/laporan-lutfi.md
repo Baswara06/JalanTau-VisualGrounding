@@ -1,9 +1,9 @@
 # Bagian laporan Lutfi: Bab 1, Bab 3.1–3.5, referensi, kontribusi
 
 > Teks siap tempel ke Docs laporan (batas laporan 4–8 halaman, jadi ini versi ringkas dari
-> `background.md` dan `metode.md`). Nama lengkap dan NIM diisi sendiri: `[NIM Lutfi]`.
+> `background.md` dan `metode.md`).
 
-**Nama:** Muhammad Lutfi Fitriansyah · **NIM:** `[NIM Lutfi]`
+**Nama:** Muhammad Lutfi Fitriansyah · **NIM:** 103012400237
 
 ## Bab 1. Pendahuluan
 
