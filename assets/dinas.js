@@ -14,7 +14,19 @@ const table = (node, head, rows) => {
   };
   node.replaceChildren(tr(head, "th"), ...rows.map((r) => tr(r, "td")));
 };
-const getJson = async (url) => (await fetch(url)).json();
+let me = null;
+const showLogin = () => {
+  me = null;
+  $("isi").hidden = true;
+  $("keluar").hidden = true;
+  $("masuk").hidden = false;
+};
+const getJson = async (url) => {
+  const response = await fetch(url);
+  if (response.status === 401) showLogin();
+  if (!response.ok) throw new Error(`${response.status} ${url}`);
+  return response.json();
+};
 
 async function refresh() {
   const [summary, reports] = await Promise.all([getJson("/api/rekap"), getJson("/api/laporan")]);
@@ -78,7 +90,7 @@ function card(report) {
     await fetch(`/api/laporan/${report.id}`, { method: "DELETE" });
     refresh();
   };
-  info.append(remove);
+  if (me.peran === "admin") info.append(remove);
   box.append(picture, info);
   return box;
 }
@@ -118,4 +130,57 @@ getJson("/api/eksperimen").then((experiments) => {
   }));
 });
 
-refresh();
+async function refreshUsers() {
+  const users = await getJson("/api/pengguna");
+  table($("akun"), ["Nama", "Peran", "Status", "Aksi"],
+    users.map((u) => [u.nama, u.peran, u.aktif ? "Aktif" : "Nonaktif", ""]));
+  users.forEach((u, index) => {
+    if (u.id === me.id) return;
+    const button = el("button", u.aktif ? "Nonaktifkan" : "Aktifkan");
+    button.onclick = async () => {
+      const body = new FormData();
+      body.append("aktif", u.aktif ? "false" : "true");
+      await fetch(`/api/pengguna/${u.id}/aktif`, { method: "POST", body });
+      refreshUsers();
+    };
+    $("akun").rows[index + 1].cells[3].append(button);
+  });
+}
+
+async function start() {
+  const response = await fetch("/api/saya");
+  if (!response.ok) return showLogin();
+  me = await response.json();
+  $("masuk").hidden = true;
+  $("isi").hidden = false;
+  $("keluar").hidden = false;
+  $("keluar").textContent = `Keluar (${me.nama})`;
+  $("kelola").hidden = me.peran !== "admin";
+  refresh();
+  if (me.peran === "admin") refreshUsers();
+}
+
+$("form-masuk").onsubmit = async (event) => {
+  event.preventDefault();
+  const response = await fetch("/api/masuk", { method: "POST", body: new FormData(event.target) });
+  const result = await response.json();
+  $("pesan-masuk").textContent = response.ok ? "" : result.detail;
+  if (response.ok) {
+    event.target.reset();
+    start();
+  }
+};
+$("keluar").onclick = async () => {
+  await fetch("/api/keluar", { method: "POST" });
+  showLogin();
+};
+$("form-akun").onsubmit = async (event) => {
+  event.preventDefault();
+  const response = await fetch("/api/pengguna", { method: "POST", body: new FormData(event.target) });
+  const result = await response.json();
+  $("pesan-akun").textContent = response.ok ? "Akun ditambahkan." : String(result.detail);
+  if (response.ok) event.target.reset();
+  refreshUsers();
+};
+
+start();

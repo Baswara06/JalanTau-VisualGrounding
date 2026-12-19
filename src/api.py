@@ -8,20 +8,106 @@ import time
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Cookie, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response
 
-from src import eksperimen, rekap
+from src import akun, eksperimen, rekap
 from src.backend import MODEL_NAME, InferenceNotAvailableError, predict
 from src.utils import downscale, load_image
 
 MAX_BYTES = 10 * 1024 * 1024
 DEFAULT_THRESHOLD = 0.20
 
+SESSION_COOKIE = "jalantau_sesi"
+
 router = APIRouter(prefix="/api")
+_attempts: dict[tuple[str, str], list[float]] = {}
 
 
-@router.post("/laporan", status_code=201)
+def limit(request: Request, action: str, maximum: int, seconds: int) -> None:
+    """In-memory rate limit per client address; enough for one local server process."""
+    key = (action, request.client.host if request.client else "-")
+    now = time.monotonic()
+    recent = [t for t in _attempts.get(key, []) if now - t < seconds]
+    if len(recent) >= maximum:
+        raise HTTPException(429, "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.")
+    _attempts[key] = [*recent, now]
+
+
+def staff(jalantau_sesi: Annotated[str | None, Cookie()] = None) -> dict:
+    user = akun.user_of(jalantau_sesi)
+    if user is None:
+        raise HTTPException(401, "Silakan masuk terlebih dahulu.")
+    return user
+
+
+def admin(user: Annotated[dict, Depends(staff)]) -> dict:
+    if user["peran"] != "admin":
+        raise HTTPException(403, "Hanya admin yang boleh melakukan ini.")
+    return user
+
+
+STAFF = [Depends(staff)]
+ADMIN = [Depends(admin)]
+
+
+@router.post("/masuk")
+def sign_in(
+    request: Request,
+    response: Response,
+    nama: Annotated[str, Form(max_length=40)],
+    sandi: Annotated[str, Form(max_length=200)],
+) -> dict:
+    limit(request, "masuk", 8, 300)
+    token = akun.login(nama, sandi)
+    if token is None:
+        raise HTTPException(401, "Nama pengguna atau kata sandi salah.")
+    response.set_cookie(
+        SESSION_COOKIE, token, max_age=akun.SESSION_SECONDS, httponly=True, samesite="strict"
+    )
+    return akun.user_of(token)
+
+
+@router.post("/keluar", status_code=204)
+def sign_out(response: Response, jalantau_sesi: Annotated[str | None, Cookie()] = None) -> None:
+    if jalantau_sesi:
+        akun.logout(jalantau_sesi)
+    response.delete_cookie(SESSION_COOKIE)
+
+
+@router.get("/saya")
+def me(user: Annotated[dict, Depends(staff)]) -> dict:
+    return user
+
+
+@router.get("/pengguna", dependencies=ADMIN)
+def users() -> list[dict]:
+    return akun.list_users()
+
+
+@router.post("/pengguna", status_code=201, dependencies=ADMIN)
+def add_user(
+    nama: Annotated[str, Form()], sandi: Annotated[str, Form()], peran: Annotated[str, Form()]
+) -> dict:
+    try:
+        akun.create_user(nama, sandi, peran)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    return {"nama": nama.strip().lower(), "peran": peran}
+
+
+@router.post("/pengguna/{user_id}/aktif")
+def toggle_user(
+    user_id: int, aktif: Annotated[bool, Form()], user: Annotated[dict, Depends(admin)]
+) -> dict:
+    if user_id == user["id"]:
+        raise HTTPException(422, "Admin tidak bisa menonaktifkan akunnya sendiri.")
+    if not akun.set_active(user_id, aktif):
+        raise HTTPException(404, "Pengguna tidak ditemukan.")
+    return {"aktif": aktif}
+
+
+@router.post("/laporan", status_code=201, dependencies=STAFF)
 def create_report(
     foto: Annotated[UploadFile, File()],
     ruas: Annotated[str, Form(min_length=1, max_length=100)],
@@ -64,24 +150,27 @@ def create_report(
 
 @router.post("/lapor", status_code=201)
 def citizen_report(
+    request: Request,
     foto: Annotated[UploadFile, File()],
     ruas: Annotated[str, Form(min_length=1, max_length=100)],
     catatan: Annotated[str, Form(max_length=300)] = "",
 ) -> dict:
     """A report from the public. Returns only the ticket code used to check its status."""
+    limit(request, "lapor", 10, 600)
     created = create_report(foto, ruas, catatan, DEFAULT_THRESHOLD)
     return {"kode": rekap.open_ticket(created["id"])}
 
 
 @router.get("/tiket/{kode}")
-def ticket(kode: str) -> dict:
+def ticket(request: Request, kode: str) -> dict:
+    limit(request, "tiket", 30, 300)
     found = rekap.ticket_status(kode)
     if found is None:
         raise HTTPException(404, "Kode tiket tidak ditemukan.")
     return found
 
 
-@router.post("/laporan/{report_id}/status")
+@router.post("/laporan/{report_id}/status", dependencies=STAFF)
 def update_status(
     report_id: int,
     status: Annotated[str, Form()],
@@ -96,12 +185,12 @@ def update_status(
     return {"status": status}
 
 
-@router.get("/laporan")
+@router.get("/laporan", dependencies=STAFF)
 def reports() -> list[dict]:
     return rekap.list_reports()
 
 
-@router.get("/rekap")
+@router.get("/rekap", dependencies=STAFF)
 def summary() -> dict:
     items = rekap.list_reports()
     mean = sum(r["latensi_ms"] for r in items) / len(items) if items else 0.0
@@ -115,7 +204,7 @@ def summary() -> dict:
     }
 
 
-@router.get("/rekap.csv")
+@router.get("/rekap.csv", dependencies=STAFF)
 def export_csv() -> Response:
     def safe(value):
         # Stop spreadsheet programs from running a cell as a formula.
@@ -143,7 +232,7 @@ def export_csv() -> Response:
     )
 
 
-@router.get("/foto/{report_id}")
+@router.get("/foto/{report_id}", dependencies=STAFF)
 def photo(report_id: int) -> FileResponse:
     for r in rekap.list_reports():
         if r["id"] == report_id:
@@ -151,7 +240,7 @@ def photo(report_id: int) -> FileResponse:
     raise HTTPException(404, "Laporan tidak ditemukan.")
 
 
-@router.delete("/laporan/{report_id}", status_code=204)
+@router.delete("/laporan/{report_id}", status_code=204, dependencies=ADMIN)
 def remove(report_id: int) -> None:
     if not rekap.delete_report(report_id):
         raise HTTPException(404, "Laporan tidak ditemukan.")

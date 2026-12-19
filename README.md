@@ -238,8 +238,30 @@ mengunduh CSV, dan menampilkan hasil tiga eksperimen. Skor prioritas adalah atur
 memakai [koleksi ini](docs/postman/JalanTau.postman_collection.json).
 
 Warga melapor di http://127.0.0.1:7860/lapor, mendapat kode tiket, dan mengecek statusnya di halaman
-yang sama. Petugas mengubah status dari `/dinas`. **Belum ada login**, jadi hanya untuk demo lokal:
-jangan dibuka ke internet.
+yang sama. Petugas mengubah status dari `/dinas`.
+
+### Akun petugas
+
+```bash
+python scripts/buat_admin.py   # sekali, membuat admin pertama
+```
+
+Admin menambah dan menonaktifkan akun dari halaman `/dinas`. Peran `petugas` melihat, menambah, dan
+mengubah status laporan; hanya `admin` yang menghapus laporan dan mengelola akun.
+
+Agar bisa dibuka anggota lain di Wi-Fi yang sama, jalankan `GRADIO_SERVER_NAME=0.0.0.0 python app.py`
+lalu buka `http://<IP-laptop>:7860/dinas`. Koneksinya HTTP tanpa enkripsi, jadi pakai hanya di
+jaringan tepercaya dan jangan dibuka ke internet.
+
+### Mengubah aplikasi
+
+| Yang diubah | File |
+|---|---|
+| Halaman warga | `assets/lapor.html`, `assets/lapor.js` |
+| Halaman Dinas | `assets/dinas.html`, `assets/dinas.js`, `assets/dinas.css` |
+| Endpoint | `src/api.py` |
+| Database, skor prioritas, tiket | `src/rekap.py` |
+| Akun dan sesi | `src/akun.py` |
 
 ## Tes dan linting
 

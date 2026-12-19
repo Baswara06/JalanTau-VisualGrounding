@@ -11,8 +11,20 @@
 <script src="/static/dinas.js" defer></script>
 </head>
 <body>
-<header><a href="/">JalanTau</a><span>Rekap Dinas PU</span><a href="/app/">Cari dengan kalimat</a></header>
-<main>
+<header><a href="/">JalanTau</a><span>Rekap Dinas PU</span><a href="/app/">Cari dengan kalimat</a><button id="keluar" hidden>Keluar</button></header>
+<main class="sempit" id="masuk" hidden>
+<section>
+  <h2>Masuk petugas Dinas PU</h2>
+  <form id="form-masuk">
+    <label>Nama pengguna<input name="nama" required autocomplete="username"></label>
+    <label>Kata sandi<input name="sandi" type="password" required autocomplete="current-password"></label>
+    <button>Masuk</button>
+  </form>
+  <p id="pesan-masuk" role="alert"></p>
+  <p class="catatan">Akun dibuat oleh admin. Warga tidak perlu akun: <a href="/lapor">lapor di sini</a>.</p>
+</section>
+</main>
+<main id="isi" hidden>
 <section class="angka" id="angka" aria-live="polite"></section>
 
 <section>
@@ -43,6 +55,18 @@
   <h2>Tiga eksperimen (split test, 223 kalimat)</h2>
   <div id="eksperimen"></div>
   <p class="catatan">FPS = 1000 / latensi per kalimat. Latensi tiap model diukur di perangkat yang berbeda, jadi jangan dibandingkan langsung.</p>
+</section>
+
+<section id="kelola" hidden>
+  <h2>Kelola akun (admin)</h2>
+  <form id="form-akun">
+    <label>Nama pengguna<input name="nama" required maxlength="40" autocomplete="off"></label>
+    <label>Kata sandi (min. 10)<input name="sandi" type="password" required minlength="10" autocomplete="new-password"></label>
+    <label>Peran<select name="peran"><option>petugas</option><option>admin</option></select></label>
+    <button>Tambah akun</button>
+  </form>
+  <p id="pesan-akun" role="status"></p>
+  <div class="tabel"><table id="akun"></table></div>
 </section>
 </main>
 </body>
