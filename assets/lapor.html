@@ -10,47 +10,62 @@
 <script src="/static/lapor.js" defer></script>
 </head>
 <body>
-<header><a href="/">JalanTau</a><span>Lapor jalan rusak</span><button id="keluar" hidden>Keluar</button></header>
-<main class="sempit">
-<section id="akun">
-  <h2>Akun warga (opsional)</h2>
-  <form id="form-akun">
-    <label>Nama pengguna<input name="nama" required maxlength="40" autocomplete="username"></label>
-    <label>Kata sandi (min. 10)<input name="sandi" type="password" required minlength="10" autocomplete="current-password"></label>
-    <button name="aksi" value="masuk">Masuk</button>
-    <button name="aksi" value="daftar" class="kedua">Daftar akun baru</button>
-  </form>
-  <p id="pesan-akun" role="status"></p>
-  <p class="catatan">Tanpa akun pun bisa melapor. Dengan akun, semua laporanmu terkumpul di satu daftar. Kata sandi yang lupa belum bisa dipulihkan.</p>
-</section>
-<section id="milik" hidden>
-  <h2>Laporan saya</h2>
-  <div id="daftar"></div>
-</section>
-<section>
-  <h2>Kirim laporan</h2>
-  <form id="lapor">
-    <label>Foto jalan<input name="foto" type="file" accept="image/*" required></label>
-    <label>Nama jalan dan patokan<input name="ruas" required maxlength="100" placeholder="contoh: Jl. Sukabirus, depan minimarket"></label>
-    <label>Keterangan (opsional)<input name="catatan" maxlength="300"></label>
-    <button>Kirim laporan</button>
-  </form>
-  <p id="hasil" role="status"></p>
-  <p class="catatan">Jangan menulis nama, nomor telepon, atau data pribadi di keterangan.</p>
-</section>
-<section>
-  <h2>Cek status laporan</h2>
-  <form id="cek">
-    <label>Kode tiket<input name="kode" required maxlength="20" placeholder="JT-XXXXXXXX" autocapitalize="characters"></label>
-    <button>Cek status</button>
-  </form>
-  <div id="status" aria-live="polite"></div>
-  <form id="pengaduan" hidden>
-    <label>Pengaduan atau pertanyaan untuk laporan ini<textarea name="isi" required maxlength="500" rows="3"></textarea></label>
-    <button>Kirim pengaduan</button>
-  </form>
-  <p id="pesan-pengaduan" role="status"></p>
-</section>
+<header>
+  <a href="/"><img src="/static/logo-dark.svg" alt="JalanTau"></a>
+  <span>Layanan warga</span>
+  <a href="/dinas">Dinas PU</a>
+  <button id="keluar" hidden>Keluar</button>
+</header>
+<div class="judul">
+  <h1>Lapor jalan rusak</h1>
+  <p>Kirim satu foto, dapatkan kode tiket, dan ikuti penanganannya sampai selesai.</p>
+</div>
+<main class="dua">
+<div>
+  <section id="akun" class="panel">
+    <div class="tab" role="group" aria-label="Akun">
+      <button type="button" data-mode="masuk" aria-pressed="true">Masuk</button>
+      <button type="button" data-mode="daftar" aria-pressed="false">Daftar</button>
+    </div>
+    <form id="form-akun">
+      <label>Nama pengguna<input name="nama" required maxlength="40" autocomplete="username"></label>
+      <label>Kata sandi<input name="sandi" type="password" required minlength="10" autocomplete="current-password"></label>
+      <p class="catatan" id="bantuan" hidden>Minimal 10 karakter. Simpan baik-baik, kata sandi belum bisa dipulihkan.</p>
+      <button id="kirim-akun">Masuk</button>
+    </form>
+    <p id="pesan-akun" role="alert"></p>
+  </section>
+  <section id="buat" class="panel" hidden>
+    <h2>Buat laporan</h2>
+    <form id="lapor">
+      <label>Foto jalan<input name="foto" type="file" accept="image/*" required></label>
+      <label>Nama jalan dan patokan<input name="ruas" required maxlength="100" placeholder="contoh: Jl. Sukabirus, depan minimarket"></label>
+      <label>Keterangan<input name="catatan" maxlength="300" placeholder="contoh: berbahaya saat hujan"></label>
+      <button>Kirim laporan</button>
+    </form>
+    <p id="hasil" role="status"></p>
+    <p class="catatan">Jangan menulis nomor telepon atau data pribadi di keterangan.</p>
+  </section>
+  <section id="milik" hidden>
+    <h2>Laporan saya</h2>
+    <div id="daftar"></div>
+  </section>
+</div>
+<div>
+  <section class="panel">
+    <h2>Lacak laporan</h2>
+    <form id="cek" class="sebaris">
+      <label>Kode tiket<input name="kode" required maxlength="20" placeholder="JT-XXXXXXXX" autocapitalize="characters"></label>
+      <button>Lacak</button>
+    </form>
+    <div id="status" aria-live="polite"></div>
+    <form id="pengaduan" hidden>
+      <label>Pengaduan atau pertanyaan<textarea name="isi" required maxlength="500" rows="3"></textarea></label>
+      <button>Kirim pengaduan</button>
+    </form>
+    <p id="pesan-pengaduan" role="status"></p>
+  </section>
+</div>
 </main>
 </body>
 </html>

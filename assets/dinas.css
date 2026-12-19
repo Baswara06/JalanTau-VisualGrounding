@@ -1,7 +1,8 @@
 /* Agency register page. Colours and font follow docs/jalantau_brand_sheet.html. */
 *{box-sizing:border-box}
 body{margin:0;font:400 1rem/1.6 "Plus Jakarta Sans",system-ui,sans-serif;color:#1c2b4a;background:#fbfaf7}
-header{display:flex;gap:1.5rem;align-items:center;padding:1rem 1.5rem;background:#0f1a30;color:#fff}
+header{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center;padding:.875rem 1.5rem;background:#0f1a30;color:#fff}
+header img{display:block;height:2.5rem}
 header a{color:#fff;text-decoration:none;font-weight:600}
 header span{margin-right:auto;color:#f4b400}
 main{width:min(70rem,100% - 2rem);margin:0 auto 3rem}
@@ -27,14 +28,40 @@ th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid #e4e7ec;white
 .foto img{width:100%}
 .foto .kotak{position:absolute;border:2px solid #f4b400}
 .foto .isi{padding:.75rem;font-size:.875rem}
-.Tinggi{color:#b42318;font-weight:600}
-.Sedang{color:#93640a;font-weight:600}
+.lencana{display:inline-block;padding:.125rem .625rem;border-radius:999px;background:#eef1f6;font-size:.75rem;font-weight:600;white-space:nowrap}
+.lencana.Tinggi,.lencana.Ditolak{background:#fde8e6;color:#b42318}
+.lencana.Sedang,.lencana.Dijadwalkan,.lencana.Dikerjakan{background:#fdf0c8;color:#7a5200}
+.lencana.Selesai{background:#e3f4e8;color:#17663a}
+.judul{padding:2.5rem max(1.5rem,(100% - 64rem)/2) 4.5rem;background:#1c2b4a;color:#fff}
+.judul h1{margin:0;font-size:clamp(1.75rem,4vw,2.5rem);line-height:1.2}
+.judul p{margin:.5rem 0 0;color:#dfe5ef}
+.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(22rem,100%),1fr));gap:1.5rem;align-items:start;width:min(64rem,100% - 2rem);margin-top:-2.5rem}
+.dua section{margin:0 0 1.5rem}
+.panel{padding:1.25rem;background:#fff;border:1px solid #e4e7ec;border-radius:1rem;box-shadow:0 8px 24px rgb(15 26 48/.08)}
+.panel form{grid-template-columns:1fr;padding:0;border:0}
+.panel form.sebaris{grid-template-columns:1fr auto}
+.panel p{margin:.5rem 0 0}
+.panel p:empty{margin:0}
+.tab{display:flex;gap:.25rem;margin-bottom:1rem;padding:.25rem;border-radius:999px;background:#eef1f6}
+.tab button{flex:1;background:transparent;padding:.5rem}
+.tab button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgb(15 26 48/.15)}
+.kepala{display:flex;justify-content:space-between;gap:.75rem;margin:1.25rem 0 .75rem}
+.tahap{display:grid;grid-template-columns:repeat(5,1fr);gap:.25rem;margin:0 0 1rem;padding:0;list-style:none;font-size:.6875rem;color:#8a93a8}
+.tahap li{border-top:4px solid #e4e7ec;padding-top:.25rem;overflow-wrap:anywhere}
+.tahap li.lewat{border-color:#f4b400;color:#1c2b4a;font-weight:600}
+.riwayat{margin:0 0 1rem;padding:0 0 0 .875rem;list-style:none;border-left:2px solid #e4e7ec;font-size:.875rem}
+.riwayat li{margin-bottom:.625rem}
+.riwayat small{margin-left:.5rem;color:#6b7590}
+.riwayat span{display:block}
+.bahaya{background:transparent;color:#b42318}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #f4b400;outline-offset:2px}
 .sempit{width:min(32rem,100% - 2rem)}
 .sempit form{grid-template-columns:1fr}
 .kode{font-size:1.75rem;font-weight:600;letter-spacing:.05em}
 textarea{width:100%;resize:vertical}
 .kedua{background:#fff;border:1px solid #d0d5dd}
-.baris{display:block;width:100%;margin-bottom:.5rem;text-align:left;background:#fff;border:1px solid #e4e7ec;border-radius:.75rem}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:.75rem;width:100%;margin-bottom:.5rem;text-align:left;background:#fff;border:1px solid #e4e7ec;border-radius:.75rem}
+.baris small{display:block;font-weight:400;color:#6b7590}
 .pesan{margin:.25rem 0;padding:.375rem .625rem;border-radius:.5rem;background:#f2f4f7;font-size:.875rem;overflow-wrap:anywhere}
 .pesan.dinas{background:#fdf0c8}
 [hidden]{display:none!important}

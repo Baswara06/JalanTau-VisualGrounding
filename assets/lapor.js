@@ -1,4 +1,4 @@
-// Citizen page: report, track by ticket code, complain, optional account. textContent only.
+// Citizen page: report, track by ticket code, complain, citizen account. textContent only.
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
   const node = document.createElement(tag);
@@ -6,6 +6,9 @@ const el = (tag, text, cls) => {
   if (cls) node.className = cls;
   return node;
 };
+const FLOW = ["Diterima", "Diverifikasi", "Dijadwalkan", "Dikerjakan", "Selesai"];
+const badge = (status) => el("span", status, `lencana ${status}`);
+let signedIn = false;
 const reason = async (response) => {
   const detail = (await response.json().catch(() => ({}))).detail;
   return typeof detail === "string" ? detail : "Permintaan gagal. Coba lagi.";
@@ -20,22 +23,32 @@ async function check(code) {
     return $("status").replaceChildren(el("p", await reason(response)));
   }
   const ticket = await response.json();
-  const list = el("ol");
+  const head = el("div", undefined, "kepala");
+  head.append(el("strong", ticket.ruas), badge(ticket.status));
+  const steps = el("ol", undefined, "tahap");
+  const reached = FLOW.indexOf(ticket.status);
+  FLOW.forEach((name, index) => steps.append(el("li", name, index <= reached ? "lewat" : "")));
+  steps.hidden = ticket.status === "Ditolak";
+  const list = el("ul", undefined, "riwayat");
   ticket.riwayat.forEach((h) => {
-    const when = h.waktu.replace("T", " ");
-    list.append(el("li", `${h.status} (${when}) ${h.keterangan}`));
+    const item = el("li");
+    item.append(el("b", h.status), el("small", h.waktu.replace("T", " ")), el("span", h.keterangan));
+    list.append(item);
   });
   const talk = ticket.pesan.map((m) =>
     el("p", `${m.dari === "dinas" ? "Dinas PU" : "Pelapor"}: ${m.isi}`, `pesan ${m.dari}`));
-  $("status").replaceChildren(el("p", `${ticket.ruas}: ${ticket.status}`, "kode"), list, ...talk);
+  $("status").replaceChildren(head, steps, list, ...talk);
   shown = ticket.kode;
-  $("pengaduan").hidden = false;
+  $("pengaduan").hidden = !signedIn;
 }
 
 async function mine() {
   const response = await fetch("/api/saya");
   const me = response.ok ? await response.json() : null;
+  signedIn = Boolean(me);
+  $("pengaduan").hidden = !signedIn || !shown;
   $("akun").hidden = Boolean(me);
+  $("buat").hidden = !me;
   $("milik").hidden = !me;
   $("keluar").hidden = !me;
   if (!me) return $("daftar").replaceChildren();
@@ -43,7 +56,10 @@ async function mine() {
   const reports = await (await fetch("/api/laporan-saya")).json();
   if (!reports.length) return $("daftar").replaceChildren(el("p", "Belum ada laporan dari akun ini."));
   $("daftar").replaceChildren(...reports.map((r) => {
-    const row = el("button", `${r.kode} · ${r.ruas} · ${r.status}`, "baris");
+    const row = el("button", undefined, "baris");
+    const text = el("span", r.ruas);
+    text.append(el("small", r.kode));
+    row.append(text, badge(r.status));
     row.onclick = () => {
       $("cek").kode.value = r.kode;
       check(r.kode);
@@ -79,7 +95,7 @@ $("form-akun").onsubmit = async (event) => {
   event.preventDefault();
   const form = event.target;
   const body = new FormData(form);
-  if (event.submitter?.value === "daftar") {
+  if (mode === "daftar") {
     const created = await fetch("/api/daftar", { method: "POST", body });
     if (!created.ok) return ($("pesan-akun").textContent = await reason(created));
   }
@@ -89,8 +105,21 @@ $("form-akun").onsubmit = async (event) => {
   mine();
 };
 
+let mode = "masuk";
+document.querySelectorAll(".tab button").forEach((tab) => {
+  tab.onclick = () => {
+    mode = tab.dataset.mode;
+    document.querySelectorAll(".tab button").forEach((t) => t.setAttribute("aria-pressed", t === tab));
+    $("kirim-akun").textContent = mode === "daftar" ? "Buat akun" : "Masuk";
+    $("form-akun").sandi.autocomplete = mode === "daftar" ? "new-password" : "current-password";
+    $("bantuan").hidden = mode !== "daftar";
+    $("pesan-akun").textContent = "";
+  };
+});
+
 $("keluar").onclick = async () => {
   await fetch("/api/keluar", { method: "POST" });
+  shown = "";
   $("status").replaceChildren();
   $("pengaduan").hidden = true;
   mine();

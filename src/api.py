@@ -175,14 +175,13 @@ def citizen_report(
     request: Request,
     foto: Annotated[UploadFile, File()],
     ruas: Annotated[str, Form(min_length=1, max_length=100)],
+    user: Annotated[dict, Depends(account)],
     catatan: Annotated[str, Form(max_length=300)] = "",
-    jalantau_sesi: Annotated[str | None, Cookie()] = None,
 ) -> dict:
-    """A report from the public, with or without an account. Returns the ticket code."""
+    """A report from a signed-in citizen. Returns the ticket code."""
     limit(request, "lapor", 10, 600)
     created = create_report(foto, ruas, catatan, DEFAULT_THRESHOLD)
-    user = akun.user_of(jalantau_sesi)
-    return {"kode": rekap.open_ticket(created["id"], user["id"] if user else None)}
+    return {"kode": rekap.open_ticket(created["id"], user["id"])}
 
 
 @router.get("/laporan-saya")
@@ -201,9 +200,9 @@ def _message(report_id: int | None, sender: str, text: str) -> dict:
     return {"terkirim": True}
 
 
-@router.post("/tiket/{kode}/pesan", status_code=201)
+@router.post("/tiket/{kode}/pesan", status_code=201, dependencies=[Depends(account)])
 def complain(request: Request, kode: str, isi: Message) -> dict:
-    """A complaint or question on a report, by whoever holds its ticket code."""
+    """A complaint or question on a report, by a signed-in user who holds its code."""
     limit(request, "pesan", 10, 600)
     return _message(rekap.report_of(kode), "warga", isi)
 
