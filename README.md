@@ -229,6 +229,14 @@ tidak ada. Keduanya pasangan pilihan, jadi bukan gambaran akurasi rata-rata.
 Foto untuk tombol contoh ada di folder `examples/`. Foto contoh harus di bawah 500 KB dan
 lisensinya mengizinkan dipakai ulang.
 
+## Rekap Dinas PU
+
+Halaman http://127.0.0.1:7860/dinas menyimpan foto survei per ruas jalan ke database SQLite
+(`outputs/rekap/`, tidak di-commit), merekap temuan, mengurutkan ruas yang diperiksa lebih dulu,
+mengunduh CSV, dan menampilkan hasil tiga eksperimen. Skor prioritas adalah aturan bantu
+(`src/rekap.py`), belum divalidasi oleh dinas. REST API-nya (`/api/...`) bisa diuji dengan Postman
+memakai [koleksi ini](docs/postman/JalanTau.postman_collection.json).
+
 ## Tes dan linting
 
 ```bash

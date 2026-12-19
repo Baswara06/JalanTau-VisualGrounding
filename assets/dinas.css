@@ -1,0 +1,30 @@
+/* Agency register page. Colours and font follow docs/jalantau_brand_sheet.html. */
+*{box-sizing:border-box}
+body{margin:0;font:400 1rem/1.6 "Plus Jakarta Sans",system-ui,sans-serif;color:#1c2b4a;background:#fbfaf7}
+header{display:flex;gap:1.5rem;align-items:center;padding:1rem 1.5rem;background:#0f1a30;color:#fff}
+header a{color:#fff;text-decoration:none;font-weight:600}
+header span{margin-right:auto;color:#f4b400}
+main{width:min(70rem,100% - 2rem);margin:0 auto 3rem}
+section{margin-top:2rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+.angka{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem}
+.angka div,form,.foto,.tabel{background:#fff;border:1px solid #e4e7ec;border-radius:.75rem}
+.angka div{padding:1rem}
+.angka b{display:block;font-size:1.5rem}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.75rem;padding:1rem}
+label{display:grid;gap:.25rem;font-weight:600;font-size:.875rem}
+input{font:inherit;padding:.5rem;border:1px solid #d0d5dd;border-radius:.5rem;min-width:0}
+button,.tombol{font:inherit;font-weight:600;padding:.625rem 1.25rem;border:0;border-radius:999px;background:#f4b400;color:#0f1a30;cursor:pointer;text-decoration:none;align-self:end}
+button:disabled{opacity:.6;cursor:wait}
+.tabel{overflow-x:auto;margin-bottom:.75rem}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid #e4e7ec;white-space:nowrap}
+.catatan{font-size:.8125rem;color:#4a5670}
+.kartu{display:grid;grid-template-columns:repeat(auto-fill,minmax(18rem,1fr));gap:1rem}
+.foto{overflow:hidden}
+.foto .gambar{position:relative;line-height:0}
+.foto img{width:100%}
+.foto .kotak{position:absolute;border:2px solid #f4b400}
+.foto .isi{padding:.75rem;font-size:.875rem}
+.Tinggi{color:#b42318;font-weight:600}
+.Sedang{color:#93640a;font-weight:600}
