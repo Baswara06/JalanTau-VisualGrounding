@@ -237,6 +237,10 @@ mengunduh CSV, dan menampilkan hasil tiga eksperimen. Skor prioritas adalah atur
 (`src/rekap.py`), belum divalidasi oleh dinas. REST API-nya (`/api/...`) bisa diuji dengan Postman
 memakai [koleksi ini](docs/postman/JalanTau.postman_collection.json).
 
+Warga melapor di http://127.0.0.1:7860/lapor, mendapat kode tiket, dan mengecek statusnya di halaman
+yang sama. Petugas mengubah status dari `/dinas`. **Belum ada login**, jadi hanya untuk demo lokal:
+jangan dibuka ke internet.
+
 ## Tes dan linting
 
 ```bash

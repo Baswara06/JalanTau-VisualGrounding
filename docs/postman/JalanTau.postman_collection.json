@@ -78,6 +78,57 @@
         "method": "DELETE",
         "url": "{{base}}/api/laporan/1"
       }
+    },
+    {
+      "name": "Warga: kirim laporan",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/lapor",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "foto",
+              "type": "file",
+              "src": ""
+            },
+            {
+              "key": "ruas",
+              "value": "Jalan contoh",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Warga: cek tiket",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/tiket/JT-XXXXXXXX"
+      }
+    },
+    {
+      "name": "Dinas: ubah status",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/laporan/1/status",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "status",
+              "value": "Diverifikasi",
+              "type": "text"
+            },
+            {
+              "key": "keterangan",
+              "value": "",
+              "type": "text"
+            }
+          ]
+        }
+      }
     }
   ]
 }

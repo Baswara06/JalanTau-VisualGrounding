@@ -70,3 +70,24 @@ def test_three_experiments_come_from_results():
     result = eksperimen.load()
     assert len(result) == 3
     assert result[2]["baris"][0]["metrik"]["Acc@0.5"].startswith("36.9")
+
+
+def test_citizen_ticket_follows_status(client, tmp_path):
+    path = tmp_path / "road.jpg"
+    Image.new("RGB", (320, 240), "gray").save(path)
+    with path.open("rb") as photo:
+        sent = client.post("/api/lapor", files={"foto": photo}, data={"ruas": "Jalan B"})
+    code = sent.json()["kode"]
+    assert sent.status_code == 201 and code.startswith("JT-") and len(code) == 11
+
+    report_id = client.get("/api/laporan").json()[0]["id"]
+    data = {"status": "Dijadwalkan", "keterangan": "Minggu depan"}
+    assert client.post(f"/api/laporan/{report_id}/status", data=data).status_code == 200
+    ticket = client.get(f"/api/tiket/{code.lower()}").json()
+    assert ticket["status"] == "Dijadwalkan"
+    assert [h["status"] for h in ticket["riwayat"]] == ["Diterima", "Dijadwalkan"]
+    assert "temuan" not in ticket and "foto" not in ticket
+
+    bad = client.post(f"/api/laporan/{report_id}/status", data={"status": "Apa saja"})
+    assert bad.status_code == 422
+    assert client.get("/api/tiket/JT-TIDAKADA").status_code == 404
