@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JalanTau — Rekap Dinas PU</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="/static/dinas.css">
+<script src="/static/dinas.js" defer></script>
+</head>
+<body>
+<header><a href="/">JalanTau</a><span>Rekap Dinas PU</span><a href="/app/">Cari dengan kalimat</a></header>
+<main>
+<section class="angka" id="angka" aria-live="polite"></section>
+
+<section>
+  <h2>Tambah foto survei</h2>
+  <form id="form">
+    <label>Ruas jalan<input name="ruas" required maxlength="100" placeholder="contoh: Jl. Raya Bojongsoang km 2"></label>
+    <label>Catatan<input name="catatan" maxlength="300"></label>
+    <label>Ambang skor<input name="ambang" type="number" min="0" max="1" step="0.01" value="0.20"></label>
+    <label>Foto (boleh lebih dari satu)<input name="foto" type="file" accept="image/*" multiple required></label>
+    <button>Deteksi dan simpan</button>
+  </form>
+  <p id="status" role="status"></p>
+</section>
+
+<section>
+  <h2>Rekomendasi: ruas yang diperiksa lebih dulu</h2>
+  <p class="catatan">Skor 0–100 = 40% jenis kerusakan + 35% luas kotak di foto + 25% keyakinan model. Tinggi ≥ 70, Sedang ≥ 45. Ini aturan bantu untuk menyusun antrean periksa, bukan penilaian tingkat kerusakan resmi. Keputusan tetap pada petugas.</p>
+  <div class="tabel"><table id="ruas"></table></div>
+  <p><a class="tombol" href="/api/rekap.csv">Unduh rekap (CSV)</a></p>
+</section>
+
+<section>
+  <h2>Daftar foto</h2>
+  <div id="daftar" class="kartu"></div>
+</section>
+
+<section>
+  <h2>Tiga eksperimen (split test, 223 kalimat)</h2>
+  <div id="eksperimen"></div>
+  <p class="catatan">FPS = 1000 / latensi per kalimat. Latensi tiap model diukur di perangkat yang berbeda, jadi jangan dibandingkan langsung.</p>
+</section>
+</main>
+</body>
+</html>

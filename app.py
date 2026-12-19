@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import UnidentifiedImageError
 
+from src.api import router as api_router
 from src.backend import (
     BACKEND,
     DEFAULT_SCORE_THRESHOLD,
@@ -359,6 +360,12 @@ def build_server() -> FastAPI:
     """Landing page at /, brand assets at /static, and the Gradio workspace at /app."""
     server = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     server.mount("/static", StaticFiles(directory=ASSETS_DIR), name="static")
+
+    server.include_router(api_router)
+
+    @server.get("/dinas", include_in_schema=False)
+    def agency() -> FileResponse:
+        return FileResponse(ASSETS_DIR / "dinas.html", headers={"Cache-Control": "no-cache"})
 
     @server.get("/", include_in_schema=False)
     def landing() -> FileResponse:

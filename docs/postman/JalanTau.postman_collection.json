@@ -1,0 +1,83 @@
+{
+  "info": {
+    "name": "JalanTau",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:7860"
+    }
+  ],
+  "item": [
+    {
+      "name": "Tambah laporan",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/laporan",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "foto",
+              "type": "file",
+              "src": ""
+            },
+            {
+              "key": "ruas",
+              "value": "Jalan contoh",
+              "type": "text"
+            },
+            {
+              "key": "ambang",
+              "value": "0.20",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Daftar laporan",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/laporan"
+      }
+    },
+    {
+      "name": "Rekap dan rekomendasi",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/rekap"
+      }
+    },
+    {
+      "name": "Unduh CSV",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/rekap.csv"
+      }
+    },
+    {
+      "name": "Foto laporan 1",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/foto/1"
+      }
+    },
+    {
+      "name": "Tiga eksperimen",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/eksperimen"
+      }
+    },
+    {
+      "name": "Hapus laporan 1",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/laporan/1"
+      }
+    }
+  ]
+}
