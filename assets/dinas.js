@@ -65,7 +65,7 @@ function card(report) {
   });
   picture.append(image);
   const info = el("div", undefined, "isi");
-  info.append(el("strong", report.ruas), el("div", `${report.tingkat} · skor ${report.prioritas}`, report.tingkat));
+  info.append(el("strong", report.ruas), el("div", `${report.tingkat} · skor ${report.prioritas}`, `lencana ${report.tingkat}`));
   info.append(el("div", report.temuan.map((f) => `${f.nama} (${f.skor.toFixed(2)})`).join(", ") || "Tidak ada temuan"));
   if (report.catatan) info.append(el("div", report.catatan, "catatan"));
   if (report.kode) info.append(el("div", `Tiket ${report.kode}`, "catatan"));
@@ -99,7 +99,7 @@ function card(report) {
     refresh();
   };
   info.append(select);
-  const remove = el("button", "Hapus");
+  const remove = el("button", "Hapus", "bahaya");
   remove.onclick = async () => {
     if (!confirm("Hapus laporan ini?")) return;
     await fetch(`/api/laporan/${report.id}`, { method: "DELETE" });

@@ -237,13 +237,10 @@ mengunduh CSV, dan menampilkan hasil tiga eksperimen. Skor prioritas adalah atur
 (`src/rekap.py`), belum divalidasi oleh dinas. REST API-nya (`/api/...`) bisa diuji dengan Postman
 memakai [koleksi ini](docs/postman/JalanTau.postman_collection.json).
 
-Warga melapor di http://127.0.0.1:7860/lapor, mendapat kode tiket, dan mengecek statusnya di halaman
-yang sama. Petugas mengubah status dari `/dinas`.
-
-Akun warga bersifat opsional: warga bisa mendaftar di `/lapor` untuk melihat semua laporannya dalam
-satu daftar. Di setiap tiket, warga bisa mengirim pengaduan atau pertanyaan dan petugas membalasnya
-dari `/dinas`. Siapa pun yang memegang kode tiket bisa membaca status dan percakapannya, jadi jangan
-menulis data pribadi. Belum ada pemulihan kata sandi.
+Warga mendaftar atau masuk di http://127.0.0.1:7860/lapor, lalu mengirim laporan dan mendapat kode
+tiket. Semua laporannya tampil di "Laporan saya", dan di tiap tiket warga bisa mengirim pengaduan
+yang dibalas petugas dari `/dinas`. Status bisa dilacak siapa saja yang memegang kode tiket, jadi
+jangan menulis data pribadi. Belum ada pemulihan kata sandi.
 
 ### Akun petugas
 

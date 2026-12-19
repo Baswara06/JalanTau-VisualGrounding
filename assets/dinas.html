@@ -11,9 +11,9 @@
 <script src="/static/dinas.js" defer></script>
 </head>
 <body>
-<header><a href="/">JalanTau</a><span>Rekap Dinas PU</span><a href="/app/">Cari dengan kalimat</a><button id="keluar" hidden>Keluar</button></header>
+<header><a href="/"><img src="/static/logo-dark.svg" alt="JalanTau"></a><span>Rekap Dinas PU</span><a href="/lapor">Halaman warga</a><a href="/app/">Cari dengan kalimat</a><button id="keluar" hidden>Keluar</button></header>
 <main class="sempit" id="masuk" hidden>
-<section>
+<section class="panel">
   <h2>Masuk petugas Dinas PU</h2>
   <form id="form-masuk">
     <label>Nama pengguna<input name="nama" required autocomplete="username"></label>
@@ -21,7 +21,7 @@
     <button>Masuk</button>
   </form>
   <p id="pesan-masuk" role="alert"></p>
-  <p class="catatan">Akun dibuat oleh admin. Warga melapor di <a href="/lapor">halaman warga</a>.</p>
+  <p class="catatan">Akun dibuat oleh admin. Warga memakai <a href="/lapor">halaman warga</a>.</p>
 </section>
 </main>
 <main id="isi" hidden>

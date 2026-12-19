@@ -142,6 +142,11 @@ def test_citizen_account_lists_own_reports_and_cannot_open_staff_data(client, tm
 
     client.post("/api/keluar")
     assert client.get("/api/laporan-saya").status_code == 401
+    assert client.get(f"/api/tiket/{code}").status_code == 200
+    assert client.post(f"/api/tiket/{code}/pesan", data={"isi": "x"}).status_code == 401
+    with path.open("rb") as photo:
+        anonymous = client.post("/api/lapor", files={"foto": photo}, data={"ruas": "C"})
+    assert anonymous.status_code == 401
 
 
 def test_complaint_and_reply_show_on_the_ticket(client, tmp_path):
