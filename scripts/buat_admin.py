@@ -6,7 +6,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src import akun  # noqa: E402
+from src import akun, db  # noqa: E402
+
+db.load_env(db.ROOT / ".env")
 
 name = input("Nama pengguna admin: ")
 password = getpass.getpass(f"Kata sandi (minimal {akun.MIN_PASSWORD} karakter): ")

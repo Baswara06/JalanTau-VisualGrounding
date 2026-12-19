@@ -251,9 +251,15 @@ tidak terukur dan jarak kamera memengaruhi hasilnya.
 
 ### Akun
 
+Aplikasi tidak punya akun bawaan. Salin template, lalu isi nama dan kata sandi admin di `.env`:
+
 ```bash
-python scripts/buat_admin.py   # sekali, membuat admin pertama
+cp env.template .env      # Windows: copy env.template .env
+python app.py             # akun admin dibuat otomatis kalau belum ada
 ```
+
+File `.env` tidak ikut ke git. Tanpa `.env`, admin bisa dibuat dengan `python scripts/buat_admin.py`.
+Mengubah kata sandi di `.env` tidak mengubah akun yang sudah ada; gantilah dari dashboard.
 
 Peran `petugas` mengelola proyek dan foto. Hanya `admin` yang mengelola akun, memberi tugas,
 menghapus data, melihat jejak aktivitas, dan mengganti kata sandi yang lupa.
