@@ -325,7 +325,7 @@ anotasi ada di `data/annotations/` dan skrip evaluasi lengkap di `dataset_eval/`
 |---|---|---|
 | Raihan Wendra Baswara | Aplikasi web, utilitas bersama, README, deployment | `app.py`, `ui.py`, `assets/`, `src/utils.py` |
 | Achmad Raffa Adhyaksa | Dataset, anotasi ground truth, skrip evaluasi dan metrik | `data/`, `src/evaluate.py` |
-| Muhammad Lutfi Fitriansyah | Pemilihan model, inferensi, prompt, perbandingan model | `src/predict.py`, `src/prompts.py` |
+| Muhammad Lutfi Fitriansyah (103012400237) | Pemilihan model, inferensi, prompt, perbandingan model | `src/predict.py`, `src/prompts.py` |
 
 Asisten dosen: Rifqi Azhad. Arahan kerja dan target per kriteria rubrik ada di
 [PANDUAN.md](PANDUAN.md); aturan kolaborasi ada di [CONTRIBUTING.md](CONTRIBUTING.md).

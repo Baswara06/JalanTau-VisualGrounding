@@ -1,5 +1,7 @@
 # Pernyataan kontribusi individu: Muhammad Lutfi Fitriansyah
 
+**NIM:** 103012400237
+
 Saya bertanggung jawab atas bagian model. Kontribusi saya:
 
 - memilih Grounding DINO dan menyambungkannya ke antarmuka `predict()`;
