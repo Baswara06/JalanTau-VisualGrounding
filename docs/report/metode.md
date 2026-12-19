@@ -1,6 +1,6 @@
-# Draf Bagian Metode (Lutfi)
+# Bagian Metode (Lutfi)
 
-> Draf untuk digabung ke laporan. Angka akhir berasal dari `evaluate.py` Raffa
+> Angka akhir berasal dari `evaluate.py` Raffa
 > (`docs/report/dataset-dan-evaluasi.md`).
 
 ## 3.1 Pemilihan model
