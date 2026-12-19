@@ -69,6 +69,21 @@ function card(report) {
   info.append(el("div", report.temuan.map((f) => `${f.nama} (${f.skor.toFixed(2)})`).join(", ") || "Tidak ada temuan"));
   if (report.catatan) info.append(el("div", report.catatan, "catatan"));
   if (report.kode) info.append(el("div", `Tiket ${report.kode}`, "catatan"));
+  report.pesan.forEach((m) => {
+    info.append(el("div", `${m.dari === "dinas" ? "Dinas PU" : "Pelapor"}: ${m.isi}`, `pesan ${m.dari}`));
+  });
+  if (report.kode) {
+    const answer = el("button", "Balas pelapor", "kedua");
+    answer.onclick = async () => {
+      const text = prompt("Balasan untuk pelapor:", "");
+      if (!text?.trim()) return;
+      const body = new FormData();
+      body.append("isi", text);
+      await fetch(`/api/laporan/${report.id}/pesan`, { method: "POST", body });
+      refresh();
+    };
+    info.append(answer);
+  }
   const select = el("select");
   select.setAttribute("aria-label", "Status penanganan");
   ["Diterima", "Diverifikasi", "Dijadwalkan", "Dikerjakan", "Selesai", "Ditolak"].forEach((s) => {
@@ -151,6 +166,11 @@ async function start() {
   const response = await fetch("/api/saya");
   if (!response.ok) return showLogin();
   me = await response.json();
+  if (me.peran === "warga") {
+    showLogin();
+    $("pesan-masuk").textContent = "Akun warga tidak bisa membuka halaman petugas.";
+    return;
+  }
   $("masuk").hidden = true;
   $("isi").hidden = false;
   $("keluar").hidden = false;

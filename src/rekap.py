@@ -60,6 +60,17 @@ CREATE TABLE IF NOT EXISTS riwayat (
     keterangan TEXT NOT NULL,
     waktu TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS pemilik (
+    laporan_id INTEGER PRIMARY KEY REFERENCES laporan(id) ON DELETE CASCADE,
+    pengguna_id INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pesan (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    laporan_id INTEGER NOT NULL REFERENCES laporan(id) ON DELETE CASCADE,
+    dari TEXT NOT NULL,
+    isi TEXT NOT NULL,
+    waktu TEXT NOT NULL
+);
 """
 
 
@@ -119,8 +130,8 @@ def _now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
-def open_ticket(report_id: int) -> str:
-    """Give a citizen report a random ticket code and its first status."""
+def open_ticket(report_id: int, owner_id: int | None = None) -> str:
+    """Give a citizen report a random ticket code, its first status, and optionally an owner."""
     code = "JT-" + "".join(secrets.choice(TICKET_ALPHABET) for _ in range(8))
     with closing(connect()) as db, db:
         db.execute("INSERT INTO tiket (laporan_id, kode) VALUES (?, ?)", (report_id, code))
@@ -128,6 +139,11 @@ def open_ticket(report_id: int) -> str:
             "INSERT INTO riwayat (laporan_id, status, keterangan, waktu) VALUES (?, ?, ?, ?)",
             (report_id, STATUSES[0], "Laporan masuk.", _now()),
         )
+        if owner_id is not None:
+            db.execute(
+                "INSERT INTO pemilik (laporan_id, pengguna_id) VALUES (?, ?)",
+                (report_id, owner_id),
+            )
     return code
 
 
@@ -142,6 +158,44 @@ def set_status(report_id: int, status: str, note: str) -> bool:
             (report_id, status, note, _now()),
         )
     return True
+
+
+def add_message(report_id: int, sender: str, text: str) -> bool:
+    """A complaint or question from the reporter ("warga") or a reply from the agency ("dinas")."""
+    with closing(connect()) as db, db:
+        if db.execute("SELECT 1 FROM laporan WHERE id = ?", (report_id,)).fetchone() is None:
+            return False
+        db.execute(
+            "INSERT INTO pesan (laporan_id, dari, isi, waktu) VALUES (?, ?, ?, ?)",
+            (report_id, sender, text, _now()),
+        )
+    return True
+
+
+def report_of(code: str) -> int | None:
+    with closing(connect()) as db:
+        row = db.execute(
+            "SELECT laporan_id FROM tiket WHERE kode = ?", (code.strip().upper(),)
+        ).fetchone()
+    return row["laporan_id"] if row else None
+
+
+def _messages(db: sqlite3.Connection, report_id: int) -> list[dict]:
+    rows = db.execute(
+        "SELECT dari, isi, waktu FROM pesan WHERE laporan_id = ? ORDER BY id", (report_id,)
+    )
+    return [dict(row) for row in rows]
+
+
+def tickets_of(owner_id: int) -> list[dict]:
+    """The reports filed by one citizen account, newest first."""
+    with closing(connect()) as db:
+        codes = db.execute(
+            "SELECT t.kode FROM pemilik p JOIN tiket t ON t.laporan_id = p.laporan_id "
+            "WHERE p.pengguna_id = ? ORDER BY p.laporan_id DESC",
+            (owner_id,),
+        ).fetchall()
+    return [ticket_status(row["kode"]) for row in codes]
 
 
 def ticket_status(code: str) -> dict | None:
@@ -161,12 +215,14 @@ def ticket_status(code: str) -> dict | None:
                 (row["id"],),
             )
         ]
+        messages = _messages(db, row["id"])
     return {
         "kode": row["kode"],
         "ruas": row["ruas"],
         "dibuat": row["dibuat"],
         "status": history[-1]["status"],
         "riwayat": history,
+        "pesan": messages,
     }
 
 
@@ -184,6 +240,7 @@ def list_reports() -> list[dict]:
             ).fetchone()
             report["kode"] = ticket["kode"] if ticket else None
             report["status"] = latest["status"] if latest else STATUSES[0]
+            report["pesan"] = _messages(db, report["id"])
             report["temuan"] = [
                 dict(row) | {"nama": CLASSES[row["jenis"]][1]}
                 for row in db.execute(

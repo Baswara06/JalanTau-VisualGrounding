@@ -240,6 +240,11 @@ memakai [koleksi ini](docs/postman/JalanTau.postman_collection.json).
 Warga melapor di http://127.0.0.1:7860/lapor, mendapat kode tiket, dan mengecek statusnya di halaman
 yang sama. Petugas mengubah status dari `/dinas`.
 
+Akun warga bersifat opsional: warga bisa mendaftar di `/lapor` untuk melihat semua laporannya dalam
+satu daftar. Di setiap tiket, warga bisa mengirim pengaduan atau pertanyaan dan petugas membalasnya
+dari `/dinas`. Siapa pun yang memegang kode tiket bisa membaca status dan percakapannya, jadi jangan
+menulis data pribadi. Belum ada pemulihan kata sandi.
+
 ### Akun petugas
 
 ```bash
@@ -247,7 +252,8 @@ python scripts/buat_admin.py   # sekali, membuat admin pertama
 ```
 
 Admin menambah dan menonaktifkan akun dari halaman `/dinas`. Peran `petugas` melihat, menambah, dan
-mengubah status laporan; hanya `admin` yang menghapus laporan dan mengelola akun.
+mengubah status laporan; hanya `admin` yang menghapus laporan dan mengelola akun. Peran `warga`
+(dibuat lewat pendaftaran) tidak bisa membuka data petugas.
 
 Agar bisa dibuka anggota lain di Wi-Fi yang sama, jalankan `GRADIO_SERVER_NAME=0.0.0.0 python app.py`
 lalu buka `http://<IP-laptop>:7860/dinas`. Koneksinya HTTP tanpa enkripsi, jadi pakai hanya di

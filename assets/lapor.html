@@ -10,8 +10,23 @@
 <script src="/static/lapor.js" defer></script>
 </head>
 <body>
-<header><a href="/">JalanTau</a><span>Lapor jalan rusak</span></header>
+<header><a href="/">JalanTau</a><span>Lapor jalan rusak</span><button id="keluar" hidden>Keluar</button></header>
 <main class="sempit">
+<section id="akun">
+  <h2>Akun warga (opsional)</h2>
+  <form id="form-akun">
+    <label>Nama pengguna<input name="nama" required maxlength="40" autocomplete="username"></label>
+    <label>Kata sandi (min. 10)<input name="sandi" type="password" required minlength="10" autocomplete="current-password"></label>
+    <button name="aksi" value="masuk">Masuk</button>
+    <button name="aksi" value="daftar" class="kedua">Daftar akun baru</button>
+  </form>
+  <p id="pesan-akun" role="status"></p>
+  <p class="catatan">Tanpa akun pun bisa melapor. Dengan akun, semua laporanmu terkumpul di satu daftar. Kata sandi yang lupa belum bisa dipulihkan.</p>
+</section>
+<section id="milik" hidden>
+  <h2>Laporan saya</h2>
+  <div id="daftar"></div>
+</section>
 <section>
   <h2>Kirim laporan</h2>
   <form id="lapor">
@@ -30,6 +45,11 @@
     <button>Cek status</button>
   </form>
   <div id="status" aria-live="polite"></div>
+  <form id="pengaduan" hidden>
+    <label>Pengaduan atau pertanyaan untuk laporan ini<textarea name="isi" required maxlength="500" rows="3"></textarea></label>
+    <button>Kirim pengaduan</button>
+  </form>
+  <p id="pesan-pengaduan" role="status"></p>
 </section>
 </main>
 </body>
