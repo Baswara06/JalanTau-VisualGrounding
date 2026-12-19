@@ -11,6 +11,64 @@
   ],
   "item": [
     {
+      "name": "Warga: daftar akun",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/daftar",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "nama",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "sandi",
+              "value": "",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Masuk (simpan cookie sesi)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/masuk",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "nama",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "sandi",
+              "value": "",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Siapa saya",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/saya"
+      }
+    },
+    {
+      "name": "Keluar",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/keluar"
+      }
+    },
+    {
       "name": "Tambah laporan",
       "request": {
         "method": "POST",
@@ -124,6 +182,98 @@
             {
               "key": "keterangan",
               "value": "",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Warga: laporan saya",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/laporan-saya"
+      }
+    },
+    {
+      "name": "Warga: kirim pengaduan",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/tiket/JT-XXXXXXXX/pesan",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "isi",
+              "value": "Kapan diperbaiki?",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Dinas: balas pelapor",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/laporan/1/pesan",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "isi",
+              "value": "Sudah dijadwalkan.",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin: daftar akun",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/pengguna"
+      }
+    },
+    {
+      "name": "Admin: tambah akun",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/pengguna",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "nama",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "sandi",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "peran",
+              "value": "petugas",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin: nonaktifkan akun 2",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/pengguna/2/aktif",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "aktif",
+              "value": "false",
               "type": "text"
             }
           ]

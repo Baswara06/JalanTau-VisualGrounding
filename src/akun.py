@@ -1,4 +1,4 @@
-"""Agency accounts and sessions. Passwords are stored as scrypt hashes, sessions as token hashes."""
+"""Agency and citizen accounts, with sessions. Passwords and session tokens are stored hashed."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from contextlib import closing
 
 from src import rekap
 
-ROLES = ("admin", "petugas")
+ROLES = ("admin", "petugas", "warga")
 MIN_PASSWORD = 10
 SESSION_SECONDS = 8 * 3600
 

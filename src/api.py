@@ -34,10 +34,17 @@ def limit(request: Request, action: str, maximum: int, seconds: int) -> None:
     _attempts[key] = [*recent, now]
 
 
-def staff(jalantau_sesi: Annotated[str | None, Cookie()] = None) -> dict:
+def account(jalantau_sesi: Annotated[str | None, Cookie()] = None) -> dict:
+    """Any signed-in user, citizen or agency."""
     user = akun.user_of(jalantau_sesi)
     if user is None:
         raise HTTPException(401, "Silakan masuk terlebih dahulu.")
+    return user
+
+
+def staff(user: Annotated[dict, Depends(account)]) -> dict:
+    if user["peran"] not in ("admin", "petugas"):
+        raise HTTPException(403, "Hanya petugas Dinas PU yang boleh melakukan ini.")
     return user
 
 
@@ -76,8 +83,23 @@ def sign_out(response: Response, jalantau_sesi: Annotated[str | None, Cookie()] 
 
 
 @router.get("/saya")
-def me(user: Annotated[dict, Depends(staff)]) -> dict:
+def me(user: Annotated[dict, Depends(account)]) -> dict:
     return user
+
+
+@router.post("/daftar", status_code=201)
+def register(
+    request: Request,
+    nama: Annotated[str, Form(max_length=40)],
+    sandi: Annotated[str, Form(max_length=200)],
+) -> dict:
+    """Self-registration for the public. The role is always "warga"."""
+    limit(request, "daftar", 5, 600)
+    try:
+        akun.create_user(nama, sandi, "warga")
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    return {"nama": nama.strip().lower()}
 
 
 @router.get("/pengguna", dependencies=ADMIN)
@@ -154,11 +176,41 @@ def citizen_report(
     foto: Annotated[UploadFile, File()],
     ruas: Annotated[str, Form(min_length=1, max_length=100)],
     catatan: Annotated[str, Form(max_length=300)] = "",
+    jalantau_sesi: Annotated[str | None, Cookie()] = None,
 ) -> dict:
-    """A report from the public. Returns only the ticket code used to check its status."""
+    """A report from the public, with or without an account. Returns the ticket code."""
     limit(request, "lapor", 10, 600)
     created = create_report(foto, ruas, catatan, DEFAULT_THRESHOLD)
-    return {"kode": rekap.open_ticket(created["id"])}
+    user = akun.user_of(jalantau_sesi)
+    return {"kode": rekap.open_ticket(created["id"], user["id"] if user else None)}
+
+
+@router.get("/laporan-saya")
+def my_reports(user: Annotated[dict, Depends(account)]) -> list[dict]:
+    return rekap.tickets_of(user["id"])
+
+
+Message = Annotated[str, Form(min_length=1, max_length=500)]
+
+
+def _message(report_id: int | None, sender: str, text: str) -> dict:
+    if not text.strip():
+        raise HTTPException(422, "Pesan tidak boleh kosong.")
+    if report_id is None or not rekap.add_message(report_id, sender, text.strip()):
+        raise HTTPException(404, "Laporan tidak ditemukan.")
+    return {"terkirim": True}
+
+
+@router.post("/tiket/{kode}/pesan", status_code=201)
+def complain(request: Request, kode: str, isi: Message) -> dict:
+    """A complaint or question on a report, by whoever holds its ticket code."""
+    limit(request, "pesan", 10, 600)
+    return _message(rekap.report_of(kode), "warga", isi)
+
+
+@router.post("/laporan/{report_id}/pesan", status_code=201, dependencies=STAFF)
+def reply(report_id: int, isi: Message) -> dict:
+    return _message(report_id, "dinas", isi)
 
 
 @router.get("/tiket/{kode}")

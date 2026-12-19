@@ -32,5 +32,10 @@ th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid #e4e7ec;white
 .sempit{width:min(32rem,100% - 2rem)}
 .sempit form{grid-template-columns:1fr}
 .kode{font-size:1.75rem;font-weight:600;letter-spacing:.05em}
+textarea{width:100%;resize:vertical}
+.kedua{background:#fff;border:1px solid #d0d5dd}
+.baris{display:block;width:100%;margin-bottom:.5rem;text-align:left;background:#fff;border:1px solid #e4e7ec;border-radius:.75rem}
+.pesan{margin:.25rem 0;padding:.375rem .625rem;border-radius:.5rem;background:#f2f4f7;font-size:.875rem;overflow-wrap:anywhere}
+.pesan.dinas{background:#fdf0c8}
 [hidden]{display:none!important}
 header button{align-self:center;padding:.375rem 1rem}

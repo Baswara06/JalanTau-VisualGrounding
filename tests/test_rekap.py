@@ -123,3 +123,39 @@ def test_disabled_account_and_repeated_guesses_are_refused(client):
     assert client.post("/api/masuk", data=wrong).status_code == 401
     codes = [client.post("/api/masuk", data=wrong).status_code for _ in range(10)]
     assert codes[-1] == 429
+
+
+def test_citizen_account_lists_own_reports_and_cannot_open_staff_data(client, tmp_path):
+    client.post("/api/keluar")
+    new = {"nama": "warga1", "sandi": "sandi-warga-01", "peran": "admin"}
+    assert client.post("/api/daftar", data=new).status_code == 201
+    client.post("/api/masuk", data=new)
+    assert client.get("/api/saya").json()["peran"] == "warga"
+    for url in ["/api/laporan", "/api/rekap", "/api/pengguna", "/api/foto/1"]:
+        assert client.get(url).status_code == 403, url
+
+    path = tmp_path / "road.jpg"
+    Image.new("RGB", (320, 240), "gray").save(path)
+    with path.open("rb") as photo:
+        code = client.post("/api/lapor", files={"foto": photo}, data={"ruas": "C"}).json()["kode"]
+    assert [r["kode"] for r in client.get("/api/laporan-saya").json()] == [code]
+
+    client.post("/api/keluar")
+    assert client.get("/api/laporan-saya").status_code == 401
+
+
+def test_complaint_and_reply_show_on_the_ticket(client, tmp_path):
+    path = tmp_path / "road.jpg"
+    Image.new("RGB", (320, 240), "gray").save(path)
+    with path.open("rb") as photo:
+        code = client.post("/api/lapor", files={"foto": photo}, data={"ruas": "D"}).json()["kode"]
+    url = f"/api/tiket/{code}/pesan"
+    assert client.post(url, data={"isi": "Kapan diperbaiki?"}).status_code == 201
+    assert client.post(url, data={"isi": "   "}).status_code == 422
+    assert client.post("/api/tiket/JT-TIDAKADA/pesan", data={"isi": "x"}).status_code == 404
+
+    report_id = client.get("/api/laporan").json()[0]["id"]
+    reply = client.post(f"/api/laporan/{report_id}/pesan", data={"isi": "Minggu depan."})
+    assert reply.status_code == 201
+    messages = client.get(f"/api/tiket/{code}").json()["pesan"]
+    assert [m["dari"] for m in messages] == ["warga", "dinas"]
