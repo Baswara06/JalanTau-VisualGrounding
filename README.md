@@ -9,7 +9,7 @@ dipakai di beberapa dokumen internal.
 
 > **Status:** aplikasi berjalan secara lokal. Kalau bobot hasil latih tersedia, model yang dipakai
 > adalah YOLO11m hibrida (Acc@0.5 test 36,9%), selain itu Grounding DINO tiny zero-shot (15,2%).
-> Laporan akhir masih dikerjakan. Akurasinya masih terbatas. Lihat
+> Laporan teknis dikumpulkan terpisah sebagai PDF. Akurasinya masih terbatas. Lihat
 > [Hasil evaluasi](#hasil-evaluasi) dan [Status implementasi](#status-implementasi).
 
 ## Masalah dan tujuan
