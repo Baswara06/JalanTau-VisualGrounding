@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 <link rel="stylesheet" href="/static/landing.css?v=20">
-<link rel="stylesheet" href="/static/halaman.css?v=13">
+<link rel="stylesheet" href="/static/halaman.css?v=20">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
-<script src="/static/umum.js?v=7" defer></script>
-<script src="/static/dashboard.js?v=8" defer></script>
+<script src="/static/umum.js?v=9" defer></script>
+<script src="/static/dashboard.js?v=9" defer></script>
 </head>
 <body>
 <header class="nav">
@@ -90,10 +90,11 @@
   </div>
   <div class="aksi">
     <a class="btn btn--sm" id="ke-review">Lanjutkan review</a>
-    <a class="btn btn--garis btn--sm" id="unduh">Laporan (CSV)</a>
+    <a class="btn btn--garis btn--sm" id="laporan">Laporan</a>
     <details class="lainnya" id="lainnya">
       <summary class="btn btn--garis btn--sm" aria-label="Menu proyek">⋯</summary>
       <div>
+        <a id="unduh" href="#">Unduh CSV</a>
         <button type="button" id="buka-atur">Ubah data proyek</button>
         <button type="button" id="hapus-proyek" class="bahaya">Hapus proyek</button>
       </div>

@@ -282,6 +282,9 @@ def test_sentence_points_at_one_box_on_a_stored_photo(client):
     url = "/api/laporan/1/tunjuk"
     found = client.post(url, data={"kalimat": "lubang"}).json()
     assert found["cocok"] == 1 and found["kotak"]["x2"] == 160.0
+    stored = client.get("/api/laporan").json()["data"][0]["temuan"][0]
+    for key in ("jenis", "nama", "keparahan", "prioritas"):
+        assert found["kotak"][key] == stored[key]
     nothing = client.post(url, data={"kalimat": "lubang paling kiri"}).json()
     assert nothing == {"kotak": None, "cocok": 0}
     assert client.post(url, data={"kalimat": "mobil merah"}).status_code == 422
@@ -289,3 +292,18 @@ def test_sentence_points_at_one_box_on_a_stored_photo(client):
     assert client.post("/api/laporan/9/tunjuk", data={"kalimat": "lubang"}).status_code == 404
     client.post("/api/keluar")
     assert client.post(url, data={"kalimat": "lubang"}).status_code == 401
+
+
+def test_photo_can_be_analysed_again_and_returns_to_review(client):
+    upload(client)
+    client.post("/api/laporan/1/status", data={"status": "Diverifikasi", "keterangan": "cek"})
+    url = "/api/laporan/1/analisis"
+    fresh = client.post(url, data={"ambang": "0.9"}).json()
+    assert fresh["temuan"] == [] and fresh["ambang"] == 0.9
+    assert fresh["status"] == "Belum ditinjau" and fresh["riwayat"][-1]["keterangan"] == "cek"
+    again = client.post(url, data={"ambang": "0.2"}).json()
+    assert again["temuan"] and again["ambang"] == 0.2 and len(again["riwayat"]) == 2
+    assert client.post(url, data={"ambang": "0"}).status_code == 422
+    assert client.post("/api/laporan/9/analisis", data={"ambang": "0.2"}).status_code == 404
+    client.post("/api/keluar")
+    assert client.post(url, data={"ambang": "0.2"}).status_code == 401

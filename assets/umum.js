@@ -76,6 +76,7 @@ async function signedIn() {
   const response = await fetch("/api/saya");
   if (!response.ok) return (location.href = "/masuk");
   me = await response.json();
+  if (!$("menu-akun")) return me; // the review page has no site header
   $("menu-akun").hidden = false;
   $("nama-akun").textContent = me.nama;
   document.querySelectorAll(".avatar").forEach((a) => (a.textContent = me.nama[0].toUpperCase()));

@@ -88,6 +88,8 @@ MIGRATIONS = (
     """,
     # The same photo may be uploaded again, so its fingerprint is no longer unique.
     "DROP INDEX laporan_sidik",
+    # The detector threshold of the last analysis; NULL for photos stored before this.
+    "ALTER TABLE laporan ADD COLUMN ambang REAL",
 )
 
 

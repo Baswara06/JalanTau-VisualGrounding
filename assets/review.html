@@ -7,99 +7,124 @@
 <link rel="icon" href="/static/favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="/static/landing.css?v=20">
-<link rel="stylesheet" href="/static/halaman.css?v=15">
-<script src="/static/umum.js?v=7" defer></script>
-<script src="/static/review.js?v=6" defer></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+<link rel="stylesheet" href="/static/review.css?v=4">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
+<script src="/static/umum.js?v=9" defer></script>
+<script src="/static/review.js?v=8" defer></script>
 </head>
 <body>
-<header class="nav">
-  <div class="wrap nav__in">
-    <a href="/" class="nav__logo"><img src="/static/logo-dark.svg" alt="JalanTau, ke beranda"></a>
-    <nav class="tab-nav" aria-label="Navigasi utama">
-      <a href="/dashboard">Proyek</a>
-      <a href="/app/">Uji cepat</a>
-    </nav>
-    <a class="btn btn--sm baru" href="/proyek-baru">Proyek baru</a>
-    <details class="akun-menu" id="menu-akun" hidden>
-      <summary aria-label="Menu akun"><span class="avatar" aria-hidden="true"></span></summary>
-      <div class="akun-menu__isi">
-        <div class="akun-menu__siapa">
-          <span class="avatar" aria-hidden="true"></span>
-          <strong id="nama-akun"></strong>
-        </div>
-        <a href="/akun">Akun</a>
-        <a href="/info">Info aplikasi</a>
-        <button type="button" id="keluar">Keluar</button>
-      </div>
-    </details>
-  </div>
-</header>
-
 <main id="review" hidden>
-  <div class="rv-atas">
-    <a id="balik" class="balik">← <span id="nama"></span></a>
+  <header class="atas">
+    <a id="balik" class="balik" title="Kembali ke proyek">← <strong id="nama"></strong></a>
     <span id="posisi"></span>
     <progress id="maju" aria-label="Foto yang sudah direview"></progress>
-    <span id="sudah" class="ket"></span>
-    <a id="selesai" class="btn btn--sm" hidden>Semua sudah direview, buka laporan</a>
-  </div>
-  <div class="rv">
-    <aside class="rv-kiri">
-      <label class="saklar"><input type="checkbox" id="belum-saja"> Hanya yang belum direview</label>
-      <div id="daftar"></div>
-    </aside>
-    <section class="rv-tengah">
-      <div class="rv-alat">
-        <div class="saring-status" id="mode" role="group" aria-label="Tampilan foto">
-          <button type="button" data-mode="kotak" aria-pressed="true">Kotak</button>
-          <button type="button" data-mode="asli" aria-pressed="false">Foto asli</button>
-        </div>
-        <span>
-          <button type="button" class="btn btn--garis btn--sm" id="perkecil" aria-label="Perkecil">−</button>
-          <button type="button" class="btn btn--garis btn--sm" id="perbesar" aria-label="Perbesar">+</button>
-        </span>
+    <span id="sudah" class="redup"></span>
+    <span class="ujung">
+      <a id="selesai" class="tombol tombol--utama" hidden>Semua sudah direview</a>
+      <button type="button" class="tombol" id="buka-pintasan">Pintasan</button>
+      <a class="tombol" id="laporan">Laporan</a>
+    </span>
+  </header>
+
+  <aside class="kiri">
+    <label class="sakelar"><input type="checkbox" id="belum-saja" role="switch"> Hanya yang belum direview</label>
+    <div id="daftar"></div>
+  </aside>
+
+  <section class="tengah" id="tengah">
+    <div class="alat">
+      <div class="pilihan" id="mode" role="group" aria-label="Tampilan kotak">
+        <button type="button" data-mode="garis" aria-pressed="true">Garis</button>
+        <button type="button" data-mode="isi" aria-pressed="false">Isi</button>
+        <button type="button" data-mode="asli" aria-pressed="false">Foto asli</button>
       </div>
-      <div class="rv-panggung"><div id="bingkai"><img id="foto" alt="Foto jalan yang direview"><div id="kotak"></div></div></div>
-      <form class="tunjuk" id="form-tunjuk">
-        <div class="tunjuk__baris">
-          <input name="kalimat" id="kalimat" required maxlength="200" placeholder="Tunjuk kerusakan dengan kalimat, misalnya: lubang paling kiri" aria-label="Tunjuk kerusakan dengan kalimat">
-          <button class="btn btn--sm">Tunjuk</button>
+      <input type="range" id="pekat" min="10" max="80" value="35" disabled aria-label="Kepekatan isi kotak">
+      <span class="angka" id="pekat-teks">35%</span>
+      <div class="warna" id="warna" role="group" aria-label="Warna kotak"></div>
+      <label class="sakelar"><input type="checkbox" id="bayangan" role="switch" checked> Bayangan</label>
+      <span class="ujung">
+        <button type="button" class="ikon" id="perkecil" aria-label="Perkecil">−</button>
+        <span class="angka" id="zoom-teks">100%</span>
+        <button type="button" class="ikon" id="perbesar" aria-label="Perbesar">+</button>
+        <button type="button" class="ikon" id="penuh" aria-label="Layar penuh">⛶</button>
+      </span>
+    </div>
+    <div class="pandang">
+      <div class="panggung"><div id="bingkai"><img id="foto" alt="Foto jalan yang direview"><div id="kotak"></div></div></div>
+      <aside class="hasil" id="hasil" aria-labelledby="hasil-judul" hidden>
+        <div class="hasil__atas">
+          <h2 id="hasil-judul">Hasil analisis</h2>
+          <button type="button" class="ikon" id="hapus-sorot" aria-label="Tutup hasil analisis">✕</button>
         </div>
-        <div class="tunjuk__baris">
-          <span id="chip"></span>
-          <span id="jawaban" class="ket" role="status"></span>
-          <button type="button" class="btn btn--garis btn--sm" id="jadi-catatan" hidden>Jadikan catatan</button>
-          <button type="button" class="btn btn--garis btn--sm" id="hapus-sorot" hidden>Hapus sorotan</button>
-        </div>
-      </form>
-      <div class="rv-alat">
-        <button type="button" class="btn btn--garis btn--sm" id="mundur">Sebelumnya</button>
-        <span id="ukuran" class="ket"></span>
-        <button type="button" class="btn btn--garis btn--sm" id="lanjut">Berikutnya</button>
+        <p class="redup" id="hasil-kalimat"></p>
+        <p class="hasil__nama"><strong id="hasil-nama"></strong> <span id="hasil-tingkat" class="lencana"></span></p>
+        <dl id="hasil-rincian"></dl>
+        <h2>Saran tindakan</h2>
+        <p id="hasil-saran"></p>
+        <p class="redup">Saran awal dari ukuran di foto, bukan pengukuran lapangan.</p>
+        <button type="button" class="tombol tombol--utama tombol--lebar" id="jadi-catatan">Jadikan catatan</button>
+      </aside>
+    </div>
+    <form class="tunjuk" id="form-tunjuk">
+      <div class="baris">
+        <input name="kalimat" id="kalimat" required maxlength="200" placeholder="Tunjuk kerusakan dengan kalimat, misalnya: lubang paling kiri" aria-label="Tunjuk kerusakan dengan kalimat">
+        <button class="tombol tombol--utama">Tunjuk</button>
       </div>
-    </section>
-    <aside class="rv-kanan">
-      <div>
-        <span class="ket">Skor prioritas dari model</span>
-        <div class="rv-skor"><strong id="skor"></strong><span id="tingkat" class="lencana"></span></div>
-        <progress id="batang" max="100" aria-label="Skor 0 sampai 100"></progress>
+      <div class="baris">
+        <span id="chip"></span>
+        <span id="jawaban" class="redup" role="status"></span>
       </div>
+    </form>
+    <div class="alat alat--bawah">
+      <button type="button" class="tombol" id="mundur">‹ Sebelumnya</button>
+      <span id="ukuran" class="redup"></span>
+      <button type="button" class="tombol" id="lanjut">Berikutnya ›</button>
+    </div>
+  </section>
+
+  <aside class="kanan">
+    <section>
+      <span class="redup">Skor prioritas dari model</span>
+      <div class="skor"><strong id="skor"></strong><span id="tingkat" class="lencana"></span></div>
+      <div class="skala" aria-hidden="true"><i></i><i></i><i></i><b id="penanda"></b></div>
+      <div class="skala-teks redup"><span>0</span><span>45</span><span>70</span><span>100</span></div>
       <ul id="temuan"></ul>
-      <label>Catatan temuan<textarea id="catatan" maxlength="300" rows="3" placeholder="contoh: lubang di lajur kiri, dekat tikungan"></textarea></label>
-      <button type="button" class="btn" id="verifikasi">Tandai sudah direview</button>
-      <button type="button" class="btn btn--garis bahaya" id="tolak">Salah deteksi, tolak</button>
-      <label class="saklar"><input type="checkbox" id="otomatis" checked> Lanjut ke foto berikutnya</label>
-      <p id="pesan" class="ket" role="status"></p>
-      <div>
-        <h3>Lokasi pengambilan</h3>
-        <div id="peta-foto" class="peta" role="region" aria-label="Lokasi foto"></div>
-        <p class="ket" id="koordinat"></p>
-      </div>
-    </aside>
-  </div>
+    </section>
+    <section>
+      <label class="judul" for="catatan">Catatan temuan</label>
+      <textarea id="catatan" maxlength="300" rows="3" placeholder="contoh: lubang di lajur kiri, dekat tikungan"></textarea>
+      <button type="button" class="tombol tombol--utama tombol--lebar" id="verifikasi">✓ Tandai sudah direview</button>
+      <button type="button" class="tombol tombol--lebar bahaya" id="tolak">Salah deteksi, tolak</button>
+      <label class="sakelar"><input type="checkbox" id="otomatis" role="switch" checked> Lanjut ke foto berikutnya</label>
+      <p id="pesan" class="redup" role="status"></p>
+    </section>
+    <section>
+      <h2>Lokasi pengambilan</h2>
+      <div id="peta-foto" role="region" aria-label="Lokasi foto"></div>
+      <p class="redup" id="koordinat"></p>
+    </section>
+    <section>
+      <h2>Analisis AI</h2>
+      <p class="redup" id="info-model"></p>
+      <label class="ambang">Ambang <input type="range" id="ambang" min="0.05" max="0.9" step="0.05" value="0.2"> <span class="angka" id="ambang-teks">0.20</span></label>
+      <button type="button" class="tombol tombol--lebar" id="ulang">Analisis ulang foto ini</button>
+      <p id="pesan-ulang" class="redup" role="status"></p>
+    </section>
+  </aside>
 </main>
+
+<dialog id="pintasan">
+  <h2>Pintasan papan ketik</h2>
+  <dl>
+    <dt>← →</dt><dd>Foto sebelumnya dan berikutnya</dd>
+    <dt>V</dt><dd>Tandai sudah direview</dd>
+    <dt>K</dt><dd>Sembunyikan atau tampilkan kotak</dd>
+    <dt>+ −</dt><dd>Perbesar dan perkecil</dd>
+    <dt>F</dt><dd>Layar penuh</dd>
+    <dt>Esc</dt><dd>Tutup hasil analisis</dd>
+  </dl>
+  <form method="dialog"><button class="tombol">Tutup</button></form>
+</dialog>
 </body>
 </html>

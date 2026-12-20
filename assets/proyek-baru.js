@@ -39,13 +39,24 @@ function label() {
 }
 
 /* ---------- Step 2: photos ---------- */
-function thumbnail(p, note) {
+// The file name over the photo, with a pin when it has a location: white from the geotag, yellow by hand.
+function thumbnail(p) {
   const box = el("figure", undefined, "petik");
   const image = el("img");
   image.src = p.url;
   image.alt = "";
   image.loading = "lazy";
-  box.append(image, el("figcaption", p.file.name), el("span", note, `lencana ${where(p) ? "selesai" : "tinjau"}`));
+  box.append(image, el("figcaption", p.file.name));
+  const at = where(p);
+  const text = !at ? "Belum ada lokasi"
+    : `${p.gps ? "Geotag GPS" : "Diisi manual"}: ${at.lat.toFixed(6)}, ${at.lon.toFixed(6)}`;
+  box.title = `${p.file.name}\n${text}`;
+  if (at) {
+    const pin = el("span", undefined, p.gps ? "pin" : "pin pin--manual");
+    pin.setAttribute("role", "img");
+    pin.setAttribute("aria-label", text);
+    box.append(pin);
+  }
   return box;
 }
 
@@ -53,9 +64,9 @@ function listPhotos(skipped = 0) {
   const size = photos.reduce((total, p) => total + p.file.size, 0) / 1024 / 1024;
   const tagged = photos.length - untagged().length;
   $("jumlah").textContent = photos.length
-    ? `${photos.length} foto (${size.toFixed(1)} MB), ${tagged} punya geotag GPS.${skipped ? ` ${skipped} berkas bukan foto dilewati.` : ""}`
+    ? `${photos.length} foto (${size.toFixed(1)} MB), ${tagged === photos.length ? "semua" : tagged} punya geotag GPS.${skipped ? ` ${skipped} berkas bukan foto dilewati.` : ""}`
     : "Belum ada foto dipilih.";
-  $("petik").replaceChildren(...photos.map((p) => thumbnail(p, p.gps ? "Ada GPS" : "Tanpa GPS")));
+  $("petik").replaceChildren(...photos.map((p) => thumbnail(p)));
   $("kosongkan").hidden = !photos.length;
   label();
 }
@@ -125,7 +136,7 @@ function review(fit) {
       review();
     }, "pilih");
     pick.setAttribute("aria-pressed", String(chosen === p));
-    pick.append(thumbnail(p, p.manual ? `${p.manual.lat.toFixed(4)}, ${p.manual.lon.toFixed(4)}` : "Belum ada lokasi"));
+    pick.append(thumbnail(p));
     return pick;
   }));
   $("sasaran").textContent = chosen ? `Titik berikutnya dipakai untuk ${chosen.file.name}.`

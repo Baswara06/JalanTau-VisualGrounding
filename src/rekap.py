@@ -60,7 +60,6 @@ def severity(kind: str, area: float) -> str | None:
 
 def save_report(fields: dict, size: tuple[int, int], findings: list) -> int:
     """Store one photo and its findings, given as (class, score, (x1, y1, x2, y2)) tuples."""
-    width, height = size
     columns = (
         "proyek_id",
         "wilayah",
@@ -71,6 +70,7 @@ def save_report(fields: dict, size: tuple[int, int], findings: list) -> int:
         "sidik",
         "model",
         "latensi_ms",
+        "ambang",
         "lintang",
         "bujur",
     )
@@ -79,14 +79,44 @@ def save_report(fields: dict, size: tuple[int, int], findings: list) -> int:
             f"INSERT INTO laporan (dibuat, {', '.join(columns)}) VALUES (?{', ?' * len(columns)})",
             (now(), *(fields[name] for name in columns)),
         ).lastrowid
-        for kind, score, (x1, y1, x2, y2) in findings:
-            area = max(x2 - x1, 0) * max(y2 - y1, 0) / (width * height)
-            db.execute(
-                "INSERT INTO temuan (laporan_id, jenis, skor, x1, y1, x2, y2, luas, prioritas) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (report_id, kind, score, x1, y1, x2, y2, area, priority(kind, score, area)),
-            )
+        _save_findings(db, report_id, size, findings)
     return report_id
+
+
+def _save_findings(db, report_id: int, size: tuple[int, int], findings: list) -> None:
+    width, height = size
+    for kind, score, (x1, y1, x2, y2) in findings:
+        area = max(x2 - x1, 0) * max(y2 - y1, 0) / (width * height)
+        db.execute(
+            "INSERT INTO temuan (laporan_id, jenis, skor, x1, y1, x2, y2, luas, prioritas) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (report_id, kind, score, x1, y1, x2, y2, area, priority(kind, score, area)),
+        )
+
+
+def replace_findings(
+    report_id: int, size: tuple[int, int], findings: list, analysis: tuple[str, float, float]
+) -> None:
+    """Store a new analysis (model, latency, threshold) of a stored photo.
+
+    A reviewed photo goes back to waiting, because the review was of the old boxes. The note stays.
+    """
+    with closing(connect()) as db, db:
+        db.execute(
+            "UPDATE laporan SET model = ?, latensi_ms = ?, ambang = ? WHERE id = ?",
+            (*analysis, report_id),
+        )
+        db.execute("DELETE FROM temuan WHERE laporan_id = ?", (report_id,))
+        _save_findings(db, report_id, size, findings)
+        last = db.execute(
+            "SELECT status, keterangan FROM riwayat WHERE laporan_id = ? ORDER BY id DESC",
+            (report_id,),
+        ).fetchone()
+        if last and last["status"] != STATUSES[0]:
+            db.execute(
+                "INSERT INTO riwayat (laporan_id, status, keterangan, waktu) VALUES (?, ?, ?, ?)",
+                (report_id, STATUSES[0], last["keterangan"], now()),
+            )
 
 
 def save_project(name: str, area: str, project_id: int | None = None) -> int | None:

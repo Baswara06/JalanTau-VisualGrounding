@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JalanTau — Laporan proyek</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+<link rel="stylesheet" href="/static/laporan.css?v=2">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
+<script src="/static/umum.js?v=9" defer></script>
+<script src="/static/laporan.js?v=3" defer></script>
+</head>
+<body>
+<header class="alat" id="alat" hidden>
+  <a id="balik" class="tautan-balik">← Kembali ke proyek</a>
+  <label class="sakelar"><input type="checkbox" id="bersih" role="switch"> Sertakan foto tanpa temuan</label>
+  <label class="geser">Isi kotak <input type="range" id="isi" min="0" max="60" value="15"> <span id="isi-teks">15%</span></label>
+  <span class="ujung">
+    <a class="tombol" id="csv">Unduh CSV</a>
+    <button type="button" class="tombol tombol--utama" id="cetak">Cetak atau simpan PDF</button>
+  </span>
+</header>
+<main id="kertas"></main>
+</body>
+</html>

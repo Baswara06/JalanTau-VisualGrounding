@@ -241,7 +241,7 @@ function workflow(total, waiting) {
   const [text, action, href] = [
     ["Langkah 1: Unggah foto. Proyek ini belum punya foto.", "Unggah foto", ""],
     [], [`Langkah 3: Review hasil. ${waiting} dari ${total} foto belum direview.`, "Mulai review", `/review?proyek=${project.id}`],
-    ["Langkah 4: Laporan. Semua foto sudah direview.", "Unduh laporan (CSV)", `/api/rekap.csv?proyek=${project.id}`],
+    ["Langkah 4: Laporan. Semua foto sudah direview.", "Buka laporan", `/laporan?proyek=${project.id}`],
   ][at];
   $("alur-teks").textContent = text;
   $("alur-aksi").textContent = action;
@@ -483,6 +483,7 @@ async function route() {
   $("ubah-proyek").nama.value = project.nama;
   $("ubah-proyek").daerah.value = project.daerah;
   $("unduh").href = `/api/rekap.csv?proyek=${project.id}`;
+  $("laporan").href = `/laporan?proyek=${project.id}`;
   $("ke-review").href = `/review?proyek=${project.id}`;
   await refresh();
 }

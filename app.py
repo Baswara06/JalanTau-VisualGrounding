@@ -369,7 +369,7 @@ def build_server() -> FastAPI:
 
         server.add_api_route(path, page, include_in_schema=False)
 
-    for name in ("masuk", "dashboard", "akun", "proyek-baru", "review", "info"):
+    for name in ("masuk", "dashboard", "akun", "proyek-baru", "review", "info", "laporan"):
         add_page(f"/{name}", f"{name}.html")
 
     @server.get("/", include_in_schema=False)

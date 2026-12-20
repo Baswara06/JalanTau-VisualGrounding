@@ -239,15 +239,7 @@ def create_report(
         image = downscale(load_image(temp))
         if location == (None, None):
             location = photo_location(temp) or location
-        started = time.perf_counter()
-        findings = [
-            (kind, found.score, found.box)
-            for kind, (query, _, _) in rekap.CLASSES.items()
-            for found in predict(image, query, ambang)
-            # predict() may return its best box even below the threshold; the register must not.
-            if found.score >= ambang
-        ]
-        latency = (time.perf_counter() - started) * 1000
+        findings, latency = _detect(image, ambang)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
     except InferenceNotAvailableError as error:
@@ -266,6 +258,7 @@ def create_report(
         "sidik": fingerprint,
         "model": MODEL_NAME,
         "latensi_ms": latency,
+        "ambang": ambang,
         "lintang": location[0],
         "bujur": location[1],
     }
@@ -277,6 +270,39 @@ def create_report(
         "berlokasi": location[0] is not None,
         "latensi_ms": round(latency, 1),
     }
+
+
+def _detect(image, ambang: float) -> tuple[list, float]:
+    """Every damage class on one photo, as (class, score, box), and the time it took in ms."""
+    started = time.perf_counter()
+    findings = [
+        (kind, found.score, found.box)
+        for kind, (query, _, _) in rekap.CLASSES.items()
+        for found in predict(image, query, ambang)
+        # predict() may return its best box even below the threshold; the register must not.
+        if found.score >= ambang
+    ]
+    return findings, (time.perf_counter() - started) * 1000
+
+
+@router.post("/laporan/{report_id}/analisis")
+def analyse_again(
+    report_id: int, user: Staff, ambang: Annotated[float, Form(ge=0.05, le=0.9)]
+) -> dict:
+    """Run the detector again on a stored photo and replace its boxes."""
+    name = rekap.photo_of(report_id)
+    if name is None:
+        raise HTTPException(404, "Laporan tidak ditemukan.")
+    try:
+        image = load_image(data_dir() / "foto" / name)
+        findings, latency = _detect(image, ambang)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    except InferenceNotAvailableError as error:
+        raise HTTPException(503, str(error)) from error
+    rekap.replace_findings(report_id, image.size, findings, (MODEL_NAME, latency, ambang))
+    rekap.record(user["nama"], f"menganalisis ulang foto #{report_id} (ambang {ambang:.2f})")
+    return next(r for r in rekap.list_reports() if r["id"] == report_id)
 
 
 # The threshold project photos are analysed with, so a sentence picks among the boxes on screen.
@@ -306,6 +332,18 @@ def point_at(report_id: int, kalimat: Annotated[str, Form(max_length=200)]) -> d
         return {"kotak": None, "cocok": 0}
     x1, y1, x2, y2 = found[0].box  # highest score first, as in the evaluation
     box = {"x1": x1, "y1": y1, "x2": x2, "y2": y2, "skor": found[0].score}
+    kind = found[0].label if found[0].label in rekap.CLASSES else damage_class(found[0].label)
+    if kind in rekap.CLASSES:  # what the damage is, scored the same way as a stored finding
+        area = max(x2 - x1, 0) * max(y2 - y1, 0) / (image.width * image.height)
+        value = rekap.priority(kind, found[0].score, area)
+        box |= {
+            "jenis": kind,
+            "nama": rekap.CLASSES[kind][1],
+            "luas": area,
+            "keparahan": rekap.severity(kind, area),
+            "prioritas": value,
+            "tingkat": rekap.level(value),
+        }
     return {"kotak": box, "cocok": len(found)}
 
 
