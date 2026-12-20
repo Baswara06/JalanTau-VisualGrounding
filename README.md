@@ -240,7 +240,8 @@ yang sudah punya kumpulan foto jalan dari survei, dokumentasi internal, atau lap
 | Dashboard | Ringkasan angka, proyek yang menunggu ditinjau, tabel semua proyek, peta |
 | Proyek | Kondisi per wilayah, peta, urutan ruas, unggah banyak foto, daftar foto, rekap CSV |
 | Proyek baru (`/proyek-baru`) | Tiga langkah: data proyek, foto (satuan atau satu folder), lalu tinjau lokasi: geotag EXIF tampil di peta, foto tanpa geotag diisi manual |
-| Review hasil (`/review?proyek=<id>`) | Periksa kotak tiap foto, beri catatan, tandai sudah direview atau tolak |
+| Review hasil (`/review?proyek=<id>`) | Periksa kotak tiap foto, tunjuk satu kerusakan dengan kalimat (visual grounding), beri catatan, tandai sudah direview atau tolak |
+| Info aplikasi (`/info`, lewat logo akun) | Cara skor dihitung, model, dan batasannya |
 | Akun (lewat logo akun) | Nama akun dan ganti kata sandi |
 
 Setiap foto dianalisis untuk empat jenis kerusakan. Lokasi dibaca dari GPS di foto atau dipilih di

@@ -146,13 +146,6 @@ def has_project(project_id: int) -> bool:
     return row is not None
 
 
-def already_stored(fingerprint: str) -> bool:
-    """Whether this exact photo file is in the register, so a repeated batch adds nothing."""
-    with closing(connect()) as db:
-        row = db.execute("SELECT 1 FROM laporan WHERE sidik = ?", (fingerprint,)).fetchone()
-    return row is not None
-
-
 def update_report(report_id: int, region: str, road: str, location: tuple) -> bool:
     with closing(connect()) as db, db:
         changed = db.execute(

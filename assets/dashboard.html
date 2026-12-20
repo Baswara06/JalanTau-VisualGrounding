@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 <link rel="stylesheet" href="/static/landing.css?v=20">
-<link rel="stylesheet" href="/static/halaman.css?v=9">
+<link rel="stylesheet" href="/static/halaman.css?v=13">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
-<script src="/static/umum.js?v=5" defer></script>
-<script src="/static/dashboard.js?v=6" defer></script>
+<script src="/static/umum.js?v=7" defer></script>
+<script src="/static/dashboard.js?v=8" defer></script>
 </head>
 <body>
 <header class="nav">
@@ -32,6 +32,7 @@
           <strong id="nama-akun"></strong>
         </div>
         <a href="/akun">Akun</a>
+        <a href="/info">Info aplikasi</a>
         <button type="button" id="keluar">Keluar</button>
       </div>
     </details>
@@ -80,21 +81,34 @@
 </main>
 
 <main id="isi" hidden>
-<section class="kepala">
-  <div class="wrap">
-    <div class="kepala__atas">
-      <div>
-        <a class="kembali" href="#/">← Semua proyek</a>
-        <h1 id="judul"></h1>
-        <p id="daerah"></p>
-      </div>
-      <label>Wilayah<select id="pilih-wilayah"></select></label>
-    </div>
-    <dl id="angka" aria-live="polite"></dl>
-    <nav class="loncat" aria-label="Bagian proyek">
-      <button data-ke="sebaran">Wilayah</button><button data-ke="prioritas">Prioritas</button><button data-ke="unggah">Unggah foto</button><button data-ke="foto">Daftar foto</button><button data-ke="atur">Pengaturan</button>
-    </nav>
+<section class="wrap judul proyek-atas">
+  <div>
+    <a class="balik" href="#/">← Semua proyek</a>
+    <p><span id="status-proyek" class="lencana"></span></p>
+    <h1 id="judul"></h1>
+    <p class="ket"><span id="daerah"></span> · <span id="rentang"></span></p>
   </div>
+  <div class="aksi">
+    <a class="btn btn--sm" id="ke-review">Lanjutkan review</a>
+    <a class="btn btn--garis btn--sm" id="unduh">Laporan (CSV)</a>
+    <details class="lainnya" id="lainnya">
+      <summary class="btn btn--garis btn--sm" aria-label="Menu proyek">⋯</summary>
+      <div>
+        <button type="button" id="buka-atur">Ubah data proyek</button>
+        <button type="button" id="hapus-proyek" class="bahaya">Hapus proyek</button>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="wrap" id="atur" hidden>
+  <form id="ubah-proyek" class="panel kisi">
+    <label>Nama proyek<input name="nama" required maxlength="100"></label>
+    <label>Daerah<input name="daerah" required maxlength="100"></label>
+    <button class="btn btn--garis">Simpan perubahan</button>
+  </form>
+  <p id="pesan-ubah" role="status"></p>
+  <p id="pesan-ubah" role="status"></p>
 </section>
 
 <section class="wrap alur">
@@ -109,37 +123,31 @@
   </div>
 </section>
 
-<section class="wrap bagian" id="sebaran">
-  <span class="eyebrow">Sebaran kerusakan</span>
-  <h2>Kondisi per Wilayah</h2>
-  <div class="dua">
-    <div>
-      <div id="peta" class="peta" role="region" aria-label="Peta foto kerusakan"></div>
-      <p class="ket legenda"><i class="Tinggi"></i>Prioritas tinggi <i class="Sedang"></i>Sedang <i class="Rendah"></i>Rendah atau tanpa temuan</p>
-      <p class="ket" id="tanpa-lokasi"></p>
-    </div>
-    <div>
-      <div class="tabel"><table id="wilayah"></table></div>
-      <p class="ket">Diurutkan dari rata-rata skor per foto, supaya wilayah tidak naik hanya karena mengirim lebih banyak foto. Wilayah dengan sedikit foto belum bisa dibandingkan secara adil.</p>
-    </div>
+<section class="wrap ringkasan">
+  <div class="peta-bingkai">
+    <div id="peta" class="peta" role="region" aria-label="Peta foto kerusakan"></div>
+    <p class="ket legenda"><i class="Tinggi"></i>Tinggi <i class="Sedang"></i>Sedang <i class="Rendah"></i>Rendah atau tanpa temuan <span id="tanpa-lokasi"></span></p>
+  </div>
+  <div class="panel">
+    <span class="ket">Rata-rata skor prioritas per foto</span>
+    <strong class="besar" id="rata"></strong>
+    <p class="ket" id="tertinggi"></p>
+    <dl id="tingkatan"></dl>
+    <p class="ket">Tingkat diturunkan dari jenis kerusakan, luas kotak, dan keyakinan model.</p>
+    <div class="baris baris--rapat"><span class="ket">Sudah direview</span><span class="ket" id="sudah-direview"></span></div>
+    <progress id="maju-review" aria-label="Foto yang sudah direview"></progress>
   </div>
 </section>
 
-<section class="wrap bagian" id="prioritas">
-  <span class="eyebrow">Bahan pertimbangan</span>
-  <h2>Ruas yang Diperiksa Lebih Dulu</h2>
-  <div class="tabel"><table id="ruas"></table></div>
-  <details class="ket">
-    <summary>Cara skor dan keparahan dihitung</summary>
-    <p>Skor 0–100 = 40% jenis kerusakan + 35% luas kotak di foto + 25% keyakinan model. Tinggi mulai 70, Sedang mulai 45.</p>
-    <p>Keparahan lubang diperkirakan dari luasnya di foto: Ringan di bawah 0,4%, Sedang 0,4–1,4%, Berat mulai 1,4%. Batas ini membagi 525 lubang di data latih menjadi tiga kelompok sama besar. Kedalaman tidak terukur dan jarak kamera memengaruhi hasilnya, jadi petugas tetap perlu memeriksa di lapangan.</p>
-  </details>
-  <p><a class="btn" id="unduh" href="/api/rekap.csv">Unduh rekap (CSV)</a></p>
-</section>
-
-<section class="wrap bagian" id="unggah">
-  <span class="eyebrow">Data baru</span>
-  <h2>Unggah Kumpulan Foto</h2>
+<section class="wrap bagian" id="foto">
+  <div class="baris">
+    <h2>Foto jalan <small id="jumlah-foto"></small></h2>
+    <span class="aksi">
+      <label class="saklar"><input type="checkbox" id="pakai-kotak" checked> Tampilkan kotak</label>
+      <button type="button" class="btn btn--garis btn--sm" id="tambah-foto">Tambah foto</button>
+    </span>
+  </div>
+  <div id="unggah" hidden>
   <form id="form" class="panel kisi">
     <label>Wilayah<input name="wilayah" required maxlength="100" list="daftar-wilayah" placeholder="contoh: Kec. Bojongsoang"></label>
     <label>Ruas jalan<input name="ruas" required maxlength="100" placeholder="contoh: Jl. Raya Bojongsoang km 2"></label>
@@ -155,33 +163,20 @@
   <ul id="gagal" class="ket"></ul>
   <p class="ket">Lokasi diambil otomatis dari data GPS di foto. Kalau tidak ada, lokasi bisa diisi lewat tombol Kelola. Foto yang sama tidak tersimpan dua kali.</p>
   <datalist id="daftar-wilayah"></datalist>
+  </div>
+  <form id="saring" class="aksi">
+    <div class="saring-status" id="tab-tingkat" role="group" aria-label="Tingkat prioritas"></div>
+    <select name="review" aria-label="Status review"><option value="">Semua status review</option><option value="belum">Belum direview</option><option value="sudah">Sudah direview</option></select>
+    <select name="urut" aria-label="Urutkan"><option value="skor">Skor tertinggi</option><option value="baru">Terbaru diunggah</option><option value="ruas">Nama ruas</option></select>
+  </form>
+  <div id="daftar" class="kartu kartu--foto"></div>
 </section>
 
-<section class="wrap bagian" id="foto">
-  <span class="eyebrow">Hasil analisis</span>
-  <h2>Daftar Foto</h2>
-  <form id="saring" class="kisi">
-    <label>Cari<input name="cari" type="search" maxlength="100" placeholder="ruas, wilayah, catatan"></label>
-    <label>Prioritas<select name="tingkat"><option value="">Semua</option><option>Tinggi</option><option>Sedang</option><option>Rendah</option><option>Tanpa temuan</option></select></label>
-    <label>Status<select name="status"><option value="">Semua</option></select></label>
-    <label>Sumber<select name="sumber"><option value="">Semua</option></select></label>
-    <label>Tampilkan<select name="khusus"><option value="">Semua foto</option><option value="tugas-saya">Tugas saya</option><option value="terlambat">Lewat tenggat</option></select></label>
-  </form>
-  <div id="daftar" class="kartu"></div>
-  <div class="halaman"><button class="btn btn--garis" id="mundur">Sebelumnya</button><span id="posisi"></span><button class="btn btn--garis" id="lanjut">Berikutnya</button></div>
-</section>
-
-
-<section class="wrap bagian" id="atur">
-  <span class="eyebrow">Pengaturan</span>
-  <h2>Data Proyek</h2>
-  <form id="ubah-proyek" class="panel kisi">
-    <label>Nama proyek<input name="nama" required maxlength="100"></label>
-    <label>Daerah<input name="daerah" required maxlength="100"></label>
-    <button class="btn btn--garis">Simpan perubahan</button>
-  </form>
-  <p id="pesan-ubah" role="status"></p>
-  <p><button class="btn btn--garis bahaya" id="hapus-proyek">Hapus proyek</button></p>
+<section class="wrap bagian" id="rincian">
+  <h2>Lokasi kerusakan</h2>
+  <div class="tabel"><table id="lokasi-rusak"></table></div>
+  <h2 class="susul">Ruas yang diperiksa lebih dulu</h2>
+  <div class="tabel"><table id="ruas"></table></div>
 </section>
 </main>
 

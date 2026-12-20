@@ -5,7 +5,6 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
-import sqlite3
 import time
 import uuid
 from contextlib import closing
@@ -27,6 +26,7 @@ from fastapi.responses import FileResponse, Response
 from src import akun, eksperimen, rekap
 from src.backend import MODEL_NAME, InferenceNotAvailableError, predict
 from src.db import connect, data_dir
+from src.prompts import damage_class, prepare_query
 from src.utils import downscale, load_image, photo_location
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -233,8 +233,6 @@ def create_report(
     if len(content) > MAX_BYTES:
         raise HTTPException(413, "Ukuran foto maksimal 10 MB.")
     fingerprint = hashlib.sha256(content).hexdigest()
-    if rekap.already_stored(fingerprint):
-        raise HTTPException(409, "Foto yang sama sudah pernah diunggah.")
     temp = data_dir() / "foto" / f"{uuid.uuid4().hex}.tmp"
     temp.write_bytes(content)
     try:
@@ -271,11 +269,7 @@ def create_report(
         "lintang": location[0],
         "bujur": location[1],
     }
-    try:
-        report_id = rekap.save_report(fields, image.size, findings)
-    except sqlite3.IntegrityError as error:
-        photo_path.unlink(missing_ok=True)
-        raise HTTPException(409, "Foto yang sama sudah pernah diunggah.") from error
+    report_id = rekap.save_report(fields, image.size, findings)
     rekap.record(user["nama"], f"mengunggah foto #{report_id} ({wilayah}, {ruas})")
     return {
         "id": report_id,
@@ -283,6 +277,36 @@ def create_report(
         "berlokasi": location[0] is not None,
         "latensi_ms": round(latency, 1),
     }
+
+
+# The threshold project photos are analysed with, so a sentence picks among the boxes on screen.
+# /app uses a lower one (tuned for Acc@0.5), which lets very weak boxes win "largest" and the like.
+POINT_THRESHOLD = 0.2
+
+
+@router.post("/laporan/{report_id}/tunjuk", dependencies=STAFF)
+def point_at(report_id: int, kalimat: Annotated[str, Form(max_length=200)]) -> dict:
+    """Visual grounding on a stored photo: the one box a sentence refers to, or none.
+
+    Same pipeline as the /app page. Nothing is stored.
+    """
+    name = rekap.photo_of(report_id)
+    if name is None:
+        raise HTTPException(404, "Laporan tidak ditemukan.")
+    try:
+        if damage_class(prepare_query(kalimat)) is None:
+            raise HTTPException(422, "Sebutkan jenisnya, misalnya lubang atau retak.")
+        image = load_image(data_dir() / "foto" / name)
+        found = predict(image, kalimat, POINT_THRESHOLD)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    except InferenceNotAvailableError as error:
+        raise HTTPException(503, str(error)) from error
+    if not found:
+        return {"kotak": None, "cocok": 0}
+    x1, y1, x2, y2 = found[0].box  # highest score first, as in the evaluation
+    box = {"x1": x1, "y1": y1, "x2": x2, "y2": y2, "skor": found[0].score}
+    return {"kotak": box, "cocok": len(found)}
 
 
 @router.post("/laporan/{report_id}/data")

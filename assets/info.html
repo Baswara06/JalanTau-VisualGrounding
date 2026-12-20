@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JalanTau — Info aplikasi</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/landing.css?v=20">
+<link rel="stylesheet" href="/static/halaman.css?v=13">
+<script src="/static/umum.js?v=7" defer></script>
+<script src="/static/info.js?v=1" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__in">
+    <a href="/" class="nav__logo"><img src="/static/logo-dark.svg" alt="JalanTau, ke beranda"></a>
+    <nav class="tab-nav" aria-label="Navigasi utama">
+      <a href="/dashboard">Proyek</a>
+      <a href="/app/">Uji cepat</a>
+    </nav>
+    <a class="btn btn--sm baru" href="/proyek-baru">Proyek baru</a>
+    <details class="akun-menu" id="menu-akun" hidden>
+      <summary aria-label="Menu akun"><span class="avatar" aria-hidden="true"></span></summary>
+      <div class="akun-menu__isi">
+        <div class="akun-menu__siapa">
+          <span class="avatar" aria-hidden="true"></span>
+          <strong id="nama-akun"></strong>
+        </div>
+        <a href="/akun">Akun</a>
+        <a href="/info">Info aplikasi</a>
+        <button type="button" id="keluar">Keluar</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="info" hidden>
+<section class="wrap judul">
+  <a class="balik" href="/dashboard">← Semua proyek</a>
+  <h1>Info aplikasi</h1>
+  <p>Cara angka di JalanTau dihitung, model yang dipakai, dan batasnya.</p>
+</section>
+
+<section class="wrap info">
+  <article class="panel">
+    <h2>Skor prioritas</h2>
+    <p>Tiap temuan diberi skor 0–100: 40% jenis kerusakan, 35% luas kotak di foto, dan 25% keyakinan model. Skor sebuah foto adalah skor temuan tertingginya.</p>
+    <p>Tinggi mulai 70, Sedang mulai 45, selebihnya Rendah. Foto tanpa kotak ditandai Tanpa temuan.</p>
+  </article>
+  <article class="panel">
+    <h2>Keparahan lubang</h2>
+    <p>Diperkirakan dari luas lubang di foto: Ringan di bawah 0,4%, Sedang 0,4–1,4%, Berat mulai 1,4%. Batas ini membagi 525 lubang di data latih menjadi tiga kelompok sama besar.</p>
+    <p>Kedalaman tidak terukur dan jarak kamera memengaruhi hasilnya, jadi petugas tetap perlu memeriksa di lapangan.</p>
+  </article>
+  <article class="panel">
+    <h2>Model</h2>
+    <p>Model yang sedang dipakai: <strong id="model"></strong>.</p>
+    <p>Jenis yang dikenali: lubang, retak memanjang, retak melintang, dan retak kulit buaya. Foto proyek dianalisis untuk keempatnya dengan ambang skor bawaan 0,20.</p>
+    <p>Pada data uji (88 citra, 223 kalimat), konfigurasi YOLO11m hibrida mencapai Acc@0.5 36,9%. Hasil model perlu direview sebelum dipakai.</p>
+  </article>
+  <article class="panel">
+    <h2>Cari dengan kalimat</h2>
+    <p>Di halaman review dan <a class="tautan" href="/app/">Uji cepat</a>, satu kalimat seperti "lubang paling kiri" menunjuk satu kerusakan yang dimaksud.</p>
+    <p>Yang dipahami: jenis kerusakan, posisi, jarak ke kamera, dan ukuran. Hubungan dengan benda lain, misalnya "dekat marka", belum dipahami.</p>
+  </article>
+  <article class="panel">
+    <h2>Foto dan lokasi</h2>
+    <p>Format JPG, PNG, atau WebP, maksimal 10 MB. Foto yang sama boleh diunggah lagi dan dihitung sebagai foto baru.</p>
+    <p>Lokasi dibaca dari geotag GPS di foto. Foto tanpa geotag bisa diberi lokasi secara manual. Foto yang dikirim lewat aplikasi pesan sering kehilangan geotagnya.</p>
+  </article>
+  <article class="panel">
+    <h2>Akun dan data</h2>
+    <p>Semua akun setara dan melihat data proyek yang sama. Kata sandi disimpan dalam bentuk hash. Kata sandi yang lupa belum bisa dipulihkan.</p>
+    <p>Peta memakai OpenStreetMap dan citra satelit Esri, jadi butuh koneksi internet.</p>
+  </article>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Herman Family · Prototipe tugas besar Computer Vision</span>
+  <a href="/app/">Cari satu foto dengan kalimat</a>
+</div></footer>
+</body>
+</html>

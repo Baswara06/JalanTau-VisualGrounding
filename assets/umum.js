@@ -49,12 +49,26 @@ const submit = (form, message, action) => {
 
 function makeMap(id) {
   const made = L.map(id, { preferCanvas: true, scrollWheelZoom: false }).setView([-6.9733, 107.6303], 12);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  const street = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "© kontributor OpenStreetMap",
   }).addTo(made);
+  const satellite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19,
+    attribution: "Citra © Esri, Maxar, Earthstar Geographics",
+  });
+  L.control.layers({ Jalan: street, Satelit: satellite }, null, { collapsed: false }).addTo(made);
   new ResizeObserver(() => made.invalidateSize()).observe($(id));
   return made;
+}
+
+// Opens the exact point in Google Maps.
+function mapsLink(lat, lon, text = "Buka di Google Maps") {
+  const link = el("a", text, "tautan");
+  link.href = `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lon.toFixed(6)}`;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
 }
 
 // The signed-in account, or a redirect to the sign-in page. Also fills the account menu.

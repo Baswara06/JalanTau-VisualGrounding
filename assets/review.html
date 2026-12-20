@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/landing.css?v=20">
-<link rel="stylesheet" href="/static/halaman.css?v=9">
-<script src="/static/umum.js?v=5" defer></script>
-<script src="/static/review.js?v=2" defer></script>
+<link rel="stylesheet" href="/static/halaman.css?v=15">
+<script src="/static/umum.js?v=7" defer></script>
+<script src="/static/review.js?v=6" defer></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
 </head>
@@ -31,6 +31,7 @@
           <strong id="nama-akun"></strong>
         </div>
         <a href="/akun">Akun</a>
+        <a href="/info">Info aplikasi</a>
         <button type="button" id="keluar">Keluar</button>
       </div>
     </details>
@@ -62,6 +63,18 @@
         </span>
       </div>
       <div class="rv-panggung"><div id="bingkai"><img id="foto" alt="Foto jalan yang direview"><div id="kotak"></div></div></div>
+      <form class="tunjuk" id="form-tunjuk">
+        <div class="tunjuk__baris">
+          <input name="kalimat" id="kalimat" required maxlength="200" placeholder="Tunjuk kerusakan dengan kalimat, misalnya: lubang paling kiri" aria-label="Tunjuk kerusakan dengan kalimat">
+          <button class="btn btn--sm">Tunjuk</button>
+        </div>
+        <div class="tunjuk__baris">
+          <span id="chip"></span>
+          <span id="jawaban" class="ket" role="status"></span>
+          <button type="button" class="btn btn--garis btn--sm" id="jadi-catatan" hidden>Jadikan catatan</button>
+          <button type="button" class="btn btn--garis btn--sm" id="hapus-sorot" hidden>Hapus sorotan</button>
+        </div>
+      </form>
       <div class="rv-alat">
         <button type="button" class="btn btn--garis btn--sm" id="mundur">Sebelumnya</button>
         <span id="ukuran" class="ket"></span>

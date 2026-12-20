@@ -98,11 +98,14 @@ def test_regions_are_compared_and_closed_reports_leave_the_queue(client):
     assert after["per_status"]["Selesai"] == 1 and after["rata_hari_selesai"] == 0.0
 
 
-def test_same_photo_is_not_stored_twice(client, tmp_path):
+def test_same_photo_can_be_uploaded_again(client, tmp_path):
     photo = jpeg()
     assert upload(client, photo=photo).status_code == 201
-    assert upload(client, photo=photo, ruas="Jalan lain").status_code == 409
-    assert len(list((tmp_path / "foto").iterdir())) == 1
+    assert upload(client, photo=photo, ruas="Jalan lain").status_code == 201
+    assert len(list((tmp_path / "foto").iterdir())) == 2
+    # each report owns its file, so deleting one leaves the other's photo
+    assert client.delete("/api/laporan/1").status_code == 204
+    assert client.get("/api/foto/2").status_code == 200
 
 
 def test_location_comes_from_photo_or_form(client):
@@ -272,3 +275,17 @@ def test_projects_keep_their_photos_apart(client):
     renamed = {"nama": "Survei 2", "daerah": "Kota Cimahi"}
     assert client.post("/api/proyek/2", data=renamed).json()["daerah"] == "Kota Cimahi"
     assert client.post("/api/proyek/1", data=two | {"nama": "x"}).status_code == 404
+
+
+def test_sentence_points_at_one_box_on_a_stored_photo(client):
+    upload(client)
+    url = "/api/laporan/1/tunjuk"
+    found = client.post(url, data={"kalimat": "lubang"}).json()
+    assert found["cocok"] == 1 and found["kotak"]["x2"] == 160.0
+    nothing = client.post(url, data={"kalimat": "lubang paling kiri"}).json()
+    assert nothing == {"kotak": None, "cocok": 0}
+    assert client.post(url, data={"kalimat": "mobil merah"}).status_code == 422
+    assert client.post(url, data={"kalimat": "   "}).status_code == 422
+    assert client.post("/api/laporan/9/tunjuk", data={"kalimat": "lubang"}).status_code == 404
+    client.post("/api/keluar")
+    assert client.post(url, data={"kalimat": "lubang"}).status_code == 401

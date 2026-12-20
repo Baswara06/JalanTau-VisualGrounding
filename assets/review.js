@@ -23,7 +23,8 @@ async function load() {
   }
   if (!reports.length) return (location.href = `/dashboard#/proyek/${project}`);
   $("review").hidden = false;
-  select(reports.find((r) => r.status === WAITING) || reports[0]);
+  const asked = Number(new URLSearchParams(location.search).get("foto"));
+  select(reports.find((r) => r.id === asked) || reports.find((r) => r.status === WAITING) || reports[0]);
 }
 
 function progress() {
@@ -53,12 +54,13 @@ function thumbs() {
 function select(report) {
   current = report;
   zoom = 1;
+  unpoint();
   const image = $("foto");
   $("kotak").replaceChildren();
   image.onload = () => {
     resize();
     $("ukuran").textContent = `${report.ruas} · ${image.naturalWidth} × ${image.naturalHeight} px`;
-    $("kotak").replaceChildren(...report.temuan.map((f, i) => {
+    $("kotak").append(...report.temuan.map((f, i) => {
       const mark = el("div", undefined, "kotak");
       mark.dataset.i = i;
       mark.append(el("b", `${i + 1}`));
@@ -97,6 +99,7 @@ function select(report) {
 function location_(report) {
   const has = report.lintang !== null;
   $("koordinat").textContent = `${has ? `${report.lintang.toFixed(6)}, ${report.bujur.toFixed(6)}` : "Foto ini belum punya lokasi."} · ${report.wilayah}`;
+  if (has) $("koordinat").append(el("br"), mapsLink(report.lintang, report.bujur));
   $("peta-foto").hidden = !has || !window.L;
   if ($("peta-foto").hidden) return;
   map ??= makeMap("peta-foto");
@@ -115,6 +118,7 @@ function resize() {
   $("bingkai").style.width = `${Math.min(stage.clientWidth - 32, tall) * zoom}px`;
 }
 addEventListener("resize", resize);
+new ResizeObserver(resize).observe($("form-tunjuk")); // its height changes with the answer
 $("perbesar").onclick = () => { zoom = Math.min(4, zoom + 0.5); resize(); };
 $("perkecil").onclick = () => { zoom = Math.max(1, zoom - 0.5); resize(); };
 document.querySelectorAll("#mode button").forEach((b) => {
@@ -137,6 +141,49 @@ addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft") step(-1);
   if (event.key === "ArrowRight") step(1);
 });
+
+/* ---------- Visual grounding: one sentence, one box ---------- */
+function unpoint() {
+  $("kotak").classList.remove("fokus");
+  $("kotak").querySelector(".tunjukan")?.remove();
+  $("jawaban").textContent = "";
+  $("jadi-catatan").hidden = $("hapus-sorot").hidden = true;
+}
+
+$("form-tunjuk").onsubmit = async (event) => {
+  event.preventDefault();
+  const report = current;
+  const sentence = $("kalimat").value.trim();
+  unpoint();
+  $("jawaban").textContent = "Mencari…";
+  try {
+    const { kotak, cocok } = await api(`laporan/${report.id}/tunjuk`, "POST", { kalimat: sentence });
+    if (report !== current) return; // another photo was opened meanwhile
+    if (!kotak) return ($("jawaban").textContent = "Tidak ada yang cocok di foto ini.");
+    const { naturalWidth: w, naturalHeight: h } = $("foto");
+    const mark = el("div", undefined, "kotak tunjukan");
+    Object.assign(mark.style, {
+      left: `${(100 * kotak.x1) / w}%`,
+      top: `${(100 * kotak.y1) / h}%`,
+      width: `${(100 * (kotak.x2 - kotak.x1)) / w}%`,
+      height: `${(100 * (kotak.y2 - kotak.y1)) / h}%`,
+    });
+    document.querySelector('#mode [data-mode="kotak"]').click();
+    $("kotak").append(mark);
+    $("kotak").classList.add("fokus");
+    $("jawaban").textContent = `"${sentence}" · keyakinan ${Math.round(100 * kotak.skor)}%${cocok > 1 ? `, tertinggi dari ${cocok} yang cocok` : ""}${kotak.skor < 0.2 ? ". Lemah, periksa dulu" : ""}`;
+    $("jadi-catatan").hidden = $("hapus-sorot").hidden = false;
+    $("jadi-catatan").onclick = () => ($("catatan").value = sentence);
+  } catch (error) {
+    if (report === current) $("jawaban").textContent = error.message;
+  }
+};
+$("hapus-sorot").onclick = unpoint;
+$("chip").replaceChildren(...["lubang paling kiri", "lubang terbesar", "lubang terdekat", "retak paling kanan"].map((text) =>
+  button(text, () => {
+    $("kalimat").value = text;
+    $("form-tunjuk").requestSubmit();
+  }, "chip")));
 
 async function mark(status) {
   const report = current;

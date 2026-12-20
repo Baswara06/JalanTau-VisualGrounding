@@ -86,6 +86,8 @@ MIGRATIONS = (
     CREATE UNIQUE INDEX laporan_sidik ON laporan(sidik);
     CREATE INDEX sesi_pengguna ON sesi(pengguna_id);
     """,
+    # The same photo may be uploaded again, so its fingerprint is no longer unique.
+    "DROP INDEX laporan_sidik",
 )
 
 
