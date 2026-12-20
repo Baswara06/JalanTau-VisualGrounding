@@ -29,7 +29,7 @@ def client(tmp_path, monkeypatch):
     server = FastAPI()
     server.include_router(api.router)
     api._attempts.clear()
-    akun.create_user("admin", "sandi-untuk-tes", "admin")
+    akun.create_user("admin", "sandi-untuk-tes")
     test_client = TestClient(server)
     login = test_client.post("/api/masuk", data={"nama": "admin", "sandi": "sandi-untuk-tes"})
     assert login.status_code == 200
@@ -145,13 +145,8 @@ def test_three_experiments_come_from_results():
     assert result[2]["baris"][0]["metrik"]["Acc@0.5"].startswith("36.9")
 
 
-def test_pages_need_login_and_roles(client):
+def test_pages_need_login(client):
     upload(client)
-    new = {"nama": "Budi", "sandi": "sandi-petugas-1", "peran": "petugas"}
-    assert client.post("/api/pengguna", data=new).status_code == 201
-    assert client.post("/api/pengguna", data=new | {"sandi": "pendek"}).status_code == 422
-    assert client.post("/api/pengguna", data=new | {"peran": "warga"}).status_code == 422
-
     client.post("/api/keluar")
     closed = [
         "proyek",
@@ -169,26 +164,26 @@ def test_pages_need_login_and_roles(client):
     assert upload(client).status_code == 401
     assert client.delete("/api/laporan/1").status_code == 401
 
-    client.post("/api/masuk", data={"nama": "budi", "sandi": "sandi-petugas-1"})
-    assert client.get("/api/laporan").status_code == 200
-    for name in ["pengguna", "audit"]:
-        assert client.get(f"/api/{name}").status_code == 403
-    assert client.delete("/api/laporan/1").status_code == 403
+
+def test_anyone_can_register_and_is_signed_in(client):
+    client.post("/api/keluar")
+    new = {"nama": "Budi", "sandi": "sandi-budi-001"}
+    assert client.post("/api/daftar", data=new | {"sandi": "pendek"}).status_code == 422
+    assert client.post("/api/daftar", data=new).status_code == 201
+    assert client.get("/api/saya").json() == {"id": 2, "nama": "budi"}
+    assert client.post("/api/daftar", data=new).status_code == 422  # name already taken
 
 
-def test_disabled_account_and_repeated_guesses_are_refused(client):
-    akun.create_user("sari", "sandi-petugas-2", "petugas")
-    assert client.post("/api/pengguna/2/aktif", data={"aktif": "false"}).status_code == 200
-    wrong = {"nama": "sari", "sandi": "sandi-petugas-2"}
-    assert client.post("/api/masuk", data=wrong).status_code == 401
+def test_repeated_guesses_are_refused(client):
+    wrong = {"nama": "admin", "sandi": "bukan-sandinya"}
     codes = [client.post("/api/masuk", data=wrong).status_code for _ in range(10)]
-    assert codes[-1] == 429
+    assert codes[0] == 401 and codes[-1] == 429
 
 
 def test_assignment_deadline_filters_and_audit(client):
     upload(client, ruas="Jalan F")
     upload(client, ruas="Jalan G", sumber="Laporan warga")
-    akun.create_user("dedi", "sandi-petugas-3", "petugas")
+    akun.create_user("dedi", "sandi-petugas-3")
     past = (date.today() - timedelta(days=1)).isoformat()
     task = {"petugas_id": 2, "tenggat": date.today().isoformat()}
     assert client.post("/api/laporan/1/tugas", data=task).status_code == 200
@@ -212,22 +207,15 @@ def test_assignment_deadline_filters_and_audit(client):
 
     client.post("/api/masuk", data={"nama": "dedi", "sandi": "sandi-petugas-3"})
     assert names(khusus="tugas-saya") == ["Jalan F"]
-    assert client.post("/api/laporan/1/tugas", data=task).status_code == 403
 
 
-def test_password_change_and_admin_reset(client):
-    akun.create_user("ani", "sandi-petugas-1", "petugas")
-    reset = "/api/pengguna/2/sandi"
-    assert client.post(reset, data={"baru": "pendek"}).status_code == 422
-    assert client.post(reset, data={"baru": "sandi-baru-002"}).status_code == 204
-    client.post("/api/masuk", data={"nama": "ani", "sandi": "sandi-baru-002"})
+def test_password_change_ends_the_session(client):
     wrong = {"lama": "bukan-sandinya", "baru": "sandi-baru-003"}
     assert client.post("/api/sandi", data=wrong).status_code == 403
-    assert client.post("/api/pengguna/1/sandi", data={"baru": "ambil-alih-123"}).status_code == 403
-    right = {"lama": "sandi-baru-002", "baru": "sandi-baru-003"}
+    right = {"lama": "sandi-untuk-tes", "baru": "sandi-baru-003"}
     assert client.post("/api/sandi", data=right).status_code == 204
     assert client.get("/api/saya").status_code == 401
-    assert akun.login("ani", "sandi-baru-003")
+    assert akun.login("admin", "sandi-baru-003")
 
 
 def test_old_database_is_migrated_without_losing_reports(tmp_path, monkeypatch):
@@ -271,6 +259,8 @@ def test_projects_keep_their_photos_apart(client):
 
     rows = {p["nama"]: p for p in client.get("/api/proyek").json()}
     assert rows["Survei 1"]["rata_skor"] == 95.0
+    assert rows["Survei 2"]["belum_ditinjau"] == 1 and rows["Survei 2"]["sampul"] == [3]
+    assert rows["Survei 2"]["sebaran"]["Tinggi"] == rows["Survei 2"]["sebaran"]["Tanpa temuan"] == 1
     assert (rows["Survei 2"]["total_foto"], rows["Survei 2"]["ditutup"]) == (2, 1)
     assert client.get("/api/rekap", params={"proyek": 2}).json()["total_foto"] == 2
     assert client.get("/api/laporan", params={"proyek": 1}).json()["total"] == 1

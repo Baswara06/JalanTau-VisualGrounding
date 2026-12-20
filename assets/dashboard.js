@@ -1,10 +1,7 @@
-// Agency page. All data goes into the page through textContent, never innerHTML.
-const $ = (id) => document.getElementById(id);
+// Dashboard page: projects, maps, and photos.
 const STATUSES = ["Belum ditinjau", "Diverifikasi", "Dijadwalkan", "Dikerjakan", "Selesai", "Ditolak"];
-const SOURCES = ["Survei", "Dokumentasi internal", "Laporan warga"];
 const COLOURS = { Tinggi: "#b42318", Sedang: "#f4b400" };
 const PER_PAGE = 12;
-let me = null;
 let page = 1;
 let uploading = false;
 let officers = [];
@@ -13,23 +10,6 @@ const maps = {};
 let picker = null;
 let pin = null;
 
-const el = (tag, text, cls) => {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (cls) node.className = cls;
-  return node;
-};
-const button = (text, onclick, cls = "btn btn--garis") => {
-  const node = el("button", text, cls);
-  node.type = "button";
-  node.onclick = onclick;
-  return node;
-};
-const options = (select, values, first) => {
-  const keep = select.value;
-  select.replaceChildren(...(first ? [new Option(first, "")] : []), ...values.map((v) => new Option(v)));
-  if ([...select.options].some((o) => o.value === keep)) select.value = keep;
-};
 // Cells may be text or nodes.
 const table = (node, head, rows) => {
   const line = (cells, tag) => {
@@ -44,51 +24,7 @@ const table = (node, head, rows) => {
   node.replaceChildren(line(head, "th"), ...rows.map((r) => line(r, "td")));
 };
 
-async function api(path, method = "GET", data) {
-  const body = data instanceof FormData ? data : data && new URLSearchParams(data);
-  const response = await fetch(`/api/${path}`, { method, body }).catch(() => null);
-  if (!response) throw new Error("Server tidak bisa dihubungi.");
-  if (response.status === 401 && path !== "masuk") showLogin();
-  const result = response.status === 204 ? null : await response.json().catch(() => null);
-  if (response.ok) return result;
-  const detail = result?.detail;
-  throw new Error(typeof detail === "string" ? detail : "Isian tidak valid. Periksa lagi.");
-}
-// Run a form action, showing the outcome in a status line.
-const submit = (form, message, action) => {
-  $(form).onsubmit = async (event) => {
-    event.preventDefault();
-    const send = event.target.querySelector("button");
-    send.disabled = true;
-    try {
-      $(message).textContent = (await action(new FormData(event.target), event.target)) || "";
-    } catch (error) {
-      $(message).textContent = error.message;
-    }
-    send.disabled = false;
-  };
-};
-
-function showLogin() {
-  me = null;
-  project = null;
-  ["isi", "dasbor", "keluar", "menu"].forEach((id) => ($(id).hidden = true));
-  $("masuk").hidden = false;
-  if ($("dialog").open) $("dialog").close();
-  setTimeout(() => document.querySelectorAll(".box").forEach((b) => b.classList.add("on")), 400);
-}
-
 /* ---------- Maps ---------- */
-function makeMap(id) {
-  const made = L.map(id, { preferCanvas: true, scrollWheelZoom: false }).setView([-6.9733, 107.6303], 12);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "© kontributor OpenStreetMap",
-  }).addTo(made);
-  new ResizeObserver(() => made.invalidateSize()).observe($(id));
-  return made;
-}
-
 async function drawMap(id, query, region = "") {
   if (!window.L) return ($(id).textContent = "Peta butuh koneksi internet.");
   const view = (maps[id] ??= { map: makeMap(id) });
@@ -119,51 +55,124 @@ const figures = (id, rows) => $(id).replaceChildren(...rows.map(([name, value]) 
   return item;
 }));
 
+const STATES = [["", "Semua"], ["kosong", "Kosong"], ["tinjau", "Perlu ditinjau"], ["ditangani", "Ditangani"], ["selesai", "Selesai"]];
+let projects = [];
+let state = "";
+
+const stateOf = (p) => !p.total_foto ? "kosong" : p.belum_ditinjau ? "tinjau" : p.ditutup === p.total_foto ? "selesai" : "ditangani";
+const worst = (p) => ["Tinggi", "Sedang", "Rendah"].find((level) => p.sebaran[level]) || "Tanpa temuan";
+const photo = (id) => {
+  const image = el("img");
+  image.src = `/api/foto/${id}`;
+  image.alt = "";
+  image.loading = "lazy";
+  return image;
+};
+
 async function dashboard() {
-  const projects = await api("proyek");
+  projects = await api("proyek");
   const sum = (key) => projects.reduce((total, p) => total + p[key], 0);
-  figures("angka-semua", [
-    ["Proyek", projects.length],
-    ["Foto", sum("total_foto")],
-    ["Belum selesai", sum("foto")],
-    ["Lubang", sum("lubang")],
-    ["Lubang berat", sum("berat")],
-    ["Lewat tenggat", sum("terlambat")],
-  ]);
-  $("proyek").replaceChildren(...(projects.length ? projects.map(projectCard)
-    : [el("p", "Belum ada proyek. Buat proyek pertama, lalu unggah kumpulan fotonya.")]));
+  const count = (name) => projects.filter((p) => stateOf(p) === name).length;
+  const waiting = projects.filter((p) => stateOf(p) === "tinjau");
+  $("ringkas").textContent = projects.length
+    ? `${projects.length} proyek dengan ${sum("total_foto")} foto. ${waiting.length} proyek menunggu ditinjau.`
+    : "Belum ada proyek. Buat proyek pertama, lalu unggah kumpulan fotonya.";
+  [["proyek", projects.length, `${sum("total_foto")} foto`],
+    ["tinjau", sum("belum_ditinjau"), `di ${waiting.length} proyek`],
+    ["berat", sum("berat"), "di foto yang belum selesai"],
+    ["selesai", count("selesai"), "semua foto sudah ditutup"]].forEach(([id, value, note]) => {
+    $(`a-${id}`).textContent = value;
+    $(`k-${id}`).textContent = note;
+  });
+  $("antrean").hidden = !waiting.length;
+  $("tunggu").replaceChildren(...waiting.map(waitingCard));
+  options($("alat").daerah, [...new Set(projects.map((p) => p.daerah))].sort(), "Semua daerah");
+  listProjects();
   await drawMap("peta-semua", "");
-  if (me.peran !== "admin") return;
-  table($("audit"), ["Waktu", "Pelaku", "Aktivitas"],
-    (await api("audit")).map((a) => [a.waktu.replace("T", " "), a.pelaku, a.aksi]));
 }
 
-function projectCard(p) {
-  const box = el("a", undefined, "proyek");
-  box.href = `#/proyek/${p.id}`;
-  const title = el("div");
-  title.append(el("h3", p.nama), el("div", p.daerah, "ket"));
-  const score = el("div", String(p.rata_skor), "proyek__skor");
-  score.append(" ", el("small", "rata-rata skor"));
+function waitingCard(p) {
+  const box = el("article", undefined, "lembar");
+  const cover = el("div", undefined, "sampul");
+  const strip = el("div", undefined, "sampul__kecil");
+  strip.append(...p.sampul.slice(1).map(photo));
+  cover.append(photo(p.sampul[0]), el("span", `${worst(p)} · skor ${p.rata_skor}`, `lencana ${worst(p)}`), strip);
+  const info = el("div", undefined, "lembar__isi");
+  const done = p.total_foto - p.belum_ditinjau;
   const progress = el("progress");
-  progress.max = Math.max(1, p.total_foto);
-  progress.value = p.ditutup;
-  progress.setAttribute("aria-label", "Foto yang sudah ditangani");
-  box.append(title, score, el("div", `${p.total_foto} foto · ${p.lubang} lubang, ${p.berat} berat`),
-    progress, el("div", `${p.ditutup} dari ${p.total_foto} foto sudah ditutup`, "ket"));
-  if (p.terlambat) box.append(el("span", `${p.terlambat} lewat tenggat`, "lencana Terlambat"));
+  progress.max = p.total_foto;
+  progress.value = done;
+  progress.setAttribute("aria-label", "Foto yang sudah ditinjau");
+  const line = el("div", undefined, "baris baris--rapat");
+  line.append(el("span", "Sudah ditinjau", "ket"), el("span", `${done} dari ${p.total_foto} foto`, "ket"));
+  const open = el("a", "Mulai review", "btn btn--sm");
+  open.href = `/review?proyek=${p.id}`;
+  info.append(el("strong", p.nama), el("div", p.daerah, "ket"), line, progress, open);
+  box.append(cover, info);
   return box;
 }
 
-$("buka-proyek").onclick = () => {
-  $("form-proyek").hidden = !$("form-proyek").hidden;
-  if (!$("form-proyek").hidden) $("form-proyek").nama.focus();
+function listProjects() {
+  const { cari, daerah, urut } = Object.fromEntries(new FormData($("alat")));
+  const text = cari.trim().toLowerCase();
+  const found = projects.filter((p) => (!daerah || p.daerah === daerah)
+    && `${p.nama} ${p.daerah}`.toLowerCase().includes(text));
+  // The server already sorts by score.
+  if (urut === "nama") found.sort((a, b) => a.nama.localeCompare(b.nama));
+  if (urut === "baru") found.sort((a, b) => (b.terakhir || "").localeCompare(a.terakhir || ""));
+  $("tab-status").replaceChildren(...STATES.map(([key, label]) => {
+    const tab = button(label, () => {
+      state = key;
+      listProjects();
+    }, "");
+    tab.append(el("small", String(found.filter((p) => !key || stateOf(p) === key).length)));
+    tab.setAttribute("aria-pressed", String(state === key));
+    return tab;
+  }));
+  const shown = found.filter((p) => !state || stateOf(p) === state);
+  table($("proyek"), ["Proyek", "Foto terakhir", "Prioritas per foto", "Lubang", "Skor", "Status"],
+    shown.length ? shown.map(projectRow) : [[projects.length ? "Tidak ada proyek yang cocok." : "Belum ada proyek."]]);
+}
+
+function projectRow(p) {
+  const name = el("a", undefined, "nama-proyek");
+  name.href = `#/proyek/${p.id}`;
+  const text = el("span");
+  text.append(el("strong", p.nama), el("small", p.daerah));
+  name.append(p.sampul.length ? photo(p.sampul[0]) : el("span", undefined, "kosong"), text);
+  const spread = el("div", undefined, "sebaran");
+  const bar = el("div", undefined, "sebaran__bar");
+  Object.entries(p.sebaran).forEach(([level, total]) => {
+    if (!total) return;
+    const part = el("i", undefined, level.split(" ")[0]);
+    part.style.flexGrow = total;
+    part.title = `${level}: ${total} foto`;
+    bar.append(part);
+  });
+  spread.append(bar, el("small", `${p.total_foto} foto`));
+  if (p.terlambat) spread.append(el("span", `${p.terlambat} lewat tenggat`, "lencana Terlambat"));
+  const label = STATES.find(([key]) => key === stateOf(p))[1];
+  return [
+    name,
+    p.terakhir ? new Date(p.terakhir).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "–",
+    spread,
+    `${p.lubang} (${p.berat} berat)`,
+    p.rata_skor,
+    el("span", label, `lencana ${stateOf(p)}`),
+  ];
+}
+
+$("alat").oninput = listProjects;
+$("alat").onsubmit = (event) => event.preventDefault();
+$("cari-atas").oninput = () => {
+  if (location.hash && location.hash !== "#/") location.hash = "#/";
+  $("alat").cari.value = $("cari-atas").value;
+  listProjects();
 };
-submit("form-proyek", "pesan-proyek", async (data, form) => {
-  const made = await api("proyek", "POST", data);
-  form.reset();
-  form.hidden = true;
-  location.hash = `#/proyek/${made.id}`;
+addEventListener("keydown", (event) => {
+  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return;
+  event.preventDefault();
+  $("cari-atas").focus();
 });
 
 /* ---------- One project ---------- */
@@ -189,7 +198,26 @@ async function refresh() {
     s.ruas.length
       ? s.ruas.map((r) => [r.urutan, r.ruas, r.wilayah, el("span", r.tingkat, `lencana ${r.tingkat}`), r.prioritas, r.foto, r.lubang, r.berat])
       : [["Belum ada kerusakan yang perlu diperiksa."]]);
-  await Promise.all([drawMap("peta", `?proyek=${project.id}`, region), refreshPhotos()]);
+  await Promise.all([drawMap("peta", `?proyek=${project.id}`, region), refreshPhotos(), workflow()]);
+}
+
+// Upload, analysis, review, report. Photos are analysed on upload, so steps 1 and 2 finish together.
+async function workflow() {
+  const id = project.id;
+  const count = async (status) => (await api(`laporan?${new URLSearchParams({ proyek: id, status, per: 1 })}`)).total;
+  const [total, waiting] = await Promise.all([count(""), count("Belum ditinjau")]);
+  const at = !total ? 0 : waiting ? 2 : 3;
+  [...$("alur").children].forEach((li, i) => (li.className = i < at ? "lewat" : i === at ? "aktif" : ""));
+  const [text, action, href] = [
+    ["Langkah 1: Unggah foto. Proyek ini belum punya foto.", "Unggah foto", ""],
+    [], ["Langkah 3: Review hasil. " + `${waiting} dari ${total} foto belum direview.`, "Mulai review", `/review?proyek=${id}`],
+    ["Langkah 4: Laporan. Semua foto sudah direview.", "Unduh laporan (CSV)", `/api/rekap.csv?proyek=${id}`],
+  ][at];
+  $("alur-teks").textContent = text;
+  $("alur-aksi").textContent = action;
+  if (href) $("alur-aksi").href = href;
+  else $("alur-aksi").removeAttribute("href");
+  $("alur-aksi").onclick = href ? null : () => $("unggah").scrollIntoView({ behavior: "smooth" });
 }
 
 /* ---------- Photos ---------- */
@@ -258,12 +286,10 @@ function manage(report) {
   $("dialog-pesan").textContent = "";
   ["d-status", "d-tugas", "d-data"].forEach((id) => $(id).reset());
   $("d-status").status.value = report.status;
-  $("d-tugas").hidden = me.peran !== "admin";
   $("d-tugas").petugas_id.replaceChildren(...officers.map((o) => new Option(o.nama, o.id)));
   if (report.petugas_id) $("d-tugas").petugas_id.value = report.petugas_id;
   $("d-tugas").tenggat.value = report.tenggat || "";
   ["wilayah", "ruas", "lintang", "bujur"].forEach((k) => ($("d-data")[k].value = report[k] ?? ""));
-  $("hapus").hidden = me.peran !== "admin";
   showHistory(report);
   submit("d-status", "dialog-pesan", async (data) => {
     await api(`laporan/${report.id}/status`, "POST", data);
@@ -271,7 +297,7 @@ function manage(report) {
   });
   submit("d-tugas", "dialog-pesan", async (data) => {
     await api(`laporan/${report.id}/tugas`, "POST", data);
-    return done("Petugas ditugaskan.");
+    return done("Penanggung jawab ditetapkan.");
   });
   submit("d-data", "dialog-pesan", async (data) => {
     await api(`laporan/${report.id}/data`, "POST", data);
@@ -318,8 +344,10 @@ function showHistory(report) {
 
 /* ---------- Batch upload ---------- */
 submit("form", "status", async (fields, form) => {
-  const files = fields.getAll("foto");
+  const files = imagesFrom([...fields.getAll("foto"), ...fields.getAll("folder")]);
   fields.delete("foto");
+  fields.delete("folder");
+  if (!files.length) return "Pilih foto atau folder berisi foto dulu.";
   const target = project.id;
   uploading = true;
   fields.set("proyek", target);
@@ -345,55 +373,12 @@ submit("form", "status", async (fields, form) => {
   uploading = false;
   $("maju").hidden = true;
   $("gagal").replaceChildren(...failed.map((text) => el("li", text)));
-  form.foto.value = "";
+  form.foto.value = form.folder.value = "";
   // The user may have opened another project while the batch was running.
   if (project?.id === target) await refresh();
   else if (me && !project) await dashboard();
   const saved = files.length - failed.length;
   return `${saved} dari ${files.length} foto tersimpan: ${damaged} ada kerusakan, ${located} punya lokasi GPS.`;
-});
-
-/* ---------- Accounts ---------- */
-async function refreshUsers() {
-  const users = await api("pengguna");
-  officers = users.filter((u) => u.aktif);
-  table($("pengguna"), ["Nama", "Peran", "Status", "Aksi"], users.map((u) => {
-    const actions = el("span");
-    if (u.id !== me.id) actions.append(
-      button(u.aktif ? "Nonaktifkan" : "Aktifkan", () =>
-        change(`pengguna/${u.id}/aktif`, { aktif: !u.aktif }, "Akun diperbarui.")),
-      button("Ganti sandi", () => {
-        const next = prompt(`Kata sandi baru untuk ${u.nama}, minimal 10 karakter:`);
-        if (next) change(`pengguna/${u.id}/sandi`, { baru: next }, "Kata sandi diganti.");
-      }));
-    return [u.nama, u.peran, u.aktif ? "Aktif" : "Nonaktif", actions];
-  }));
-}
-async function change(path, data, message) {
-  try {
-    await api(path, "POST", data);
-    $("pesan-akun").textContent = message;
-  } catch (error) {
-    $("pesan-akun").textContent = error.message;
-  }
-  refreshUsers();
-}
-submit("form-akun", "pesan-akun", async (data, form) => {
-  await api("pengguna", "POST", data);
-  form.reset();
-  await refreshUsers();
-  return "Akun ditambahkan.";
-});
-submit("form-sandi", "pesan-sandi", async (data, form) => {
-  await api("sandi", "POST", data);
-  form.reset();
-  showLogin();
-  $("pesan-masuk").textContent = "Kata sandi diganti. Silakan masuk lagi.";
-});
-submit("form-masuk", "pesan-masuk", async (data, form) => {
-  await api("masuk", "POST", data);
-  form.reset();
-  await start();
 });
 
 /* ---------- Page ---------- */
@@ -414,24 +399,15 @@ $("pilih-wilayah").onchange = () => {
 $("mundur").onclick = () => { page -= 1; refreshPhotos(); };
 $("lanjut").onclick = () => { page += 1; refreshPhotos(); };
 $("tutup").onclick = () => $("dialog").close();
-$("keluar").onclick = async () => {
-  await api("keluar", "POST");
-  showLogin();
-};
 options($("form").sumber, SOURCES);
 options($("saring").sumber, SOURCES, "Semua");
 options($("saring").status, STATUSES, "Semua");
 options($("d-status").status, STATUSES);
 
 async function start() {
-  const response = await fetch("/api/saya");
-  if (!response.ok) return showLogin();
-  me = await response.json();
-  $("masuk").hidden = true;
-  ["keluar", "menu"].forEach((id) => ($(id).hidden = false));
-  $("keluar").textContent = `Keluar (${me.nama})`;
-  $("kelola").hidden = me.peran !== "admin";
-  if (me.peran === "admin") await refreshUsers();
+  if (!(await signedIn())) return;
+  officers = await api("pengguna");
+  $("dasbor").hidden = false;
   await route();
 }
 
@@ -458,7 +434,6 @@ async function route() {
   $("ubah-proyek").nama.value = project.nama;
   $("ubah-proyek").daerah.value = project.daerah;
   $("unduh").href = `/api/rekap.csv?proyek=${project.id}`;
-  $("hapus-proyek").hidden = me.peran !== "admin";
   await refresh();
 }
 addEventListener("hashchange", route);
@@ -482,14 +457,4 @@ $("hapus-proyek").onclick = async () => {
   }
 };
 
-fetch("/api/eksperimen").then((r) => r.json()).then((experiments) => {
-  $("hasil-eksperimen").replaceChildren(...experiments.flatMap((e) => {
-    const columns = Object.keys(e.baris[0].metrik);
-    const wrap = el("div", undefined, "tabel");
-    const node = el("table");
-    table(node, ["Model", ...columns], e.baris.map((r) => [r.model, ...columns.map((c) => r.metrik[c])]));
-    wrap.append(node);
-    return [el("h3", e.judul), wrap, el("p", `Sumber: ${e.sumber}`, "ket")];
-  }));
-});
 start();

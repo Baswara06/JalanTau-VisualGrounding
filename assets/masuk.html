@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JalanTau — Masuk</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/landing.css?v=20">
+<link rel="stylesheet" href="/static/halaman.css?v=4">
+<script src="/static/umum.js?v=5" defer></script>
+<script src="/static/masuk.js?v=1" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__in">
+    <a href="/" class="nav__logo"><img src="/static/logo-dark.svg" alt="JalanTau, ke beranda"></a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <svg class="hero__pic" viewBox="0 0 1672 941" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <image href="/static/hero.jpg?v=3" width="1672" height="941"/>
+    <g class="box"><rect class="box__fill" x="893" y="517" width="392" height="55"/><path class="box__line" pathLength="1" d="M893 517h392v55h-392z"/><path class="box__corner" d="M893 533v-16h16M1269 517h16v16M1285 556v16h-16M909 572h-16v-16"/></g>
+    <g class="box"><rect class="box__fill" x="1118" y="604" width="436" height="84"/><path class="box__line" pathLength="1" d="M1118 604h436v84h-436z"/><path class="box__corner" d="M1118 634v-30h30M1524 604h30v30M1554 658v30h-30M1148 688h-30v-30"/></g>
+  </svg>
+  <div class="wrap gerbang">
+    <div>
+      <span class="eyebrow">Untuk Dinas PU &amp; pengelola infrastruktur jalan</span>
+      <h1>Kumpulan Foto Jadi<br><em>Prioritas Perbaikan</em></h1>
+      <p>Unggah dokumentasi jalan tiap wilayah. JalanTau menandai kerusakannya, memperkirakan ukuran lubang, dan memetakan sebarannya.</p>
+    </div>
+    <div class="panel">
+      <form id="form-masuk">
+        <h2>Masuk</h2>
+        <label>Nama pengguna<input name="nama" required maxlength="40" autocomplete="username" autocapitalize="none"></label>
+        <label>Kata sandi<input name="sandi" type="password" required autocomplete="current-password"></label>
+        <button class="btn">Masuk</button>
+        <p id="pesan-masuk" role="alert"></p>
+        <p class="ket">Belum punya akun? <a href="#daftar">Daftar</a></p>
+      </form>
+      <form id="form-daftar" hidden>
+        <h2>Daftar</h2>
+        <label>Nama pengguna<input name="nama" required maxlength="40" autocomplete="username" autocapitalize="none"></label>
+        <label>Kata sandi, min. 10 karakter<input name="sandi" type="password" required minlength="10" autocomplete="new-password"></label>
+        <label>Ulangi kata sandi<input name="ulang" type="password" required minlength="10" autocomplete="new-password"></label>
+        <button class="btn">Buat akun</button>
+        <p id="pesan-daftar" role="alert"></p>
+        <p class="ket">Sudah punya akun? <a href="#masuk">Masuk</a></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Herman Family · Prototipe tugas besar Computer Vision</span>
+  <a href="/app/">Cari satu foto dengan kalimat</a>
+</div></footer>
+</body>
+</html>

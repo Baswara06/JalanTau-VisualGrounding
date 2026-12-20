@@ -363,9 +363,14 @@ def build_server() -> FastAPI:
 
     server.include_router(api_router)
 
-    @server.get("/dinas", include_in_schema=False)
-    def agency() -> FileResponse:
-        return FileResponse(ASSETS_DIR / "dinas.html", headers={"Cache-Control": "no-cache"})
+    def add_page(path: str, name: str) -> None:
+        def page() -> FileResponse:
+            return FileResponse(ASSETS_DIR / name, headers={"Cache-Control": "no-cache"})
+
+        server.add_api_route(path, page, include_in_schema=False)
+
+    for name in ("masuk", "dashboard", "akun", "proyek-baru", "review"):
+        add_page(f"/{name}", f"{name}.html")
 
     @server.get("/", include_in_schema=False)
     def landing() -> FileResponse:

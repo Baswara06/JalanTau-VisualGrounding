@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JalanTau — Review hasil</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/landing.css?v=20">
+<link rel="stylesheet" href="/static/halaman.css?v=9">
+<script src="/static/umum.js?v=5" defer></script>
+<script src="/static/review.js?v=2" defer></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__in">
+    <a href="/" class="nav__logo"><img src="/static/logo-dark.svg" alt="JalanTau, ke beranda"></a>
+    <nav class="tab-nav" aria-label="Navigasi utama">
+      <a href="/dashboard">Proyek</a>
+      <a href="/app/">Uji cepat</a>
+    </nav>
+    <a class="btn btn--sm baru" href="/proyek-baru">Proyek baru</a>
+    <details class="akun-menu" id="menu-akun" hidden>
+      <summary aria-label="Menu akun"><span class="avatar" aria-hidden="true"></span></summary>
+      <div class="akun-menu__isi">
+        <div class="akun-menu__siapa">
+          <span class="avatar" aria-hidden="true"></span>
+          <strong id="nama-akun"></strong>
+        </div>
+        <a href="/akun">Akun</a>
+        <button type="button" id="keluar">Keluar</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="review" hidden>
+  <div class="rv-atas">
+    <a id="balik" class="balik">← <span id="nama"></span></a>
+    <span id="posisi"></span>
+    <progress id="maju" aria-label="Foto yang sudah direview"></progress>
+    <span id="sudah" class="ket"></span>
+    <a id="selesai" class="btn btn--sm" hidden>Semua sudah direview, buka laporan</a>
+  </div>
+  <div class="rv">
+    <aside class="rv-kiri">
+      <label class="saklar"><input type="checkbox" id="belum-saja"> Hanya yang belum direview</label>
+      <div id="daftar"></div>
+    </aside>
+    <section class="rv-tengah">
+      <div class="rv-alat">
+        <div class="saring-status" id="mode" role="group" aria-label="Tampilan foto">
+          <button type="button" data-mode="kotak" aria-pressed="true">Kotak</button>
+          <button type="button" data-mode="asli" aria-pressed="false">Foto asli</button>
+        </div>
+        <span>
+          <button type="button" class="btn btn--garis btn--sm" id="perkecil" aria-label="Perkecil">−</button>
+          <button type="button" class="btn btn--garis btn--sm" id="perbesar" aria-label="Perbesar">+</button>
+        </span>
+      </div>
+      <div class="rv-panggung"><div id="bingkai"><img id="foto" alt="Foto jalan yang direview"><div id="kotak"></div></div></div>
+      <div class="rv-alat">
+        <button type="button" class="btn btn--garis btn--sm" id="mundur">Sebelumnya</button>
+        <span id="ukuran" class="ket"></span>
+        <button type="button" class="btn btn--garis btn--sm" id="lanjut">Berikutnya</button>
+      </div>
+    </section>
+    <aside class="rv-kanan">
+      <div>
+        <span class="ket">Skor prioritas dari model</span>
+        <div class="rv-skor"><strong id="skor"></strong><span id="tingkat" class="lencana"></span></div>
+        <progress id="batang" max="100" aria-label="Skor 0 sampai 100"></progress>
+      </div>
+      <ul id="temuan"></ul>
+      <label>Catatan temuan<textarea id="catatan" maxlength="300" rows="3" placeholder="contoh: lubang di lajur kiri, dekat tikungan"></textarea></label>
+      <button type="button" class="btn" id="verifikasi">Tandai sudah direview</button>
+      <button type="button" class="btn btn--garis bahaya" id="tolak">Salah deteksi, tolak</button>
+      <label class="saklar"><input type="checkbox" id="otomatis" checked> Lanjut ke foto berikutnya</label>
+      <p id="pesan" class="ket" role="status"></p>
+      <div>
+        <h3>Lokasi pengambilan</h3>
+        <div id="peta-foto" class="peta" role="region" aria-label="Lokasi foto"></div>
+        <p class="ket" id="koordinat"></p>
+      </div>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

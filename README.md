@@ -59,7 +59,7 @@ ada di [docs/model-notes.md](docs/model-notes.md), dan rincian lengkap dari eval
 
 ## Alur penggunaan
 
-1. Buka landing page, lalu tekan **Masuk** atau **Pantau Sekarang**. Tidak perlu login.
+1. Buka landing page, lalu tekan **Cek Cepat**. Tidak perlu login.
 2. Unggah foto jalan atau pilih salah satu pasangan contoh.
 3. Tulis deskripsi kerusakan atau pilih contoh deskripsi.
 4. Atur ambang skor bila perlu, lalu klik **Cari kerusakan**.
@@ -229,34 +229,37 @@ tidak ada. Keduanya pasangan pilihan, jadi bukan gambaran akurasi rata-rata.
 Foto untuk tombol contoh ada di folder `examples/`. Foto contoh harus di bawah 500 KB dan
 lisensinya mengizinkan dipakai ulang.
 
-## Aplikasi Dinas PU
+## Aplikasi pemantauan jalan
 
-Pengguna aplikasi ini adalah Dinas PU, yang sudah punya kumpulan foto jalan dari survei,
-dokumentasi internal, atau laporan warga. Alurnya: beranda (`/`) → masuk → dashboard semua
-proyek/daerah → halaman proyek, semuanya di http://127.0.0.1:7860/dinas.
+Aplikasi ini untuk pengelola jalan, misalnya Dinas PU atau perusahaan di bidang infrastruktur jalan,
+yang sudah punya kumpulan foto jalan dari survei, dokumentasi internal, atau laporan warga. Alurnya: beranda (`/`) → masuk atau daftar (`/masuk`)
+→ dashboard semua proyek/daerah (`/dashboard`) → halaman proyek. Profil akun ada di `/akun`.
 
 | Halaman | Isi |
 |---|---|
-| Dashboard | Kartu tiap proyek, peta semua proyek, tiga eksperimen, akun, jejak aktivitas |
+| Dashboard | Ringkasan angka, proyek yang menunggu ditinjau, tabel semua proyek, peta |
 | Proyek | Kondisi per wilayah, peta, urutan ruas, unggah banyak foto, daftar foto, rekap CSV |
+| Proyek baru (`/proyek-baru`) | Tiga langkah: data proyek, foto (satuan atau satu folder), lalu tinjau lokasi: geotag EXIF tampil di peta, foto tanpa geotag diisi manual |
+| Review hasil (`/review?proyek=<id>`) | Periksa kotak tiap foto, beri catatan, tandai sudah direview atau tolak |
+| Akun (lewat logo akun) | Nama akun dan ganti kata sandi |
 
 Setiap foto dianalisis untuk empat jenis kerusakan. Lokasi dibaca dari GPS di foto atau dipilih di
-peta. Petugas lalu memeriksa hasilnya, mengubah status, dan admin memberi tugas dengan tenggat. Foto
+peta. Petugas lalu memeriksa hasilnya, mengubah status, lalu menetapkan penanggung jawab dan tenggat. Foto
 yang ditandai `Selesai` atau `Ditolak` (salah deteksi) tidak lagi masuk antrean.
 
 **Batasan.** Skor prioritas dan tingkat keparahan (`src/rekap.py`) adalah aturan bantu yang belum
-divalidasi oleh dinas. Keparahan lubang memakai luas kotak dibanding luas foto: Ringan < 0,4%,
+divalidasi oleh pengelola jalan. Keparahan lubang memakai luas kotak dibanding luas foto: Ringan < 0,4%,
 Sedang 0,4–1,4%, Berat ≥ 1,4%, yaitu tertil dari 525 lubang beranotasi di split train. Kedalaman
 tidak terukur dan jarak kamera memengaruhi hasilnya.
 
 ### Akun
 
 ```bash
-python scripts/buat_admin.py   # sekali, membuat admin pertama
+python scripts/buat_akun.py   # opsional; akun juga bisa dibuat lewat halaman Daftar
 ```
 
-Peran `petugas` mengelola proyek dan foto. Hanya `admin` yang mengelola akun, memberi tugas,
-menghapus data, melihat jejak aktivitas, dan mengganti kata sandi yang lupa.
+Semua akun setara: siapa pun bisa mendaftar, dan setiap akun melihat serta bisa mengubah dan
+menghapus data yang sama. Belum ada pemulihan kata sandi yang lupa.
 
 ### Database
 
@@ -273,14 +276,14 @@ File cadangan berisi foto dan akun, jadi jangan dibagikan ke publik.
 ### Akses bersama
 
 Agar bisa dibuka anggota lain di Wi-Fi yang sama, jalankan `GRADIO_SERVER_NAME=0.0.0.0 python app.py`
-lalu buka `http://<IP-laptop>:7860/dinas`. Koneksinya HTTP tanpa enkripsi, jadi pakai hanya di
+lalu buka `http://<IP-laptop>:7860/masuk`. Koneksinya HTTP tanpa enkripsi, jadi pakai hanya di
 jaringan tepercaya. Untuk internet, letakkan di belakang HTTPS.
 
 ### Mengubah aplikasi
 
 | Yang diubah | File |
 |---|---|
-| Tampilan Dinas | `assets/dinas.html`, `assets/dinas.js`, `assets/dinas.css` (memakai gaya `landing.css`) |
+| Halaman masuk, dashboard, akun | `assets/{masuk,dashboard,akun}.{html,js}`, `assets/umum.js`, `assets/halaman.css` |
 | Endpoint `/api/...` | `src/api.py` |
 | Proyek, skor, keparahan, rekap | `src/rekap.py` |
 | Skema database, cadangan | `src/db.py` |

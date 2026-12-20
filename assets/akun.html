@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JalanTau — Akun</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/landing.css?v=20">
+<link rel="stylesheet" href="/static/halaman.css?v=4">
+<script src="/static/umum.js?v=5" defer></script>
+<script src="/static/akun.js?v=1" defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__in">
+    <a href="/" class="nav__logo"><img src="/static/logo-dark.svg" alt="JalanTau, ke beranda"></a>
+    <nav class="tab-nav" aria-label="Navigasi utama">
+      <a href="/dashboard">Proyek</a>
+      <a href="/app/">Uji cepat</a>
+    </nav>
+    <a class="btn btn--sm baru" href="/proyek-baru">Proyek baru</a>
+    <details class="akun-menu" id="menu-akun" hidden>
+      <summary aria-label="Menu akun"><span class="avatar" aria-hidden="true"></span></summary>
+      <div class="akun-menu__isi">
+        <div class="akun-menu__siapa">
+          <span class="avatar" aria-hidden="true"></span>
+          <strong id="nama-akun"></strong>
+        </div>
+        <a href="/akun">Akun</a>
+        <button type="button" id="keluar">Keluar</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="profil" hidden>
+<section class="kepala">
+  <div class="wrap">
+    <a class="kembali" href="/dashboard">← Dashboard</a>
+    <div class="profil">
+      <span class="avatar" aria-hidden="true"></span>
+      <h1 id="nama-profil"></h1>
+    </div>
+  </div>
+</section>
+
+<section class="wrap bagian">
+  <h2>Ganti Kata Sandi</h2>
+  <form id="form-sandi" class="panel kisi">
+    <label>Kata sandi lama<input name="lama" type="password" required autocomplete="current-password"></label>
+    <label>Kata sandi baru, min. 10 karakter<input name="baru" type="password" required minlength="10" autocomplete="new-password"></label>
+    <button class="btn btn--garis">Ganti kata sandi</button>
+  </form>
+  <p id="pesan-sandi" role="status"></p>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Herman Family · Prototipe tugas besar Computer Vision</span>
+  <a href="/app/">Cari satu foto dengan kalimat</a>
+</div></footer>
+</body>
+</html>

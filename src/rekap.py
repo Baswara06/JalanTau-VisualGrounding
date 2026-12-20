@@ -128,6 +128,15 @@ def list_projects() -> list[dict]:
         project["total_foto"] = len(reports)
         project["ditutup"] = sum(r["status"] in CLOSED for r in reports)
         project["terlambat"] = sum(r["terlambat"] for r in reports)
+        waiting = [r for r in reports if r["status"] == STATUSES[0]]
+        project["belum_ditinjau"] = len(waiting)
+        project["sebaran"] = {
+            name: sum(r["tingkat"] == name for r in reports)
+            for name in ("Tinggi", "Sedang", "Rendah", "Tanpa temuan")
+        }
+        # Cover photos for the dashboard: waiting ones first, highest priority first.
+        project["sampul"] = [r["id"] for r in (waiting or reports)[:4]]
+        project["terakhir"] = max((r["dibuat"] for r in reports), default=None)
     return sorted(projects, key=lambda p: (-p["rata_skor"], p["nama"]))
 
 

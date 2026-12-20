@@ -1,4 +1,4 @@
-"""Agency accounts and sessions. Passwords and session tokens are stored hashed."""
+"""User accounts and sessions. Passwords and session tokens are stored hashed."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ from contextlib import closing
 
 from src.db import connect
 
-ROLES = ("admin", "petugas")
 MIN_PASSWORD = 10
 SESSION_SECONDS = 8 * 3600
 
@@ -34,18 +33,16 @@ def _check_length(password: str) -> None:
         raise ValueError(f"Kata sandi minimal {MIN_PASSWORD} karakter.")
 
 
-def create_user(name: str, password: str, role: str) -> None:
+def create_user(name: str, password: str) -> None:
     name = name.strip().lower()
     if not name or len(name) > 40:
         raise ValueError("Nama pengguna wajib diisi, maksimal 40 karakter.")
-    if role not in ROLES:
-        raise ValueError(f"Peran harus salah satu dari: {', '.join(ROLES)}.")
     _check_length(password)
     try:
         with closing(connect()) as db, db:
             db.execute(
                 "INSERT INTO pengguna (nama, peran, sandi) VALUES (?, ?, ?)",
-                (name, role, _hash(password, secrets.token_bytes(16))),
+                (name, "pengguna", _hash(password, secrets.token_bytes(16))),
             )
     except sqlite3.IntegrityError as error:
         raise ValueError("Nama pengguna sudah dipakai.") from error
@@ -73,7 +70,7 @@ def user_of(token: str | None) -> dict | None:
         return None
     with closing(connect()) as db:
         row = db.execute(
-            "SELECT p.id, p.nama, p.peran FROM sesi s JOIN pengguna p ON p.id = s.pengguna_id "
+            "SELECT p.id, p.nama FROM sesi s JOIN pengguna p ON p.id = s.pengguna_id "
             "WHERE s.token = ? AND s.berakhir > ? AND p.aktif = 1",
             (_token_key(token), time.time()),
         ).fetchone()
@@ -87,24 +84,16 @@ def logout(token: str) -> None:
 
 def list_users() -> list[dict]:
     with closing(connect()) as db:
-        rows = db.execute("SELECT id, nama, peran, aktif FROM pengguna ORDER BY id")
+        rows = db.execute("SELECT id, nama FROM pengguna WHERE aktif = 1 ORDER BY id")
         return [dict(row) for row in rows]
 
 
-def set_active(user_id: int, active: bool) -> bool:
-    with closing(connect()) as db, db:
-        changed = db.execute("UPDATE pengguna SET aktif = ? WHERE id = ?", (active, user_id))
-        if not active:
-            db.execute("DELETE FROM sesi WHERE pengguna_id = ?", (user_id,))
-    return changed.rowcount == 1
-
-
-def set_password(user_id: int, new: str, old: str | None = None) -> bool:
-    """Change a password and end every session. Pass `old` when users change their own."""
+def set_password(user_id: int, new: str, old: str) -> bool:
+    """Change your own password and end every session."""
     _check_length(new)
     with closing(connect()) as db, db:
         row = db.execute("SELECT sandi FROM pengguna WHERE id = ?", (user_id,)).fetchone()
-        if row is None or (old is not None and not _matches(old, row["sandi"])):
+        if row is None or not _matches(old, row["sandi"]):
             return False
         hashed = _hash(new, secrets.token_bytes(16))
         db.execute("UPDATE pengguna SET sandi = ? WHERE id = ?", (hashed, user_id))

@@ -1,4 +1,4 @@
-"""REST API of the damage register, used by the /dinas page and testable with Postman."""
+"""REST API of the damage register, used by the web pages and testable with Postman."""
 
 from __future__ import annotations
 
@@ -55,29 +55,14 @@ def staff(jalantau_sesi: Annotated[str | None, Cookie()] = None) -> dict:
     return user
 
 
-def admin(user: Annotated[dict, Depends(staff)]) -> dict:
-    if user["peran"] != "admin":
-        raise HTTPException(403, "Hanya admin yang boleh melakukan ini.")
-    return user
-
-
 Staff = Annotated[dict, Depends(staff)]
-Admin = Annotated[dict, Depends(admin)]
 # Rough bounds of Indonesia; a swapped latitude and longitude falls outside them.
 Latitude = Annotated[float | None, Form(ge=-11.5, le=6.5)]
 Longitude = Annotated[float | None, Form(ge=94.5, le=141.5)]
 STAFF = [Depends(staff)]
-ADMIN = [Depends(admin)]
 
 
-@router.post("/masuk")
-def sign_in(
-    request: Request,
-    response: Response,
-    nama: Annotated[str, Form(max_length=40)],
-    sandi: Annotated[str, Form(max_length=200)],
-) -> dict:
-    limit(request, "masuk", 8, 300)
+def _start_session(request: Request, response: Response, nama: str, sandi: str) -> dict:
     token = akun.login(nama, sandi)
     if token is None:
         raise HTTPException(401, "Nama pengguna atau kata sandi salah.")
@@ -92,6 +77,34 @@ def sign_in(
     user = akun.user_of(token)
     rekap.record(user["nama"], "masuk")
     return user
+
+
+@router.post("/masuk")
+def sign_in(
+    request: Request,
+    response: Response,
+    nama: Annotated[str, Form(max_length=40)],
+    sandi: Annotated[str, Form(max_length=200)],
+) -> dict:
+    limit(request, "masuk", 8, 300)
+    return _start_session(request, response, nama, sandi)
+
+
+@router.post("/daftar", status_code=201)
+def register(
+    request: Request,
+    response: Response,
+    nama: Annotated[str, Form(max_length=40)],
+    sandi: Annotated[str, Form(max_length=200)],
+) -> dict:
+    """Anyone can create an account; it is signed in right away."""
+    limit(request, "daftar", 5, 600)
+    try:
+        akun.create_user(nama, sandi)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    rekap.record(nama.strip().lower(), "membuat akun")
+    return _start_session(request, response, nama, sandi)
 
 
 @router.post("/keluar", status_code=204)
@@ -133,50 +146,10 @@ def health() -> dict:
     return {"status": "ok", "versi_database": version, "model": MODEL_NAME}
 
 
-@router.get("/pengguna", dependencies=ADMIN)
+@router.get("/pengguna", dependencies=STAFF)
 def users() -> list[dict]:
+    """Accounts that a photo can be assigned to."""
     return akun.list_users()
-
-
-@router.post("/pengguna", status_code=201)
-def add_user(
-    user: Admin,
-    nama: Annotated[str, Form()],
-    sandi: Annotated[str, Form(max_length=200)],
-    peran: Annotated[str, Form()],
-) -> dict:
-    try:
-        akun.create_user(nama, sandi, peran)
-    except ValueError as error:
-        raise HTTPException(422, str(error)) from error
-    nama = nama.strip().lower()
-    rekap.record(user["nama"], f"menambah akun {nama} ({peran})")
-    return {"nama": nama, "peran": peran}
-
-
-@router.post("/pengguna/{user_id}/aktif")
-def toggle_user(
-    user_id: int, aktif: Annotated[bool, Form()], user: Annotated[dict, Depends(admin)]
-) -> dict:
-    if user_id == user["id"]:
-        raise HTTPException(422, "Admin tidak bisa menonaktifkan akunnya sendiri.")
-    if not akun.set_active(user_id, aktif):
-        raise HTTPException(404, "Pengguna tidak ditemukan.")
-    action = "mengaktifkan" if aktif else "menonaktifkan"
-    rekap.record(user["nama"], f"{action} akun {akun.name_of(user_id)}")
-    return {"aktif": aktif}
-
-
-@router.post("/pengguna/{user_id}/sandi", status_code=204)
-def reset_password(user_id: int, baru: Annotated[str, Form(max_length=200)], user: Admin) -> None:
-    """For a forgotten password: an admin sets a new one and the user changes it later."""
-    try:
-        changed = akun.set_password(user_id, baru)
-    except ValueError as error:
-        raise HTTPException(422, str(error)) from error
-    if not changed:
-        raise HTTPException(404, "Pengguna tidak ditemukan.")
-    rekap.record(user["nama"], f"mengganti kata sandi akun {akun.name_of(user_id)}")
 
 
 def _clean(value: str, label: str) -> str:
@@ -225,7 +198,7 @@ def edit_project(project_id: int, user: Staff, nama: ProjectText, daerah: Projec
 
 
 @router.delete("/proyek/{project_id}", status_code=204)
-def remove_project(project_id: int, user: Admin) -> None:
+def remove_project(project_id: int, user: Staff) -> None:
     try:
         found = rekap.delete_project(project_id)
     except ValueError as error:
@@ -351,7 +324,7 @@ def assign(
     report_id: int,
     petugas_id: Annotated[int, Form()],
     tenggat: Annotated[str, Form()],
-    user: Admin,
+    user: Staff,
 ) -> dict:
     try:
         found = rekap.assign(report_id, petugas_id, tenggat)
@@ -414,7 +387,7 @@ def map_points(proyek: int | None = None) -> list[dict]:
     ]
 
 
-@router.get("/audit", dependencies=ADMIN)
+@router.get("/audit", dependencies=STAFF)
 def audit() -> list[dict]:
     return rekap.audit_trail()
 
@@ -504,7 +477,7 @@ def photo(report_id: int) -> FileResponse:
 
 
 @router.delete("/laporan/{report_id}", status_code=204)
-def remove(report_id: int, user: Admin) -> None:
+def remove(report_id: int, user: Staff) -> None:
     if not rekap.delete_report(report_id):
         raise HTTPException(404, "Laporan tidak ditemukan.")
     rekap.record(user["nama"], f"menghapus laporan #{report_id}")

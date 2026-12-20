@@ -14,6 +14,28 @@
       "name": "Akun",
       "item": [
         {
+          "name": "Daftar akun baru",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/daftar",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "sandi",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Masuk",
           "request": {
             "method": "POST",
@@ -69,6 +91,20 @@
           "request": {
             "method": "POST",
             "url": "{{base}}/api/keluar"
+          }
+        },
+        {
+          "name": "Daftar akun",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/pengguna"
+          }
+        },
+        {
+          "name": "Jejak aktivitas",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/audit"
           }
         }
       ]
@@ -128,7 +164,7 @@
           }
         },
         {
-          "name": "Hapus proyek 1 (admin, harus kosong)",
+          "name": "Hapus proyek 1 (harus kosong)",
           "request": {
             "method": "DELETE",
             "url": "{{base}}/api/proyek/1"
@@ -250,7 +286,7 @@
           }
         },
         {
-          "name": "Tugaskan foto 1 (admin)",
+          "name": "Tugaskan foto 1",
           "request": {
             "method": "POST",
             "url": "{{base}}/api/laporan/1/tugas",
@@ -272,7 +308,7 @@
           }
         },
         {
-          "name": "Hapus foto 1 (admin)",
+          "name": "Hapus foto 1",
           "request": {
             "method": "DELETE",
             "url": "{{base}}/api/laporan/1"
@@ -316,86 +352,6 @@
           "request": {
             "method": "GET",
             "url": "{{base}}/api/sehat"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Admin",
-      "item": [
-        {
-          "name": "Daftar akun",
-          "request": {
-            "method": "GET",
-            "url": "{{base}}/api/pengguna"
-          }
-        },
-        {
-          "name": "Tambah akun",
-          "request": {
-            "method": "POST",
-            "url": "{{base}}/api/pengguna",
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "nama",
-                  "value": "",
-                  "type": "text"
-                },
-                {
-                  "key": "sandi",
-                  "value": "",
-                  "type": "text"
-                },
-                {
-                  "key": "peran",
-                  "value": "petugas",
-                  "type": "text"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Nonaktifkan akun 2",
-          "request": {
-            "method": "POST",
-            "url": "{{base}}/api/pengguna/2/aktif",
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "aktif",
-                  "value": "false",
-                  "type": "text"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Ganti sandi akun 2",
-          "request": {
-            "method": "POST",
-            "url": "{{base}}/api/pengguna/2/sandi",
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "baru",
-                  "value": "",
-                  "type": "text"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Jejak aktivitas",
-          "request": {
-            "method": "GET",
-            "url": "{{base}}/api/audit"
           }
         }
       ]

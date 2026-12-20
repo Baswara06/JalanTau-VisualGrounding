@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JalanTau — Proyek baru</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/landing.css?v=20">
+<link rel="stylesheet" href="/static/halaman.css?v=6">
+<script src="/static/umum.js?v=5" defer></script>
+<script src="/static/exif.js?v=1" defer></script>
+<script src="/static/proyek-baru.js?v=4" defer></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__in">
+    <a href="/" class="nav__logo"><img src="/static/logo-dark.svg" alt="JalanTau, ke beranda"></a>
+    <nav class="tab-nav" aria-label="Navigasi utama">
+      <a href="/dashboard">Proyek</a>
+      <a href="/app/">Uji cepat</a>
+    </nav>
+    <a class="btn btn--sm baru" href="/proyek-baru">Proyek baru</a>
+    <details class="akun-menu" id="menu-akun" hidden>
+      <summary aria-label="Menu akun"><span class="avatar" aria-hidden="true"></span></summary>
+      <div class="akun-menu__isi">
+        <div class="akun-menu__siapa">
+          <span class="avatar" aria-hidden="true"></span>
+          <strong id="nama-akun"></strong>
+        </div>
+        <a href="/akun">Akun</a>
+        <button type="button" id="keluar">Keluar</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="wizard" hidden>
+<section class="wrap judul">
+  <a class="balik" href="/dashboard">← Semua proyek</a>
+  <h1>Proyek baru</h1>
+</section>
+
+<div class="wrap wizard">
+  <ol class="langkah">
+    <li><b>1</b><span>Data proyek<small>Nama dan daerah</small></span></li>
+    <li><b>2</b><span>Foto jalan<small>Foto untuk dianalisis</small></span></li>
+    <li><b>3</b><span>Lokasi<small>Tinjau geotag dan peta</small></span></li>
+  </ol>
+
+  <form id="form-baru" class="panel" novalidate>
+    <fieldset>
+      <h2>Data proyek</h2>
+      <div class="kisi">
+        <label>Nama proyek<input name="nama" required maxlength="100" placeholder="contoh: Survei semester 2 2026"></label>
+        <label>Daerah<input name="daerah" required maxlength="100" placeholder="contoh: Kabupaten Bandung"></label>
+      </div>
+    </fieldset>
+
+    <fieldset hidden>
+      <h2>Foto jalan</h2>
+      <div class="jatuh" id="jatuh">
+        <strong>Tarik foto atau folder ke sini</strong>
+        <span class="ket">JPG, PNG, atau WebP, maksimal 10 MB per foto. Geotag GPS dibaca dari EXIF foto JPG.</span>
+        <span>
+          <label class="btn btn--sm">Pilih foto<input type="file" id="pilih-foto" accept="image/*" multiple></label>
+          <label class="btn btn--garis btn--sm">Pilih folder<input type="file" id="pilih-folder" webkitdirectory></label>
+        </span>
+      </div>
+      <div class="baris baris--rapat">
+        <span id="jumlah" role="status">Belum ada foto dipilih.</span>
+        <button type="button" class="btn btn--garis btn--sm" id="kosongkan" hidden>Kosongkan</button>
+      </div>
+      <div class="petik-baris" id="petik"></div>
+    </fieldset>
+
+    <fieldset hidden>
+      <h2>Lokasi</h2>
+      <p id="ringkas-lokasi" role="status"></p>
+      <div class="kisi">
+        <label>Wilayah<input name="wilayah" required maxlength="100" placeholder="contoh: Kec. Bojongsoang"></label>
+        <label>Ruas jalan<input name="ruas" required maxlength="100" placeholder="contoh: Jl. Raya Bojongsoang km 2"></label>
+        <label>Sumber foto<select name="sumber"></select></label>
+      </div>
+      <div id="peta-baru" class="peta" role="region" aria-label="Peta lokasi foto"></div>
+      <p class="ket legenda"><i class="Rendah"></i>Dari geotag <i class="Sedang"></i>Diisi manual</p>
+      <div id="manual" hidden>
+        <h3>Foto tanpa geotag</h3>
+        <p class="ket" id="sasaran"></p>
+        <div class="petik-baris" id="tanpa-gps"></div>
+        <div class="kisi">
+          <label>Lintang<input name="lintang" type="number" step="any" min="-11.5" max="6.5" placeholder="-6.9733"></label>
+          <label>Bujur<input name="bujur" type="number" step="any" min="94.5" max="141.5" placeholder="107.6303"></label>
+          <button type="button" class="btn btn--garis" id="pakai">Pakai koordinat</button>
+          <button type="button" class="btn btn--garis" id="gps">Pakai GPS perangkat ini</button>
+        </div>
+      </div>
+    </fieldset>
+
+    <progress id="maju" hidden></progress>
+    <p id="status" role="status"></p>
+    <ul id="gagal" class="ket"></ul>
+
+    <div class="wizard__kaki">
+      <button type="button" class="btn btn--garis" id="kembali" hidden>Kembali</button>
+      <button class="btn" id="lanjut">Lanjut</button>
+    </div>
+  </form>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Herman Family · Prototipe tugas besar Computer Vision</span>
+  <a href="/app/">Cari satu foto dengan kalimat</a>
+</div></footer>
+</body>
+</html>
