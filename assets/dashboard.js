@@ -3,8 +3,6 @@ const STATUSES = ["Belum ditinjau", "Diverifikasi", "Dijadwalkan", "Dikerjakan",
 const COLOURS = { Tinggi: "#b42318", Sedang: "#f4b400" };
 let reports = [];
 let level = "";
-let uploading = false;
-let officers = [];
 let project = null;
 const maps = {};
 let picker = null;
@@ -43,6 +41,17 @@ async function drawMap(id, query, region = "") {
   if (found.length) view.map.fitBounds(view.points.getBounds(), { padding: [40, 40], maxZoom: 16 });
 }
 
+// What the dialog says about where the photo was taken; `changed` shows the save button.
+function showLocation(lat, lon, changed) {
+  const has = lat !== null && lat !== undefined;
+  $("d-data").lintang.value = has ? Number(lat).toFixed(6) : "";
+  $("d-data").bujur.value = has ? Number(lon).toFixed(6) : "";
+  $("lokasi-teks").textContent = has ? `${Number(lat).toFixed(6)}, ${Number(lon).toFixed(6)}` : "Belum ada lokasi. Klik peta untuk menandainya.";
+  $("lokasi-maps").hidden = !has;
+  if (has) $("lokasi-maps").href = `https://www.google.com/maps/search/?api=1&query=${Number(lat).toFixed(6)},${Number(lon).toFixed(6)}`;
+  $("simpan-lokasi").hidden = !changed;
+}
+
 function choose(lat, lon) {
   pin?.remove();
   pin = L.circleMarker([lat, lon], { radius: 9, weight: 2, color: "#fff", fillColor: "#1f4fa3", fillOpacity: 1 });
@@ -69,15 +78,13 @@ async function dashboard() {
   const sum = (key) => projects.reduce((total, p) => total + p[key], 0);
   const count = (name) => projects.filter((p) => stateOf(p) === name).length;
   const waiting = projects.filter((p) => stateOf(p) === "tinjau");
-  $("ringkas").textContent = projects.length
-    ? `${projects.length} proyek dengan ${sum("total_foto")} foto. ${waiting.length} proyek menunggu ditinjau.`
-    : "Belum ada proyek. Buat proyek pertama, lalu unggah kumpulan fotonya.";
-  [["proyek", projects.length, `${sum("total_foto")} foto`],
-    ["tinjau", sum("belum_ditinjau"), `di ${waiting.length} proyek`],
-    ["berat", sum("berat"), "di foto yang belum selesai"],
-    ["selesai", count("selesai"), "semua foto sudah ditutup"]].forEach(([id, value, note]) => {
+  // The counts are in the cards below; the line only guides an account with no project yet.
+  $("ringkas").textContent = projects.length ? "" : "Belum ada proyek. Buat proyek pertama, lalu unggah kumpulan fotonya.";
+  [["proyek", projects.length],
+    ["tinjau", sum("belum_ditinjau")],
+    ["berat", sum("berat")],
+    ["selesai", count("selesai")]].forEach(([id, value]) => {
     $(`a-${id}`).textContent = value;
-    $(`k-${id}`).textContent = note;
   });
   $("antrean").hidden = !waiting.length;
   $("tunggu").replaceChildren(...waiting.map(waitingCard));
@@ -224,7 +231,6 @@ async function refresh() {
   workflow(total, total - done);
 
   $("tanpa-lokasi").textContent = summary.tanpa_lokasi ? `· ${summary.tanpa_lokasi} foto belum punya lokasi` : "";
-  $("daftar-wilayah").replaceChildren(...summary.daftar_wilayah.map((w) => new Option(w)));
   listDamage();
   table($("ruas"), ["No.", "Ruas", "Wilayah", "Prioritas", "Skor", "Foto", "Lubang", "Berat"],
     summary.ruas.length
@@ -239,15 +245,13 @@ function workflow(total, waiting) {
   const at = !total ? 0 : waiting ? 2 : 3;
   [...$("alur").children].forEach((li, i) => (li.className = i < at ? "lewat" : i === at ? "aktif" : ""));
   const [text, action, href] = [
-    ["Langkah 1: Unggah foto. Proyek ini belum punya foto.", "Unggah foto", ""],
+    ["Langkah 1: Unggah foto. Proyek ini belum punya foto.", "Unggah foto", `/proyek-baru?proyek=${project.id}`],
     [], [`Langkah 3: Review hasil. ${waiting} dari ${total} foto belum direview.`, "Mulai review", `/review?proyek=${project.id}`],
     ["Langkah 4: Laporan. Semua foto sudah direview.", "Buka laporan", `/laporan?proyek=${project.id}`],
   ][at];
   $("alur-teks").textContent = text;
   $("alur-aksi").textContent = action;
-  if (href) $("alur-aksi").href = href;
-  else $("alur-aksi").removeAttribute("href");
-  $("alur-aksi").onclick = href ? null : () => openUpload(true);
+  $("alur-aksi").href = href;
 }
 
 // Where the damage is: one row per damaged photo, highest score first, rejected ones left out.
@@ -325,11 +329,6 @@ function card(report) {
   return box;
 }
 
-function openUpload(show) {
-  $("unggah").hidden = !show;
-  if (show) $("unggah").scrollIntoView({ behavior: "smooth", block: "center" });
-}
-
 function manage(report) {
   const done = async (message) => {
     await refresh();
@@ -338,12 +337,16 @@ function manage(report) {
   };
   $("dialog-judul").textContent = report.ruas;
   $("dialog-pesan").textContent = "";
-  ["d-status", "d-tugas", "d-data"].forEach((id) => $(id).reset());
+  ["d-status", "d-tugas"].forEach((id) => $(id).reset());
+  options($("d-status").status, STATUSES);
   $("d-status").status.value = report.status;
-  $("d-tugas").petugas_id.replaceChildren(...officers.map((o) => new Option(o.nama, o.id)));
-  if (report.petugas_id) $("d-tugas").petugas_id.value = report.petugas_id;
+  // Names already used, so a person is not typed two ways.
+  const names = new Set([me.nama, ...reports.map((r) => r.petugas).filter(Boolean)]);
+  $("daftar-petugas").replaceChildren(...[...names].map((n) => new Option(n)));
+  $("d-tugas").petugas.value = report.petugas || "";
   $("d-tugas").tenggat.value = report.tenggat || "";
-  ["wilayah", "ruas", "lintang", "bujur"].forEach((k) => ($("d-data")[k].value = report[k] ?? ""));
+  ["wilayah", "ruas"].forEach((k) => ($("d-data")[k].value = report[k]));
+  showLocation(report.lintang, report.bujur, false);
   showHistory(report);
   submit("d-status", "dialog-pesan", async (data) => {
     await api(`laporan/${report.id}/status`, "POST", data);
@@ -355,8 +358,7 @@ function manage(report) {
   });
   submit("d-data", "dialog-pesan", async (data) => {
     await api(`laporan/${report.id}/data`, "POST", data);
-    report.ruas = data.get("ruas");
-    return done("Data foto tersimpan.");
+    return done("Lokasi tersimpan.");
   });
   $("hapus").onclick = async () => {
     if (!confirm(`Hapus foto ${report.ruas}? Tindakan ini tidak bisa dibatalkan.`)) return;
@@ -374,8 +376,7 @@ function manage(report) {
     picker = makeMap("peta-pilih");
     picker.on("click", ({ latlng }) => {
       choose(latlng.lat, latlng.lng);
-      $("d-data").lintang.value = latlng.lat.toFixed(6);
-      $("d-data").bujur.value = latlng.lng.toFixed(6);
+      showLocation(latlng.lat, latlng.lng, true);
     });
   }
   picker.invalidateSize();
@@ -396,50 +397,10 @@ function showHistory(report) {
   $("riwayat").replaceChildren(...(steps.length ? steps : [el("li", "Belum ada perubahan status.")]));
 }
 
-/* ---------- Batch upload ---------- */
-submit("form", "status", async (fields, form) => {
-  const files = imagesFrom([...fields.getAll("foto"), ...fields.getAll("folder")]);
-  fields.delete("foto");
-  fields.delete("folder");
-  if (!files.length) return "Pilih foto atau folder berisi foto dulu.";
-  const target = project.id;
-  uploading = true;
-  fields.set("proyek", target);
-  const failed = [];
-  let damaged = 0;
-  let located = 0;
-  $("gagal").replaceChildren();
-  $("maju").hidden = false;
-  $("maju").max = files.length;
-  for (const [index, file] of files.entries()) {
-    $("maju").value = index;
-    $("status").textContent = `Menganalisis foto ${index + 1} dari ${files.length}…`;
-    fields.set("foto", file);
-    try {
-      const result = await api("laporan", "POST", fields);
-      damaged += result.jumlah_temuan > 0;
-      located += result.berlokasi;
-    } catch (error) {
-      failed.push(`${file.name}: ${error.message}`);
-      if (!me) break;
-    }
-  }
-  uploading = false;
-  $("maju").hidden = true;
-  $("gagal").replaceChildren(...failed.map((text) => el("li", text)));
-  form.foto.value = form.folder.value = "";
-  // The user may have opened another project while the batch was running.
-  if (project?.id === target) await refresh();
-  else if (me && !project) await dashboard();
-  const saved = files.length - failed.length;
-  return `${saved} dari ${files.length} foto tersimpan: ${damaged} ada kerusakan, ${located} punya lokasi GPS.`;
-});
-
 /* ---------- Page ---------- */
 $("saring").onchange = listPhotos;
 $("saring").onsubmit = (event) => event.preventDefault();
 $("pakai-kotak").onchange = () => $("daftar").classList.toggle("tanpa-kotak", !$("pakai-kotak").checked);
-$("tambah-foto").onclick = () => openUpload($("unggah").hidden);
 $("buka-atur").onclick = () => {
   $("lainnya").open = false;
   $("atur").hidden = !$("atur").hidden;
@@ -448,12 +409,9 @@ addEventListener("click", ({ target }) => {
   if (!target.closest("#lainnya")) $("lainnya").open = false;
 });
 $("tutup").onclick = () => $("dialog").close();
-options($("form").sumber, SOURCES);
-options($("d-status").status, STATUSES);
 
 async function start() {
   if (!(await signedIn())) return;
-  officers = await api("pengguna");
   $("dasbor").hidden = false;
   await route();
 }
@@ -469,26 +427,22 @@ async function route() {
   scrollTo(0, 0);
   if (!project) return dashboard();
   level = "";
-  $("unggah").hidden = $("atur").hidden = true;
+  $("atur").hidden = true;
   $("pakai-kotak").checked = true;
   $("daftar").classList.remove("tanpa-kotak");
-  ["form", "saring", "ubah-proyek"].forEach((form) => $(form).reset());
+  ["saring", "ubah-proyek"].forEach((form) => $(form).reset());
   $("pesan-ubah").textContent = "";
-  if (!uploading) {
-    $("status").textContent = "";
-    $("gagal").replaceChildren();
-  }
   $("judul").textContent = project.nama;
   $("daerah").textContent = project.daerah;
   $("ubah-proyek").nama.value = project.nama;
   $("ubah-proyek").daerah.value = project.daerah;
   $("unduh").href = `/api/rekap.csv?proyek=${project.id}`;
   $("laporan").href = `/laporan?proyek=${project.id}`;
+  $("tambah-foto").href = `/proyek-baru?proyek=${project.id}`;
   $("ke-review").href = `/review?proyek=${project.id}`;
   await refresh();
 }
 addEventListener("hashchange", route);
-addEventListener("beforeunload", (event) => uploading && event.preventDefault());
 submit("ubah-proyek", "pesan-ubah", async (data) => {
   project = { ...project, ...(await api(`proyek/${project.id}`, "POST", data)) };
   $("judul").textContent = project.nama;

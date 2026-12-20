@@ -1,7 +1,10 @@
 // New project in three steps: data, photos, location. Nothing is saved until the last button.
+// With ?proyek=ID the project exists already, so the wizard starts at the photos.
 const steps = [...document.querySelectorAll("#form-baru fieldset")];
 const form = $("form-baru");
-let step = 0;
+const existing = Number(new URLSearchParams(location.search).get("proyek")) || null;
+const first = existing ? 1 : 0;
+let step = first;
 let photos = []; // { file, url, gps: from EXIF, manual: chosen on the map }
 let chosen = null; // the untagged photo being placed; null means all of them
 let reading = Promise.resolve();
@@ -19,7 +22,7 @@ function show(next) {
     li.classList.toggle("aktif", i === step);
     li.classList.toggle("lewat", i < step);
   });
-  $("kembali").hidden = !step;
+  $("kembali").hidden = step <= first;
   label();
   if (step !== 2) return;
   form.wilayah.value ||= form.daerah.value;
@@ -35,6 +38,7 @@ function show(next) {
 
 function label() {
   $("lanjut").textContent = step < 2 ? "Lanjut"
+    : existing ? `Unggah ${photos.length} foto`
     : photos.length ? `Buat proyek dan unggah ${photos.length} foto` : "Buat proyek tanpa foto";
 }
 
@@ -127,8 +131,6 @@ zone.ondrop = async (event) => {
 function review(fit) {
   const located = photos.filter(where);
   const manual = untagged();
-  $("ringkas-lokasi").textContent = !photos.length ? "Belum ada foto. Lokasi bisa diisi nanti dari halaman proyek."
-    : `${photos.length - manual.length} foto memakai geotag, ${manual.filter(where).length} diisi manual, ${photos.length - located.length} belum punya lokasi.`;
   $("manual").hidden = !manual.length;
   $("tanpa-gps").replaceChildren(...manual.map((p) => {
     const pick = button("", () => {
@@ -176,7 +178,7 @@ $("gps").onclick = () => {
 /* ---------- Save ---------- */
 async function create() {
   const fields = Object.fromEntries(new FormData(form));
-  const project = await api("proyek", "POST", { nama: fields.nama, daerah: fields.daerah });
+  const project = existing ? { id: existing } : await api("proyek", "POST", { nama: fields.nama, daerah: fields.daerah });
   const open = photos.length ? `/review?proyek=${project.id}` : `/dashboard#/proyek/${project.id}`;
   const failed = [];
   $("maju").hidden = !photos.length;
@@ -185,14 +187,16 @@ async function create() {
     $("maju").value = index;
     $("status").textContent = `Menganalisis foto ${index + 1} dari ${photos.length}…`;
     const data = new FormData();
-    Object.entries({ proyek: project.id, wilayah: fields.wilayah, ruas: fields.ruas, sumber: fields.sumber }).forEach(([k, v]) => data.set(k, v));
+    // The photo is named after its file, which is how the field crew knows it.
+    const road = p.file.name.replace(/\.[^.]+$/, "").slice(0, 100) || "Foto";
+    Object.entries({ proyek: project.id, wilayah: fields.wilayah, ruas: road, sumber: fields.sumber }).forEach(([k, v]) => data.set(k, v));
     data.set("foto", p.file);
     try {
       // The server reads the geotag itself; a point is sent only for photos it found none in.
       const result = await api("laporan", "POST", data);
       const point = where(p);
       if (!result.berlokasi && point) {
-        await api(`laporan/${result.id}/data`, "POST", { wilayah: fields.wilayah, ruas: fields.ruas, lintang: point.lat.toFixed(6), bujur: point.lon.toFixed(6) });
+        await api(`laporan/${result.id}/data`, "POST", { wilayah: fields.wilayah, ruas: road, lintang: point.lat.toFixed(6), bujur: point.lon.toFixed(6) });
       }
     } catch (error) {
       failed.push(`${p.file.name}: ${error.message}`);
@@ -216,6 +220,7 @@ form.onsubmit = async (event) => {
   $("status").textContent = "";
   if (step < 2) {
     await reading;
+    if (existing && !photos.length) return ($("status").textContent = "Pilih minimal satu foto dulu.");
     return show(step + 1);
   }
   busy = true;
@@ -233,7 +238,19 @@ $("kembali").onclick = () => show(step - 1);
 addEventListener("beforeunload", (event) => busy && event.preventDefault());
 
 options(form.sumber, SOURCES);
-signedIn().then(() => {
+signedIn().then(async () => {
+  if (existing) {
+    const project = (await api("proyek")).find((p) => p.id === existing);
+    if (!project) return (location.href = "/dashboard");
+    form.nama.value = project.nama;
+    form.daerah.value = project.daerah;
+    document.title = `JalanTau — Tambah foto ke ${project.nama}`;
+    document.querySelector(".judul h1").textContent = "Tambah foto";
+    const back = document.querySelector(".judul .balik");
+    back.textContent = `← ${project.nama}`;
+    back.href = `/dashboard#/proyek/${existing}`;
+    document.querySelector(".langkah li small").textContent = project.nama;
+  }
   $("wizard").hidden = false;
-  show(0);
+  show(first);
 });

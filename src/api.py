@@ -384,17 +384,17 @@ def update_status(
 @router.post("/laporan/{report_id}/tugas")
 def assign(
     report_id: int,
-    petugas_id: Annotated[int, Form()],
+    petugas: Annotated[str, Form(min_length=1, max_length=60)],
     tenggat: Annotated[str, Form()],
     user: Staff,
 ) -> dict:
     try:
-        found = rekap.assign(report_id, petugas_id, tenggat)
+        found = rekap.assign(report_id, petugas, tenggat)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
     if not found:
         raise HTTPException(404, "Laporan tidak ditemukan.")
-    name = akun.name_of(petugas_id)
+    name = " ".join(petugas.split())
     rekap.record(user["nama"], f"menugaskan laporan #{report_id} ke {name}, tenggat {tenggat}")
     return {"petugas": name, "tenggat": tenggat}
 
@@ -422,7 +422,7 @@ def reports(
         and (not wilayah or r["wilayah"] == wilayah)
         and (not sumber or r["sumber"] == sumber)
         and (not text or text in f"{r['wilayah']} {r['ruas']} {r['catatan']}".lower())
-        and (khusus != "tugas-saya" or r["petugas_id"] == user["id"])
+        and (khusus != "tugas-saya" or (r["petugas"] or "").casefold() == user["nama"].casefold())
         and (khusus != "terlambat" or r["terlambat"])
     ]
     start = (halaman - 1) * per

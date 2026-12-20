@@ -203,8 +203,11 @@ def set_status(report_id: int, status: str, note: str) -> bool:
     return True
 
 
-def assign(report_id: int, officer_id: int, due: str) -> bool:
-    """Give a report to one active officer with a target date (YYYY-MM-DD)."""
+def assign(report_id: int, officer: str, due: str) -> bool:
+    """Give a report to a named person with a target date (YYYY-MM-DD)."""
+    officer = " ".join(officer.split())
+    if not 1 <= len(officer) <= 60:
+        raise ValueError("Nama penanggung jawab harus 1 sampai 60 karakter.")
     try:
         due_date = date.fromisoformat(due)
     except ValueError as error:
@@ -214,14 +217,9 @@ def assign(report_id: int, officer_id: int, due: str) -> bool:
     with closing(connect()) as db, db:
         if not _exists(db, report_id):
             return False
-        officer = db.execute(
-            "SELECT 1 FROM pengguna WHERE id = ? AND aktif = 1", (officer_id,)
-        ).fetchone()
-        if officer is None:
-            raise ValueError("Petugas tidak ditemukan atau nonaktif.")
         db.execute(
-            "INSERT OR REPLACE INTO penugasan (laporan_id, petugas_id, tenggat) VALUES (?, ?, ?)",
-            (report_id, officer_id, due_date.isoformat()),
+            "INSERT OR REPLACE INTO penugasan (laporan_id, petugas, tenggat) VALUES (?, ?, ?)",
+            (report_id, officer, due_date.isoformat()),
         )
     return True
 
@@ -248,10 +246,7 @@ def list_reports(project_id: int | None = None) -> list[dict]:
             )
         tasks = {
             row["laporan_id"]: dict(row)
-            for row in db.execute(
-                "SELECT t.laporan_id, t.petugas_id, t.tenggat, p.nama AS petugas "
-                "FROM penugasan t JOIN pengguna p ON p.id = t.petugas_id"
-            )
+            for row in db.execute("SELECT laporan_id, petugas, tenggat FROM penugasan")
         }
     today = date.today().isoformat()
     for report in reports:
@@ -263,7 +258,7 @@ def list_reports(project_id: int | None = None) -> list[dict]:
         worst = [s for s in SEVERITIES if any(f["keparahan"] == s for f in found)]
         report["keparahan"] = worst[0] if worst else None
         task = tasks.get(report["id"], {})
-        for key in ("petugas_id", "petugas", "tenggat"):
+        for key in ("petugas", "tenggat"):
             report[key] = task.get(key)
         report["terlambat"] = bool(
             task and task["tenggat"] < today and report["status"] not in CLOSED

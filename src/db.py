@@ -90,6 +90,19 @@ MIGRATIONS = (
     "DROP INDEX laporan_sidik",
     # The detector threshold of the last analysis; NULL for photos stored before this.
     "ALTER TABLE laporan ADD COLUMN ambang REAL",
+    # The person in charge is typed as a name, so a field crew without an account can be assigned.
+    """
+    CREATE TABLE penugasan_baru (
+        laporan_id INTEGER PRIMARY KEY REFERENCES laporan(id) ON DELETE CASCADE,
+        petugas TEXT NOT NULL,
+        tenggat TEXT NOT NULL
+    );
+    INSERT INTO penugasan_baru (laporan_id, petugas, tenggat)
+        SELECT t.laporan_id, p.nama, t.tenggat
+        FROM penugasan t JOIN pengguna p ON p.id = t.petugas_id;
+    DROP TABLE penugasan;
+    ALTER TABLE penugasan_baru RENAME TO penugasan
+    """,
 )
 
 

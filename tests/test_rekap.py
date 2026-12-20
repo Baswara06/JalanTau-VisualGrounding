@@ -188,10 +188,11 @@ def test_assignment_deadline_filters_and_audit(client):
     upload(client, ruas="Jalan G", sumber="Laporan warga")
     akun.create_user("dedi", "sandi-petugas-3")
     past = (date.today() - timedelta(days=1)).isoformat()
-    task = {"petugas_id": 2, "tenggat": date.today().isoformat()}
+    task = {"petugas": "dedi", "tenggat": date.today().isoformat()}
     assert client.post("/api/laporan/1/tugas", data=task).status_code == 200
     assert client.post("/api/laporan/1/tugas", data=task | {"tenggat": past}).status_code == 422
-    assert client.post("/api/laporan/1/tugas", data=task | {"petugas_id": 9}).status_code == 422
+    assert client.post("/api/laporan/1/tugas", data=task | {"petugas": "   "}).status_code == 422
+    assert client.post("/api/laporan/1/tugas", data=task | {"petugas": "x" * 61}).status_code == 422
     assert client.post("/api/laporan/9/tugas", data=task).status_code == 404
     with closing(db.connect()) as base, base:
         base.execute("UPDATE penugasan SET tenggat = ?", (past,))
@@ -210,6 +211,36 @@ def test_assignment_deadline_filters_and_audit(client):
 
     client.post("/api/masuk", data={"nama": "dedi", "sandi": "sandi-petugas-3"})
     assert names(khusus="tugas-saya") == ["Jalan F"]
+
+
+def test_person_in_charge_can_be_any_name(client):
+    upload(client)
+    task = {"petugas": "  Tim   Lapangan A ", "tenggat": date.today().isoformat()}
+    assert client.post("/api/laporan/1/tugas", data=task).json()["petugas"] == "Tim Lapangan A"
+    report = client.get("/api/laporan").json()["data"][0]
+    assert report["petugas"] == "Tim Lapangan A" and "petugas_id" not in report
+    with closing(db.connect()) as base:
+        stored = base.execute("SELECT petugas FROM penugasan").fetchone()
+    assert stored["petugas"] == "Tim Lapangan A"
+
+
+def test_assignments_keep_their_person_when_the_database_is_migrated(tmp_path, monkeypatch):
+    monkeypatch.setenv(db.DATA_DIR_ENV, str(tmp_path))
+    old = sqlite3.connect(tmp_path / "jalantau.db")
+    for step in db.MIGRATIONS[:-1]:  # the schema as it was before names replaced account ids
+        for statement in step.split(";"):
+            old.execute(statement)
+    old.execute(f"PRAGMA user_version = {len(db.MIGRATIONS) - 1}")
+    old.execute("INSERT INTO pengguna (id, nama, peran, sandi) VALUES (7, 'dedi', 'pengguna', 'x')")
+    old.execute(
+        "INSERT INTO laporan (id, dibuat, ruas, catatan, foto, model, latensi_ms, proyek_id)"
+        " VALUES (1, '2026-12-19T10:00:00', 'Lama', '', 'a', 'm', 1, 1)"
+    )
+    old.execute("INSERT INTO penugasan VALUES (1, 7, '2027-01-31')")
+    old.commit()
+    old.close()
+    report = rekap.list_reports()[0]
+    assert (report["petugas"], report["tenggat"]) == ("dedi", "2027-01-31")
 
 
 def test_password_change_ends_the_session(client):

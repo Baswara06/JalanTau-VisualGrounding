@@ -10,10 +10,10 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 <link rel="stylesheet" href="/static/bersama.css?v=1">
 <link rel="stylesheet" href="/static/landing.css?v=20">
-<link rel="stylesheet" href="/static/halaman.css?v=23">
+<link rel="stylesheet" href="/static/halaman.css?v=26">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
 <script src="/static/umum.js?v=9" defer></script>
-<script src="/static/dashboard.js?v=9" defer></script>
+<script src="/static/dashboard.js?v=14" defer></script>
 </head>
 <body>
 <header class="nav">
@@ -23,7 +23,7 @@
       <a href="/dashboard" aria-current="page">Proyek</a>
       <a href="/app/">Uji cepat</a>
     </nav>
-    <input type="search" id="cari-atas" class="cari-atas" placeholder="Cari proyek…  Ctrl K" aria-label="Cari proyek">
+    <input type="search" id="cari-atas" class="cari-atas" placeholder="Cari proyek…" aria-label="Cari proyek">
     <a class="btn btn--sm baru" href="/proyek-baru">Proyek baru</a>
     <details class="akun-menu" id="menu-akun" hidden>
       <summary aria-label="Menu akun"><span class="avatar" aria-hidden="true"></span></summary>
@@ -45,15 +45,15 @@
   <h1>Proyek jalan</h1>
   <p id="ringkas"></p>
   <div class="angka-baris">
-    <div class="angka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg><strong id="a-proyek">0</strong><span>Total proyek</span><small id="k-proyek"></small></div>
-    <div class="angka kuning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 12h6"/></svg><strong id="a-tinjau">0</strong><span>Foto belum ditinjau</span><small id="k-tinjau"></small></div>
-    <div class="angka merah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4M12 17v.5"/></svg><strong id="a-berat">0</strong><span>Lubang berat</span><small id="k-berat"></small></div>
-    <div class="angka hijau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><strong id="a-selesai">0</strong><span>Proyek selesai</span><small id="k-selesai"></small></div>
+    <div class="angka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg><strong id="a-proyek">0</strong><span>Total proyek</span></div>
+    <div class="angka kuning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 12h6"/></svg><strong id="a-tinjau">0</strong><span>Foto belum ditinjau</span></div>
+    <div class="angka merah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4M12 17v.5"/></svg><strong id="a-berat">0</strong><span>Lubang berat</span></div>
+    <div class="angka hijau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><strong id="a-selesai">0</strong><span>Proyek selesai</span></div>
   </div>
 </section>
 
 <section class="wrap bagian" id="antrean">
-  <div class="baris"><h2>Menunggu ditinjau</h2><span class="ket">Skor kerusakan tertinggi ditampilkan lebih dulu.</span></div>
+  <div class="baris"><h2>Menunggu ditinjau</h2></div>
   <div id="tunggu" class="kartu"></div>
 </section>
 
@@ -145,25 +145,8 @@
     <h2>Foto jalan <small id="jumlah-foto"></small></h2>
     <span class="aksi">
       <label class="sakelar"><input type="checkbox" id="pakai-kotak" role="switch" checked> Tampilkan kotak</label>
-      <button type="button" class="btn btn--garis btn--sm" id="tambah-foto">Tambah foto</button>
+      <a class="btn btn--garis btn--sm" id="tambah-foto">Tambah foto</a>
     </span>
-  </div>
-  <div id="unggah" hidden>
-  <form id="form" class="panel kisi">
-    <label>Wilayah<input name="wilayah" required maxlength="100" list="daftar-wilayah" placeholder="contoh: Kec. Bojongsoang"></label>
-    <label>Ruas jalan<input name="ruas" required maxlength="100" placeholder="contoh: Jl. Raya Bojongsoang km 2"></label>
-    <label>Sumber foto<select name="sumber"></select></label>
-    <label>Catatan<input name="catatan" maxlength="300"></label>
-    <label>Ambang skor<input name="ambang" type="number" min="0" max="1" step="0.01" value="0.20" inputmode="decimal"></label>
-    <label>Foto, boleh banyak sekaligus<input name="foto" type="file" accept="image/*" multiple></label>
-    <label>Atau satu folder<input name="folder" type="file" webkitdirectory></label>
-    <button class="btn">Analisis dan simpan</button>
-  </form>
-  <progress id="maju" hidden></progress>
-  <p id="status" role="status"></p>
-  <ul id="gagal" class="ket"></ul>
-  <p class="ket">Lokasi diambil otomatis dari data GPS di foto. Kalau tidak ada, lokasi bisa diisi lewat tombol Kelola. Foto yang sama boleh diunggah lagi dan dihitung sebagai foto baru.</p>
-  <datalist id="daftar-wilayah"></datalist>
   </div>
   <form id="saring" class="aksi">
     <div class="saring-status" id="tab-tingkat" role="group" aria-label="Tingkat prioritas"></div>
@@ -190,18 +173,19 @@
     <button class="btn">Simpan status</button>
   </form>
   <form id="d-tugas" class="kisi">
-    <label>Penanggung jawab<select name="petugas_id" required></select></label>
+    <label>Penanggung jawab<input name="petugas" required maxlength="60" list="daftar-petugas" autocomplete="off" placeholder="nama orang atau tim"></label>
     <label>Tenggat<input name="tenggat" type="date" required></label>
-    <button class="btn">Tugaskan</button>
+    <button class="btn">Simpan</button>
   </form>
-  <form id="d-data" class="kisi">
-    <label>Wilayah<input name="wilayah" required maxlength="100" list="daftar-wilayah"></label>
-    <label>Ruas jalan<input name="ruas" required maxlength="100"></label>
-    <div id="peta-pilih" role="region" aria-label="Ketuk peta untuk memilih lokasi"></div>
-    <label>Lintang<input name="lintang" inputmode="text" placeholder="-6.9733"></label>
-    <label>Bujur<input name="bujur" inputmode="text" placeholder="107.6303"></label>
-    <button class="btn">Simpan data foto</button>
+  <form id="d-data" class="lokasi">
+    <input type="hidden" name="wilayah"><input type="hidden" name="ruas"><input type="hidden" name="lintang"><input type="hidden" name="bujur">
+    <div id="peta-pilih" role="region" aria-label="Lokasi foto. Klik peta untuk memindahkan titik"></div>
+    <div class="baris baris--rapat">
+      <span class="ket" id="lokasi-teks"></span>
+      <span class="aksi"><a class="btn btn--garis btn--sm" id="lokasi-maps" target="_blank" rel="noopener noreferrer" hidden>Buka di Google Maps</a><button class="btn btn--sm" id="simpan-lokasi" hidden>Simpan lokasi</button></span>
+    </div>
   </form>
+  <datalist id="daftar-petugas"></datalist>
   <h3>Riwayat</h3>
   <ul id="riwayat" class="riwayat"></ul>
   <button class="btn btn--garis bahaya" id="hapus">Hapus foto ini</button>
@@ -209,7 +193,6 @@
 
 <footer><div class="wrap">
   <span>© 2026 Herman Family · Prototipe tugas besar Computer Vision</span>
-  <a href="/app/">Cari satu foto dengan kalimat</a>
 </div></footer>
 </body>
 </html>

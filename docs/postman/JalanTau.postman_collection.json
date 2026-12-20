@@ -294,8 +294,8 @@
               "mode": "formdata",
               "formdata": [
                 {
-                  "key": "petugas_id",
-                  "value": "1",
+                  "key": "petugas",
+                  "value": "Tim Lapangan A",
                   "type": "text"
                 },
                 {

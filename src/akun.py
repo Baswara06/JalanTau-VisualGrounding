@@ -99,9 +99,3 @@ def set_password(user_id: int, new: str, old: str) -> bool:
         db.execute("UPDATE pengguna SET sandi = ? WHERE id = ?", (hashed, user_id))
         db.execute("DELETE FROM sesi WHERE pengguna_id = ?", (user_id,))
     return True
-
-
-def name_of(user_id: int) -> str:
-    with closing(connect()) as db:
-        row = db.execute("SELECT nama FROM pengguna WHERE id = ?", (user_id,)).fetchone()
-    return row["nama"] if row else f"#{user_id}"
