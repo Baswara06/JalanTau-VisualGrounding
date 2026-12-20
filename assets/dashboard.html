@@ -8,8 +8,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+<link rel="stylesheet" href="/static/bersama.css?v=1">
 <link rel="stylesheet" href="/static/landing.css?v=20">
-<link rel="stylesheet" href="/static/halaman.css?v=20">
+<link rel="stylesheet" href="/static/halaman.css?v=23">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
 <script src="/static/umum.js?v=9" defer></script>
 <script src="/static/dashboard.js?v=9" defer></script>
@@ -109,7 +110,6 @@
     <button class="btn btn--garis">Simpan perubahan</button>
   </form>
   <p id="pesan-ubah" role="status"></p>
-  <p id="pesan-ubah" role="status"></p>
 </section>
 
 <section class="wrap alur">
@@ -144,7 +144,7 @@
   <div class="baris">
     <h2>Foto jalan <small id="jumlah-foto"></small></h2>
     <span class="aksi">
-      <label class="saklar"><input type="checkbox" id="pakai-kotak" checked> Tampilkan kotak</label>
+      <label class="sakelar"><input type="checkbox" id="pakai-kotak" role="switch" checked> Tampilkan kotak</label>
       <button type="button" class="btn btn--garis btn--sm" id="tambah-foto">Tambah foto</button>
     </span>
   </div>
@@ -162,7 +162,7 @@
   <progress id="maju" hidden></progress>
   <p id="status" role="status"></p>
   <ul id="gagal" class="ket"></ul>
-  <p class="ket">Lokasi diambil otomatis dari data GPS di foto. Kalau tidak ada, lokasi bisa diisi lewat tombol Kelola. Foto yang sama tidak tersimpan dua kali.</p>
+  <p class="ket">Lokasi diambil otomatis dari data GPS di foto. Kalau tidak ada, lokasi bisa diisi lewat tombol Kelola. Foto yang sama boleh diunggah lagi dan dihitung sebagai foto baru.</p>
   <datalist id="daftar-wilayah"></datalist>
   </div>
   <form id="saring" class="aksi">

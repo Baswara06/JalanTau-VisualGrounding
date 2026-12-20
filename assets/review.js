@@ -117,13 +117,14 @@ function location_(report) {
   map.setView([report.lintang, report.bujur], 16);
 }
 
-// At zoom 1 the whole photo fits the stage. offset sizes ignore scrollbars, so this cannot oscillate.
+// At zoom 1 the whole photo fits the stage. offset sizes ignore scrollbars, so this cannot oscillate;
+// 25 is the padding plus 1 px for rounding, without which a scrollbar appeared.
 function resize() {
   const stage = $("bingkai").parentElement;
   const { naturalWidth: w, naturalHeight: h } = $("foto");
   $("zoom-teks").textContent = `${Math.round(100 * zoom)}%`;
   if (!w) return;
-  const fit = Math.min(stage.offsetWidth - 24, ((stage.offsetHeight - 24) * w) / h);
+  const fit = Math.min(stage.offsetWidth - 25, ((stage.offsetHeight - 25) * w) / h);
   $("bingkai").style.width = `${Math.max(fit, 0) * zoom}px`;
 }
 new ResizeObserver(resize).observe($("bingkai").parentElement);

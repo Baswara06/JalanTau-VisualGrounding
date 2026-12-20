@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/landing.css?v=20">
-<link rel="stylesheet" href="/static/halaman.css?v=20">
+<link rel="stylesheet" href="/static/halaman.css?v=23">
 <script src="/static/umum.js?v=9" defer></script>
 <script src="/static/akun.js?v=1" defer></script>
 </head>
@@ -37,18 +37,16 @@
 </header>
 
 <main id="profil" hidden>
-<section class="kepala">
-  <div class="wrap">
-    <a class="kembali" href="/dashboard">← Dashboard</a>
-    <div class="profil">
-      <span class="avatar" aria-hidden="true"></span>
-      <h1 id="nama-profil"></h1>
-    </div>
+<section class="wrap judul">
+  <a class="balik" href="/dashboard">← Semua proyek</a>
+  <div class="profil">
+    <span class="avatar" aria-hidden="true"></span>
+    <h1 id="nama-profil"></h1>
   </div>
 </section>
 
 <section class="wrap bagian">
-  <h2>Ganti Kata Sandi</h2>
+  <h2>Ganti kata sandi</h2>
   <form id="form-sandi" class="panel kisi">
     <label>Kata sandi lama<input name="lama" type="password" required autocomplete="current-password"></label>
     <label>Kata sandi baru, min. 10 karakter<input name="baru" type="password" required minlength="10" autocomplete="new-password"></label>

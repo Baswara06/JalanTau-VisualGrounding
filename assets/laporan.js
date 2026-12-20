@@ -172,8 +172,29 @@ function finding(r, number) {
 function findingSheets(info, shown) {
   for (let i = 0; i < shown.length; i += 2) {
     const page = sheet(head(info));
+    page.classList.add("halaman--temuan");
     shown.slice(i, i + 2).forEach((r, k) => page.append(finding(r, i + k + 1)));
   }
+}
+
+// Moves what does not fit on an A4 sheet, the notes and signatures first and then table rows, to a new one.
+function splitList(page) {
+  const table = page.querySelector("table");
+  const fits = () => page.offsetHeight <= (page.offsetWidth * 297) / 210 + 1;
+  if (!table || fits() || matchMedia("(max-width:230mm)").matches) return;
+  const next = el("section", undefined, "halaman");
+  const rest = [...page.children].slice([...page.children].indexOf(table) + 1);
+  next.append(head(info), ...rest);
+  page.after(next);
+  sheets.splice(sheets.indexOf(page) + 1, 0, next);
+  if (!fits()) {
+    const more = el("table");
+    more.append(table.tHead.cloneNode(true), el("tbody"));
+    rest[0].before(more);
+    const rows = table.tBodies[0];
+    while (!fits() && rows.rows.length > 1) more.tBodies[0].prepend(rows.lastChild);
+  }
+  splitList(next);
 }
 
 /* ---------- Map ---------- */
@@ -200,12 +221,13 @@ function build() {
   cover(info, all, used);
   priorityList(info, used, rejected);
   findingSheets(info, shown);
+  $("kertas").replaceChildren(...sheets);
+  splitList(sheets[1]);
   sheets.forEach((page, i) => {
     const foot = el("div", undefined, "halaman__kaki");
-    foot.append(el("span", "Hasil deteksi otomatis yang sudah ditinjau petugas. Bukan pengukuran lapangan."), el("span", `Halaman ${i + 1} dari ${sheets.length}`));
+    foot.append(el("span", "Hasil deteksi otomatis, bukan pengukuran lapangan."), el("span", `Halaman ${i + 1} dari ${sheets.length}`));
     page.append(foot);
   });
-  $("kertas").replaceChildren(...sheets);
   drawMap(used);
 }
 
@@ -222,6 +244,8 @@ async function load() {
   $("balik").href = `/dashboard#/proyek/${project}`;
   $("csv").href = `/api/rekap.csv?proyek=${project}`;
   $("alat").hidden = false;
+  // Sheets are measured, so the font has to be there first.
+  await Promise.allSettled([400, 600].map((weight) => document.fonts.load(`${weight} 13px "Plus Jakarta Sans"`)));
   build();
 }
 $("bersih").onchange = build;

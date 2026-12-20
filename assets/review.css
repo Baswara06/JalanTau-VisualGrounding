@@ -1,19 +1,14 @@
 /* Review page: one screen, no site header or footer. Type scale: 12, 13, 14 px; score 40 px. */
-:root{--navy:#1c2b4a;--deep:#0f1a30;--yellow:#f4b400;--accent:#1f4fa3;--mute:#5b657d;--line:#e3e5ea;--soft:#f1f2f5;--kotak-warna:#f4b400;--pekat:35%}
+:root{--kotak-warna:#f4b400;--pekat:35%}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{font:14px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--navy);background:#fff}
 a{color:inherit;text-decoration:none}
 ul{list-style:none}
-h2,.judul{display:block;margin-bottom:.5rem;font-size:13px;font-weight:700}
-.redup{font-size:12px;color:var(--mute)}
+h2,.judul{display:block;margin-bottom:.5rem;font-size:13px;font-weight:600}
+.redup{font-size:12px}
 .angka{min-width:2.75rem;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
-.ujung{display:flex;align-items:center;gap:.375rem;margin-left:auto}
 
-.tombol{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;min-height:2rem;padding:0 .875rem;border:1px solid var(--line);border-radius:.5rem;background:#fff;color:var(--navy);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
-.tombol:hover{background:var(--soft)}
-.tombol--utama{border-color:var(--yellow);background:var(--yellow);color:var(--deep)}
-.tombol--utama:hover{background:#e5a900}
 .tombol--lebar{width:100%;min-height:2.25rem}
 .tombol.bahaya{color:#b42318}
 .tombol:disabled{opacity:.45;cursor:default}
@@ -32,11 +27,7 @@ progress::-moz-progress-bar{background:var(--yellow)}
 
 .kiri,.kanan{min-height:0;overflow-y:auto}
 .kiri{border-right:1px solid var(--line);padding:.625rem}
-.sakelar{display:flex;align-items:center;gap:.5rem;font-size:12px;line-height:1.35;cursor:pointer}
-.sakelar input{position:relative;flex:none;width:1.875rem;height:1.0625rem;border-radius:999px;background:#c5cad6;appearance:none;cursor:pointer}
-.sakelar input::after{content:"";position:absolute;top:2px;left:2px;width:.8125rem;height:.8125rem;border-radius:50%;background:#fff;transition:translate .15s}
-.sakelar input:checked{background:var(--accent)}
-.sakelar input:checked::after{translate:.8125rem}
+.sakelar{font-size:12px;line-height:1.35}
 #daftar{display:grid;gap:.375rem;margin-top:.625rem}
 .petik-review{display:grid;gap:.25rem;padding:.25rem;border:2px solid transparent;border-radius:.625rem;background:none;color:inherit;font:inherit;font-size:12px;text-align:left;cursor:pointer}
 .petik-review:hover{background:var(--soft)}
@@ -73,17 +64,18 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 
 .tunjuk{display:grid;gap:.375rem;padding:.5rem .75rem;background:#fff;border-top:1px solid var(--line)}
 .baris{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem}
-.tunjuk input,textarea{width:100%;border:1px solid var(--line);border-radius:.5rem;color:inherit;font:inherit;font-size:13px}
+.tunjuk input,textarea{width:100%;border:1px solid var(--tepi);border-radius:.5rem;color:inherit;font:inherit;font-size:13px}
 .tunjuk input{flex:1;width:auto;min-width:10rem;height:2rem;padding:0 .625rem}
 #chip{display:flex;flex-wrap:wrap;gap:.25rem}
-.chip{padding:.0625rem .625rem;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-size:12px;cursor:pointer}
+.chip{min-height:1.5rem;padding:0 .625rem;border:1px solid var(--tepi);border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-size:12px;cursor:pointer}
 .chip:hover{border-color:var(--accent);color:var(--accent)}
 
 .kanan{border-left:1px solid var(--line)}
-.kanan section{display:grid;gap:.5rem;padding:.875rem 1rem;border-bottom:1px solid var(--line)}
+/* only its own sections: the Leaflet layer switch is a <section> too */
+.kanan>section{display:grid;gap:.5rem;padding:.875rem 1rem;border-bottom:1px solid var(--line)}
 .kanan h2,.kanan .judul{margin:0}
 .skor{display:flex;align-items:center;gap:.625rem}
-.skor strong{font-size:40px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.skor strong{font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
 .lencana{padding:.0625rem .625rem;border-radius:999px;background:var(--soft);font-size:12px;font-weight:600}
 .lencana.Tinggi{background:#fde8e6;color:#b42318}
 .lencana.Sedang{background:#fdf0c8;color:#7a5200}
@@ -104,10 +96,6 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 textarea{padding:.375rem .625rem;resize:vertical;min-height:4.5rem}
 #peta-foto{height:10rem;border-radius:.5rem;z-index:0;background:var(--soft)}
 .leaflet-container{font:inherit;font-size:11px}
-.leaflet-control-layers label{display:block;font-weight:600}
-.leaflet-control-layers input{margin-right:.375rem;vertical-align:-.125rem}
-.leaflet-control-layers-expanded{padding:.25rem .5rem}
-.tautan{color:var(--accent);font-weight:600;text-decoration:underline}
 .ambang{display:flex;align-items:center;gap:.5rem;font-size:12px}
 .ambang input{flex:1;min-width:0}
 
@@ -140,18 +128,10 @@ dialog dt{font-weight:700}
   #daftar{grid-template-columns:repeat(auto-fill,minmax(7rem,1fr))}
   .panggung{height:60vh;flex:none}
 }
-/* the map is small, so the layer switch sits in one row */
-.leaflet-control-layers-base{display:flex;gap:.625rem}
-.leaflet-control-layers-base input{margin-right:.25rem}
-
-/* map layer switch: a small pill (Jalan | Satelit) and compact zoom buttons */
-.leaflet-control-layers{border:0;border-radius:999px;box-shadow:0 1px 4px rgb(15 26 48/.3)}
-.leaflet-control-layers-expanded{padding:2px}
-.leaflet-control-layers-list{margin:0}
-.leaflet-control-layers-separator{display:none}
-.leaflet-control-layers-base{display:flex;gap:2px}
-.leaflet-control-layers-base label{display:block;margin:0;font-weight:600}
-.leaflet-control-layers-base label>span{display:flex;align-items:center;padding:.1875rem .625rem;border-radius:999px;color:#1c2b4a;font-size:11px;line-height:1.3;cursor:pointer}
-.leaflet-control-layers-base label>span:has(input:checked){background:#1c2b4a;color:#fff}
-.leaflet-control-layers-base input{position:absolute;width:0;height:0;margin:0;opacity:0}
-.leaflet-touch .leaflet-bar a,.leaflet-bar a{width:1.625rem;height:1.625rem;line-height:1.625rem;font-size:15px}
+@media(pointer:coarse){
+  .tombol--lebar{min-height:44px}
+  .ikon{width:44px;height:44px}
+  .pilihan button,.tunjuk input,.chip{min-height:40px}
+  .warna button{width:28px;height:28px}
+  .tunjuk input,textarea{font-size:16px}
+}
