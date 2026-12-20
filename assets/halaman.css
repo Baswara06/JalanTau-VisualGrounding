@@ -196,7 +196,12 @@ dialog h2{overflow-wrap:anywhere}
 }
 
 /* new project wizard */
-.balik{color:var(--mute);font-weight:600}
+.balik{display:inline-flex;align-items:center;gap:.375rem;margin-bottom:.625rem;color:var(--mute);font-size:.875rem;font-weight:600}
+.balik:hover{color:var(--navy)}
+/* title with its status beside it, then the place and dates */
+.judul-baris{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem}
+.judul-baris .lencana{margin:0}
+.proyek-atas .ket{margin-top:.25rem}
 .wizard{display:grid;grid-template-columns:16rem minmax(0,1fr);gap:2rem;align-items:start;margin-top:1.5rem;padding-bottom:4rem}
 .langkah{display:grid;gap:.5rem}
 .langkah li{display:flex;gap:.875rem;align-items:center;padding:.75rem;border-radius:.75rem;border:1px solid transparent;color:var(--mute)}
