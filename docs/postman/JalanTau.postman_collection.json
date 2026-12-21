@@ -94,13 +94,6 @@
           }
         },
         {
-          "name": "Daftar akun",
-          "request": {
-            "method": "GET",
-            "url": "{{base}}/api/pengguna"
-          }
-        },
-        {
           "name": "Jejak aktivitas",
           "request": {
             "method": "GET",

@@ -62,6 +62,20 @@ Longitude = Annotated[float | None, Form(ge=94.5, le=141.5)]
 STAFF = [Depends(staff)]
 
 
+def own_report(report_id: int, user: Staff) -> None:
+    """Another account's photo answers like one that does not exist."""
+    if not rekap.owns_report(user["id"], report_id):
+        raise HTTPException(404, "Laporan tidak ditemukan.")
+
+
+def own_project(project_id: int, user: Staff) -> None:
+    if not rekap.owns_project(user["id"], project_id):
+        raise HTTPException(404, "Proyek tidak ditemukan.")
+
+
+OWN_REPORT, OWN_PROJECT = [Depends(own_report)], [Depends(own_project)]
+
+
 def _start_session(request: Request, response: Response, nama: str, sandi: str) -> dict:
     token = akun.login(nama, sandi)
     if token is None:
@@ -146,12 +160,6 @@ def health() -> dict:
     return {"status": "ok", "versi_database": version, "model": MODEL_NAME}
 
 
-@router.get("/pengguna", dependencies=STAFF)
-def users() -> list[dict]:
-    """Accounts that a photo can be assigned to."""
-    return akun.list_users()
-
-
 def _clean(value: str, label: str) -> str:
     value = " ".join(value.split())
     if not value:
@@ -168,27 +176,27 @@ def _place(lat: float | None, lon: float | None) -> tuple:
 ProjectText = Annotated[str, Form(min_length=1, max_length=100)]
 
 
-@router.get("/proyek", dependencies=STAFF)
-def projects() -> list[dict]:
-    return rekap.list_projects()
+@router.get("/proyek")
+def projects(user: Staff) -> list[dict]:
+    return rekap.list_projects(user["id"])
 
 
 @router.post("/proyek", status_code=201)
 def add_project(user: Staff, nama: ProjectText, daerah: ProjectText) -> dict:
     nama, daerah = _clean(nama, "Nama proyek"), _clean(daerah, "Daerah")
     try:
-        project_id = rekap.save_project(nama, daerah)
+        project_id = rekap.save_project(nama, daerah, user["id"])
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
     rekap.record(user["nama"], f"membuat proyek {nama}")
     return {"id": project_id, "nama": nama, "daerah": daerah}
 
 
-@router.post("/proyek/{project_id}")
+@router.post("/proyek/{project_id}", dependencies=OWN_PROJECT)
 def edit_project(project_id: int, user: Staff, nama: ProjectText, daerah: ProjectText) -> dict:
     nama, daerah = _clean(nama, "Nama proyek"), _clean(daerah, "Daerah")
     try:
-        found = rekap.save_project(nama, daerah, project_id)
+        found = rekap.save_project(nama, daerah, user["id"], project_id)
     except ValueError as error:
         raise HTTPException(409, str(error)) from error
     if found is None:
@@ -197,7 +205,7 @@ def edit_project(project_id: int, user: Staff, nama: ProjectText, daerah: Projec
     return {"id": project_id, "nama": nama, "daerah": daerah}
 
 
-@router.delete("/proyek/{project_id}", status_code=204)
+@router.delete("/proyek/{project_id}", dependencies=OWN_PROJECT, status_code=204)
 def remove_project(project_id: int, user: Staff) -> None:
     try:
         found = rekap.delete_project(project_id)
@@ -227,7 +235,7 @@ def create_report(
     """
     wilayah, ruas = _clean(wilayah, "Wilayah"), _clean(ruas, "Nama ruas jalan")
     location = _place(lintang, bujur)
-    if not rekap.has_project(proyek):
+    if not rekap.owns_project(user["id"], proyek):
         raise HTTPException(404, "Proyek tidak ditemukan.")
     content = foto.file.read(MAX_BYTES + 1)
     if len(content) > MAX_BYTES:
@@ -285,7 +293,7 @@ def _detect(image, ambang: float) -> tuple[list, float]:
     return findings, (time.perf_counter() - started) * 1000
 
 
-@router.post("/laporan/{report_id}/analisis")
+@router.post("/laporan/{report_id}/analisis", dependencies=OWN_REPORT)
 def analyse_again(
     report_id: int, user: Staff, ambang: Annotated[float, Form(ge=0.05, le=0.9)]
 ) -> dict:
@@ -310,7 +318,7 @@ def analyse_again(
 POINT_THRESHOLD = 0.2
 
 
-@router.post("/laporan/{report_id}/tunjuk", dependencies=STAFF)
+@router.post("/laporan/{report_id}/tunjuk", dependencies=OWN_REPORT)
 def point_at(report_id: int, kalimat: Annotated[str, Form(max_length=200)]) -> dict:
     """Visual grounding on a stored photo: the one box a sentence refers to, or none.
 
@@ -347,7 +355,7 @@ def point_at(report_id: int, kalimat: Annotated[str, Form(max_length=200)]) -> d
     return {"kotak": box, "cocok": len(found)}
 
 
-@router.post("/laporan/{report_id}/data")
+@router.post("/laporan/{report_id}/data", dependencies=OWN_REPORT)
 def edit_report(
     report_id: int,
     user: Staff,
@@ -364,7 +372,7 @@ def edit_report(
     return {"wilayah": wilayah, "ruas": ruas}
 
 
-@router.post("/laporan/{report_id}/status")
+@router.post("/laporan/{report_id}/status", dependencies=OWN_REPORT)
 def update_status(
     report_id: int,
     user: Staff,
@@ -381,7 +389,7 @@ def update_status(
     return {"status": status}
 
 
-@router.post("/laporan/{report_id}/tugas")
+@router.post("/laporan/{report_id}/tugas", dependencies=OWN_REPORT)
 def assign(
     report_id: int,
     petugas: Annotated[str, Form(min_length=1, max_length=60)],
@@ -416,7 +424,7 @@ def reports(
     text = cari.strip().lower()
     found = [
         r
-        for r in rekap.list_reports(proyek)
+        for r in rekap.list_reports(proyek, user["id"])
         if (not status or r["status"] == status)
         and (not tingkat or r["tingkat"] == tingkat)
         and (not wilayah or r["wilayah"] == wilayah)
@@ -429,8 +437,8 @@ def reports(
     return {"total": len(found), "halaman": halaman, "data": found[start : start + per]}
 
 
-@router.get("/peta", dependencies=STAFF)
-def map_points(proyek: int | None = None) -> list[dict]:
+@router.get("/peta")
+def map_points(user: Staff, proyek: int | None = None) -> list[dict]:
     keys = (
         "id",
         "proyek_id",
@@ -444,20 +452,20 @@ def map_points(proyek: int | None = None) -> list[dict]:
     )
     return [
         {k: r[k] for k in keys}
-        for r in rekap.list_reports(proyek)
+        for r in rekap.list_reports(proyek, user["id"])
         if r["lintang"] is not None and r["status"] not in rekap.CLOSED
     ]
 
 
-@router.get("/audit", dependencies=STAFF)
-def audit() -> list[dict]:
-    return rekap.audit_trail()
+@router.get("/audit")
+def audit(user: Staff) -> list[dict]:
+    return rekap.audit_trail(user["nama"])
 
 
-@router.get("/rekap", dependencies=STAFF)
-def summary(proyek: int | None = None, wilayah: str = "") -> dict:
+@router.get("/rekap")
+def summary(user: Staff, proyek: int | None = None, wilayah: str = "") -> dict:
     """One project, or all. The region table stays whole; other figures follow the region."""
-    every = rekap.list_reports(proyek)
+    every = rekap.list_reports(proyek, user["id"])
     items = [r for r in every if not wilayah or r["wilayah"] == wilayah]
     mean = sum(r["latensi_ms"] for r in items) / len(items) if items else 0.0
     return {
@@ -473,8 +481,8 @@ def summary(proyek: int | None = None, wilayah: str = "") -> dict:
     }
 
 
-@router.get("/rekap.csv", dependencies=STAFF)
-def export_csv(proyek: int | None = None) -> Response:
+@router.get("/rekap.csv")
+def export_csv(user: Staff, proyek: int | None = None) -> Response:
     def safe(value):
         # Stop spreadsheet programs from running a cell as a formula.
         text = str(value)
@@ -502,8 +510,8 @@ def export_csv(proyek: int | None = None) -> Response:
             "bujur",
         ]
     )
-    names = {p["id"]: p["nama"] for p in rekap.list_projects()}
-    for r in rekap.list_reports(proyek):
+    names = {p["id"]: p["nama"] for p in rekap.list_projects(user["id"])}
+    for r in rekap.list_reports(proyek, user["id"]):
         row = [
             r["id"],
             names.get(r["proyek_id"], ""),
@@ -530,7 +538,7 @@ def export_csv(proyek: int | None = None) -> Response:
     )
 
 
-@router.get("/foto/{report_id}", dependencies=STAFF)
+@router.get("/foto/{report_id}", dependencies=OWN_REPORT)
 def photo(report_id: int) -> FileResponse:
     name = rekap.photo_of(report_id)
     if name is None:
@@ -538,7 +546,7 @@ def photo(report_id: int) -> FileResponse:
     return FileResponse(data_dir() / "foto" / name, media_type="image/jpeg")
 
 
-@router.delete("/laporan/{report_id}", status_code=204)
+@router.delete("/laporan/{report_id}", dependencies=OWN_REPORT, status_code=204)
 def remove(report_id: int, user: Staff) -> None:
     if not rekap.delete_report(report_id):
         raise HTTPException(404, "Laporan tidak ditemukan.")

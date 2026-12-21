@@ -46,7 +46,7 @@
     <li><strong id="model">–</strong><span>model yang sedang aktif</span></li>
     <li><strong>36,9%</strong><span>Acc@0.5 pada data uji</span></li>
     <li><strong>583 citra</strong><span>1.457 kalimat rujukan</span></li>
-    <li><strong>186 tes</strong><span>otomatis, semuanya lolos</span></li>
+    <li><strong>188 tes</strong><span>otomatis, semuanya lolos</span></li>
   </ul>
 </section>
 
@@ -223,7 +223,7 @@
       <tr><td>Pengolahan gambar</td><td>Pillow 13</td><td>Validasi, perkecil, dan baca EXIF GPS</td></tr>
       <tr><td>Deteksi dan grounding</td><td>PyTorch, Hugging Face Transformers 5.27, Ultralytics 8.4</td><td>Menjalankan YOLO11m, Grounding DINO, OWLv2, dan Florence-2</td></tr>
       <tr><td>Tipografi</td><td>Plus Jakarta Sans (OFL-1.1)</td><td>Seluruh antarmuka</td></tr>
-      <tr><td>Kualitas</td><td>pytest 9.2, Ruff 0.17</td><td>186 tes dan linting. Koleksi Postman tersedia untuk menguji REST API</td></tr>
+      <tr><td>Kualitas</td><td>pytest 9.2, Ruff 0.17</td><td>188 tes dan linting. Koleksi Postman tersedia untuk menguji REST API</td></tr>
       <tr><td>Kolaborasi</td><td>Git, GitHub (repositori publik), GitHub Release</td><td>Riwayat 87 commit, dan bobot model dibagikan lewat Release</td></tr>
     </tbody>
   </table></div>
@@ -245,7 +245,7 @@
   <div class="tabel"><table>
     <thead><tr><th>Tabel</th><th>Isi</th></tr></thead>
     <tbody>
-      <tr><td><code>proyek</code></td><td>Nama dan daerah proyek (nama unik)</td></tr>
+      <tr><td><code>proyek</code></td><td>Nama, daerah, dan akun pemilik proyek (nama unik per akun)</td></tr>
       <tr><td><code>laporan</code></td><td>Satu baris per foto: berkas, wilayah, ruas, sumber, lokasi, model, ambang, waktu proses</td></tr>
       <tr><td><code>temuan</code></td><td>Kotak hasil deteksi: jenis, skor, koordinat, luas, prioritas</td></tr>
       <tr><td><code>riwayat</code></td><td>Setiap perubahan status beserta keterangan dan waktunya</td></tr>
@@ -258,7 +258,7 @@
   <div class="tabel"><table>
     <thead><tr><th>Kelompok</th><th>Endpoint</th></tr></thead>
     <tbody>
-      <tr><td>Akun</td><td><code>POST /api/masuk</code>, <code>/daftar</code>, <code>/keluar</code>, <code>/sandi</code>; <code>GET /api/saya</code>, <code>/pengguna</code></td></tr>
+      <tr><td>Akun</td><td><code>POST /api/masuk</code>, <code>/daftar</code>, <code>/keluar</code>, <code>/sandi</code>; <code>GET /api/saya</code></td></tr>
       <tr><td>Proyek</td><td><code>GET /api/proyek</code>; <code>POST /api/proyek</code> dan <code>/proyek/{id}</code>; <code>DELETE /api/proyek/{id}</code></td></tr>
       <tr><td>Foto dan analisis</td><td><code>POST /api/laporan</code> (unggah dan analisis), <code>/laporan/{id}/analisis</code> (analisis ulang), <code>/laporan/{id}/tunjuk</code> (kalimat ke kotak)</td></tr>
       <tr><td>Review</td><td><code>POST /api/laporan/{id}/status</code>, <code>/tugas</code>, <code>/data</code>; <code>DELETE /api/laporan/{id}</code></td></tr>
@@ -279,13 +279,13 @@
     <li><strong>Antarmuka</strong> tidak memakai <code>innerHTML</code> untuk data pengguna, sehingga terlindung dari XSS. Pustaka Leaflet diverifikasi dengan SRI.</li>
     <li><strong>Endpoint data proyek</strong> memerlukan login. Hanya <code>/api/sehat</code> dan <code>/api/eksperimen</code> (hasil evaluasi model) yang terbuka, dan berkas cadangan database dibuat dengan izin terbatas.</li>
   </ul>
-  <p class="ket">Belum ada pemulihan kata sandi, dan semua akun setara serta melihat data yang sama. Lewat jaringan, aplikasi berjalan di HTTP sehingga hanya cocok untuk jaringan tepercaya, atau diletakkan di belakang HTTPS.</p>
+  <p class="ket">Setiap akun hanya bisa membuka proyeknya sendiri. Belum ada pemulihan kata sandi, dan proyek belum bisa dibagikan antar akun. Lewat jaringan, aplikasi berjalan di HTTP sehingga hanya cocok untuk jaringan tepercaya, atau diletakkan di belakang HTTPS.</p>
 </section>
 
 <section id="kualitas" class="bab">
   <h2>Pengujian dan kualitas</h2>
   <div class="tiga">
-    <article class="panel"><h3>186 tes otomatis</h3><p>pytest mencakup antarmuka model, terjemahan kalimat, metrik evaluasi, validasi gambar, API, skor, status, akun, dan analisis ulang.</p></article>
+    <article class="panel"><h3>188 tes otomatis</h3><p>pytest mencakup antarmuka model, terjemahan kalimat, metrik evaluasi, validasi gambar, API, skor, status, akun, dan analisis ulang.</p></article>
     <article class="panel"><h3>Linting</h3><p>Ruff dengan aturan pycodestyle, pyflakes, isort, pep8-naming, pyupgrade, bugbear, dan simplify. Seluruh kode lolos.</p></article>
     <article class="panel"><h3>Pemeriksaan tampilan</h3><p>Halaman diuji di lebar 360 sampai 1440 px, termasuk emulasi layar sentuh, dan laporan diuji sebagai PDF A4 sungguhan.</p></article>
   </div>

@@ -119,17 +119,18 @@ def replace_findings(
             )
 
 
-def save_project(name: str, area: str, project_id: int | None = None) -> int | None:
-    """Create a project, or rename one. Returns its id, or None when it does not exist."""
+def save_project(name: str, area: str, owner: int, project_id: int | None = None) -> int | None:
+    """Create a project of ``owner``, or rename one. Returns its id, or None when not theirs."""
     try:
         with closing(connect()) as db, db:
             if project_id is None:
                 return db.execute(
-                    "INSERT INTO proyek (nama, daerah, dibuat) VALUES (?, ?, ?)",
-                    (name, area, now()),
+                    "INSERT INTO proyek (nama, daerah, dibuat, pemilik_id) VALUES (?, ?, ?, ?)",
+                    (name, area, now(), owner),
                 ).lastrowid
             changed = db.execute(
-                "UPDATE proyek SET nama = ?, daerah = ? WHERE id = ?", (name, area, project_id)
+                "UPDATE proyek SET nama = ?, daerah = ? WHERE id = ? AND pemilik_id = ?",
+                (name, area, project_id, owner),
             )
             return project_id if changed.rowcount else None
     except sqlite3.IntegrityError as error:
@@ -145,12 +146,17 @@ def delete_project(project_id: int) -> bool:
         raise ValueError("Proyek masih berisi foto, jadi tidak bisa dihapus.") from error
 
 
-def list_projects() -> list[dict]:
-    """Every project with its open damage and progress, worst mean photo score first."""
+def list_projects(owner: int | None = None) -> list[dict]:
+    """The projects of one account (or all) with its open damage and progress, worst mean photo score first."""
     with closing(connect()) as db:
-        projects = [dict(row) for row in db.execute("SELECT * FROM proyek")]
+        projects = [
+            dict(row)
+            for row in db.execute(
+                "SELECT * FROM proyek WHERE ?1 IS NULL OR pemilik_id = ?1", (owner,)
+            )
+        ]
     groups = defaultdict(list)
-    for report in list_reports():
+    for report in list_reports(owner=owner):
         groups[report["proyek_id"]].append(report)
     for project in projects:
         reports = groups[project["id"]]
@@ -170,9 +176,21 @@ def list_projects() -> list[dict]:
     return sorted(projects, key=lambda p: (-p["rata_skor"], p["nama"]))
 
 
-def has_project(project_id: int) -> bool:
+def owns_project(owner: int, project_id: int) -> bool:
     with closing(connect()) as db:
-        row = db.execute("SELECT 1 FROM proyek WHERE id = ?", (project_id,)).fetchone()
+        row = db.execute(
+            "SELECT 1 FROM proyek WHERE id = ? AND pemilik_id = ?", (project_id, owner)
+        ).fetchone()
+    return row is not None
+
+
+def owns_report(owner: int, report_id: int) -> bool:
+    with closing(connect()) as db:
+        row = db.execute(
+            "SELECT 1 FROM laporan l JOIN proyek p ON p.id = l.proyek_id "
+            "WHERE l.id = ? AND p.pemilik_id = ?",
+            (report_id, owner),
+        ).fetchone()
     return row is not None
 
 
@@ -224,13 +242,18 @@ def assign(report_id: int, officer: str, due: str) -> bool:
     return True
 
 
-def list_reports(project_id: int | None = None) -> list[dict]:
-    """Reports with findings, history, and assignment, highest priority first."""
+def list_reports(project_id: int | None = None, owner: int | None = None) -> list[dict]:
+    """Reports of one account, one project, or all, highest priority first.
+
+    Each has its findings, history, and assignment.
+    """
     with closing(connect()) as db:
         reports = [
             dict(row)
             for row in db.execute(
-                "SELECT * FROM laporan WHERE ?1 IS NULL OR proyek_id = ?1", (project_id,)
+                "SELECT * FROM laporan WHERE (?1 IS NULL OR proyek_id = ?1) AND (?2 IS NULL OR "
+                "proyek_id IN (SELECT id FROM proyek WHERE pemilik_id = ?2))",
+                (project_id, owner),
             )
         ]
         findings, history = defaultdict(list), defaultdict(list)
@@ -340,9 +363,13 @@ def record(actor: str, action: str) -> None:
         )
 
 
-def audit_trail() -> list[dict]:
+def audit_trail(actor: str) -> list[dict]:
+    """The last 100 actions of one account."""
     with closing(connect()) as db:
-        rows = db.execute("SELECT waktu, pelaku, aksi FROM audit ORDER BY id DESC LIMIT 100")
+        rows = db.execute(
+            "SELECT waktu, pelaku, aksi FROM audit WHERE pelaku = ? ORDER BY id DESC LIMIT 100",
+            (actor,),
+        )
         return [dict(row) for row in rows]
 
 

@@ -158,7 +158,6 @@ def test_pages_need_login(client):
         "rekap.csv",
         "foto/1",
         "peta",
-        "pengguna",
         "audit",
         "saya",
     ]
@@ -209,8 +208,8 @@ def test_assignment_deadline_filters_and_audit(client):
     assert any("menugaskan laporan #1 ke dedi" in a for a in actions)
     assert client.post("/api/laporan/1/status", data={"status": "Apa saja"}).status_code == 422
 
-    client.post("/api/masuk", data={"nama": "dedi", "sandi": "sandi-petugas-3"})
-    assert names(khusus="tugas-saya") == ["Jalan F"]
+    client.post("/api/laporan/2/tugas", data=task | {"petugas": "Admin"})
+    assert names(khusus="tugas-saya") == ["Jalan G"]
 
 
 def test_person_in_charge_can_be_any_name(client):
@@ -227,10 +226,10 @@ def test_person_in_charge_can_be_any_name(client):
 def test_assignments_keep_their_person_when_the_database_is_migrated(tmp_path, monkeypatch):
     monkeypatch.setenv(db.DATA_DIR_ENV, str(tmp_path))
     old = sqlite3.connect(tmp_path / "jalantau.db")
-    for step in db.MIGRATIONS[:-1]:  # the schema as it was before names replaced account ids
+    for step in db.MIGRATIONS[:4]:  # the schema as it was before names replaced account ids
         for statement in step.split(";"):
             old.execute(statement)
-    old.execute(f"PRAGMA user_version = {len(db.MIGRATIONS) - 1}")
+    old.execute("PRAGMA user_version = 4")
     old.execute("INSERT INTO pengguna (id, nama, peran, sandi) VALUES (7, 'dedi', 'pengguna', 'x')")
     old.execute(
         "INSERT INTO laporan (id, dibuat, ruas, catatan, foto, model, latensi_ms, proyek_id)"
@@ -338,3 +337,71 @@ def test_photo_can_be_analysed_again_and_returns_to_review(client):
     assert client.post("/api/laporan/9/analisis", data={"ambang": "0.2"}).status_code == 404
     client.post("/api/keluar")
     assert client.post(url, data={"ambang": "0.2"}).status_code == 401
+
+
+def test_each_account_only_reaches_its_own_projects(client):
+    upload(client, photo=jpeg(((6.0, 58.0, 24.0), (107.0, 37.0, 48.0))))
+    client.post("/api/daftar", data={"nama": "baru", "sandi": "sandi-akun-baru"})  # signed in
+    assert client.get("/api/proyek").json() == []
+    assert client.get("/api/laporan").json()["total"] == 0
+    assert client.get("/api/laporan", params={"proyek": 1}).json()["total"] == 0
+    assert client.get("/api/peta").json() == [] == client.get("/api/peta?proyek=1").json()
+    assert client.get("/api/rekap?proyek=1").json()["total_foto"] == 0
+    assert "Jalan A" not in client.get("/api/rekap.csv?proyek=1").text
+    assert not any("admin" in str(a) for a in client.get("/api/audit").json())
+
+    # every route that names a photo or project answers as if it did not exist
+    due = date.today().isoformat()
+    forms = {
+        "analisis": {"ambang": "0.2"},
+        "tunjuk": {"kalimat": "lubang"},
+        "data": {"wilayah": "X", "ruas": "Y"},
+        "status": {"status": "Ditolak"},
+        "tugas": {"petugas": "X", "tenggat": due},
+    }
+    names = {
+        r.path for r in api.router.routes if "{report_id}" in r.path or "{project_id}" in r.path
+    }
+    checked = {f"/api/laporan/{{report_id}}/{name}" for name in forms}
+    checked |= {"/api/foto/{report_id}", "/api/laporan/{report_id}", "/api/proyek/{project_id}"}
+    assert names == checked  # a new route has to be added here
+    for name, form in forms.items():
+        assert client.post(f"/api/laporan/1/{name}", data=form).status_code == 404
+    assert client.get("/api/foto/1").status_code == 404
+    assert client.delete("/api/laporan/1").status_code == 404
+    project = {"nama": "Survei 1", "daerah": "Garut"}
+    assert client.post("/api/proyek/1", data=project).status_code == 404
+    assert client.delete("/api/proyek/1").status_code == 404
+    assert upload(client).status_code == 404
+
+    # the same name is free for another account, and the first account lost nothing
+    assert client.post("/api/proyek", data=project).status_code == 201
+    client.post("/api/masuk", data={"nama": "admin", "sandi": "sandi-untuk-tes"})
+    mine = client.get("/api/proyek").json()
+    assert [(p["nama"], p["daerah"], p["total_foto"]) for p in mine] == [
+        ("Survei 1", "Kab. Bandung", 1)
+    ]
+
+
+def test_projects_from_before_ownership_go_to_the_first_account(tmp_path, monkeypatch):
+    monkeypatch.setenv(db.DATA_DIR_ENV, str(tmp_path))
+    old = sqlite3.connect(tmp_path / "jalantau.db")
+    for step in db.MIGRATIONS[:5]:
+        for statement in step.split(";"):
+            old.execute(statement)
+    old.execute("PRAGMA user_version = 5")
+    old.execute("INSERT INTO pengguna (id, nama, peran, sandi) VALUES (3, 'a', 'pengguna', 'x')")
+    old.execute("INSERT INTO pengguna (id, nama, peran, sandi) VALUES (4, 'b', 'pengguna', 'x')")
+    old.execute("INSERT INTO proyek (id, nama, daerah, dibuat) VALUES (6, 'Lama', 'Bandung', '')")
+    old.execute(
+        "INSERT INTO laporan (id, dibuat, ruas, catatan, foto, model, latensi_ms, proyek_id)"
+        " VALUES (1, '2026-12-19T10:00:00', 'Lama', '', 'a', 'm', 1, 6)"
+    )
+    old.commit()
+    old.close()
+    assert [p["total_foto"] for p in rekap.list_projects(3)] == [1] and not rekap.list_projects(4)
+    with closing(db.connect()) as base:
+        assert not base.execute("PRAGMA foreign_key_check").fetchall()
+    with pytest.raises(ValueError):  # the photo still protects its project
+        rekap.delete_project(6)
+    assert rekap.save_project("Baru", "Bandung", 4) == 7  # ids go on where they were

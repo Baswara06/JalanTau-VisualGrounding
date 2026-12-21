@@ -103,6 +103,22 @@ MIGRATIONS = (
     DROP TABLE penugasan;
     ALTER TABLE penugasan_baru RENAME TO penugasan
     """,
+    # Every account has its own projects, so a name only has to be unique per account. Projects
+    # made before this belong to the first account.
+    """
+    CREATE TABLE proyek_baru (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nama TEXT NOT NULL,
+        daerah TEXT NOT NULL,
+        dibuat TEXT NOT NULL,
+        pemilik_id INTEGER REFERENCES pengguna(id),
+        UNIQUE (pemilik_id, nama)
+    );
+    INSERT INTO proyek_baru (id, nama, daerah, dibuat, pemilik_id)
+        SELECT id, nama, daerah, dibuat, (SELECT MIN(id) FROM pengguna) FROM proyek;
+    DROP TABLE proyek;
+    ALTER TABLE proyek_baru RENAME TO proyek
+    """,
 )
 
 
@@ -138,9 +154,11 @@ def _migrate(db: sqlite3.Connection) -> None:
 def connect() -> sqlite3.Connection:
     db = sqlite3.connect(data_dir() / "jalantau.db", timeout=10)
     db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys = ON")
     if _version(db) < len(MIGRATIONS):
+        # Off while migrating: a rebuilt table is dropped while other tables still point to it.
+        db.execute("PRAGMA foreign_keys = OFF")
         _migrate(db)
+    db.execute("PRAGMA foreign_keys = ON")
     return db
 
 

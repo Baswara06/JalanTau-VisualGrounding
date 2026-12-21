@@ -259,8 +259,8 @@ tidak terukur dan jarak kamera memengaruhi hasilnya.
 python scripts/buat_akun.py   # opsional; akun juga bisa dibuat lewat halaman Daftar
 ```
 
-Semua akun setara: siapa pun bisa mendaftar, dan setiap akun melihat serta bisa mengubah dan
-menghapus data yang sama. Belum ada pemulihan kata sandi yang lupa.
+Siapa pun bisa mendaftar. Setiap akun hanya melihat dan mengubah proyeknya sendiri, jadi akun baru
+mulai dari kosong. Proyek belum bisa dibagikan antar akun, dan belum ada pemulihan kata sandi.
 
 ### Database
 

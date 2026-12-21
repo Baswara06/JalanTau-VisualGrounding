@@ -82,12 +82,6 @@ def logout(token: str) -> None:
         db.execute("DELETE FROM sesi WHERE token = ?", (_token_key(token),))
 
 
-def list_users() -> list[dict]:
-    with closing(connect()) as db:
-        rows = db.execute("SELECT id, nama FROM pengguna WHERE aktif = 1 ORDER BY id")
-        return [dict(row) for row in rows]
-
-
 def set_password(user_id: int, new: str, old: str) -> bool:
     """Change your own password and end every session."""
     _check_length(new)
