@@ -147,7 +147,7 @@ def delete_project(project_id: int) -> bool:
 
 
 def list_projects(owner: int | None = None) -> list[dict]:
-    """The projects of one account (or all) with its open damage and progress, worst mean photo score first."""
+    """The projects of one account (or all), worst mean photo score first."""
     with closing(connect()) as db:
         projects = [
             dict(row)
