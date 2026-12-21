@@ -11,8 +11,21 @@ $port = 7861
 # The project's own Python: a plain 'python' may be another install without the packages.
 $python = Join-Path $root '.venv\Scripts\python.exe'
 if (-not (Test-Path $python)) { $python = 'python' }
+# A window that was closed with the X leaves its app running; this copy of the app is safe to stop.
+foreach ($try in 1..10) {
+    $holders = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
+    if (-not $holders) { break }
+    foreach ($c in $holders) {
+        $old = Get-CimInstance Win32_Process -Filter "ProcessId=$($c.OwningProcess)" -ErrorAction SilentlyContinue
+        if (-not $old) { continue }  # it is closing right now
+        if ($old.CommandLine -notmatch 'app\.py') { throw "Port $port dipakai program lain ($($old.Name)). Tutup program itu dulu." }
+        Write-Host 'Menutup aplikasi sisa dari jendela sebelumnya ...'
+        taskkill /PID $old.ProcessId /T /F | Out-Null
+    }
+    Start-Sleep 1
+}
 if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
-    throw "Port $port sudah dipakai. Tutup jendela online.ps1 yang lama dulu."
+    throw "Port $port masih dipakai. Tunggu sebentar lalu jalankan lagi."
 }
 if ($Baru -and (Test-Path $data)) { Remove-Item $data -Recurse -Force }
 if (-not (Test-Path (Join-Path $data 'jalantau.db'))) {
