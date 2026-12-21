@@ -414,6 +414,7 @@ async function start() {
   if (!(await signedIn())) return;
   $("dasbor").hidden = false;
   await route();
+  if (!project) offerTour();
 }
 
 // #/ is the dashboard, #/proyek/3 is one project, so the back button and links work.

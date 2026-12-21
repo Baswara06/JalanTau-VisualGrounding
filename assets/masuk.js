@@ -13,6 +13,7 @@ submit("form-daftar", "pesan-daftar", async (data) => {
   if (data.get("sandi") !== data.get("ulang")) return "Kata sandi tidak sama.";
   data.delete("ulang");
   await api("daftar", "POST", data);
+  localStorage.setItem("jalantau_tur", "baru");
   enter();
 });
 addEventListener("hashchange", show);

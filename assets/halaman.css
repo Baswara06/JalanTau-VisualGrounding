@@ -306,3 +306,12 @@ img.mini{display:block;width:4.5rem;height:3.5rem;border-radius:.5rem;object-fit
 dialog .kisi{grid-template-columns:1fr 1fr auto}
 dialog .lokasi{padding-top:1.25rem}
 @media(max-width:560px){dialog .kisi{grid-template-columns:1fr}}
+
+/* first-run tour: a dimmed page with one highlighted part and a small card */
+.tur-sorot{position:fixed;z-index:60;display:none;border-radius:.625rem;box-shadow:0 0 0 9999px rgb(15 26 48/.68),0 0 0 3px var(--yellow);pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
+.tur-kartu{position:fixed;z-index:61;width:min(22rem,calc(100% - 1.5rem));padding:1rem 1.125rem;border-radius:.75rem;background:#fff;box-shadow:0 1rem 2.5rem rgb(15 26 48/.35)}
+.tur-kartu h2{margin:0 0 .375rem;font-size:1rem}
+.tur-kartu p{margin:0;font-size:.875rem;line-height:1.55;color:var(--mute)}
+.tur-baris{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;margin-top:.875rem}
+.tur-baris .ket{margin-right:auto}
+@media(prefers-reduced-motion:reduce){.tur-sorot{transition:none}}
